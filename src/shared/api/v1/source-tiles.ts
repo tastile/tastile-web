@@ -344,7 +344,7 @@ type SourceFlowSignalWire =
   | "ExecutionFinished"
   | "FactChanged"
   | "MetricChanged";
-export interface SourceFlowDefinitionWire {
+interface SourceFlowDefinitionWire {
   observes: SourceFlowSignalWire[];
   when: SourceConditionWire | null;
   candidates: Array<{
@@ -379,7 +379,7 @@ export interface SourceFlowDefinitionWire {
 }
 
 /** Server-owned SourceTile IDs are intentionally absent from this payload. */
-export interface SourceTileDefinitionWire {
+interface SourceTileDefinitionWire {
   title: string;
   description: string | null;
   color: string | null;
@@ -388,7 +388,7 @@ export interface SourceTileDefinitionWire {
 }
 
 /** Exact top-level `SchedulePlanDefinition` wire contract. */
-export interface SourceTilePlanWire {
+interface SourceTilePlanWire {
   role: number;
   references: SourceReferenceWire[];
   completion: SourceCompletionWire;
@@ -400,7 +400,7 @@ export interface SourceTilePlanWire {
   decisions: SourceDecisionWire[];
 }
 
-export interface SourceMonthlyRuleWire {
+interface SourceMonthlyRuleWire {
   /** `MonthlyRuleKind`: 0 = by_day, 1 = by_weekday. */
   kind: 0 | 1;
   day_of_month?: number | null;
@@ -408,7 +408,7 @@ export interface SourceMonthlyRuleWire {
   weekday?: number | null;
 }
 
-export interface SourceGenerationWire {
+interface SourceGenerationWire {
   /** `SourceGenerationKind`: 0 = one_time, 1 = recurring, 2 = demand_driven, 3 = monthly. */
   kind: 0 | 1 | 2 | 3;
   at: string | null;
@@ -445,7 +445,7 @@ type SourceRelationEndpointRefWire =
   | { kind: "existing"; source_tile_id: SourceWireId };
 
 /** `SourceRelationDefinitionPayload` (command.rs). */
-export interface SourceRelationDefinitionWire {
+interface SourceRelationDefinitionWire {
   client_local_id: SourceWireId;
   subject_source_ref: SourceRelationEndpointRefWire;
   referenced_source_ref: SourceRelationEndpointRefWire;
