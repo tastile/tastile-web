@@ -3,8 +3,10 @@ import { buildDefaultQuickCreateState } from "@/shared/stores/quick-create-store
 import { buildSourceScheduleDefinition } from "./quick-create-schedule-wire";
 import {
   buildSourceTileUpdatePayload,
+  scheduleInputSnapshot,
   scheduleToStorePatch,
   type SourceScheduleReadWire,
+  type SourceTileEditContext,
 } from "./source-tile-edit";
 
 const baseSchedule: SourceScheduleReadWire = {
@@ -168,10 +170,16 @@ describe("buildSourceTileUpdatePayload", () => {
     ],
   };
 
-  const edit = {
+  // `scheduleSnapshot` stays null on the shared fixture: default state
+  // embeds fresh uuidv7 ids per build, so each test snapshots the exact
+  // state instance it submits (mirroring the store, which snapshots the
+  // post-hydrate slices once and reuses them for the session).
+  const edit: SourceTileEditContext = {
     sourceTileId,
     revision: 7,
     definition: editDefinition,
+    schedule: baseSchedule,
+    scheduleSnapshot: null,
   };
 
   it("carries plan/flows verbatim and rewrites relation subjects to the local source", () => {
@@ -218,17 +226,44 @@ describe("buildSourceTileUpdatePayload", () => {
     expect(payload.relations).toEqual([]);
   });
 
-  it("rebuilds schedule and horizon from the edited store state", () => {
+  it("reuses the persisted schedule verbatim when schedule inputs are untouched", () => {
     const state = stateWithPatch(baseSchedule);
+    state.identity.title = "Renamed breakfast";
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit: { ...edit, scheduleSnapshot: scheduleInputSnapshot(state) },
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.schedule).toBe(baseSchedule);
+  });
+
+  it("rebuilds schedule and horizon when a schedule input changed", () => {
+    const state = stateWithPatch(baseSchedule);
+    state.source.priority = 9;
     const payload = buildSourceTileUpdatePayload({
       state,
       edit,
       now: new Date("2026-07-20T00:00:00Z"),
     });
 
+    expect(payload.schedule).not.toBe(baseSchedule);
     expect(payload.schedule.required_duration_ms).toBe(baseSchedule.required_duration_ms);
+    expect(payload.schedule.priority).toBe(9);
     expect(payload.schedule.generation).toMatchObject({ kind: 1, interval_ms: 86_400_000 });
     expect(payload.horizon.start).toBeTruthy();
     expect(payload.horizon.end > payload.horizon.start).toBe(true);
+  });
+
+  it("rebuilds schedule when no hydrate snapshot was captured", () => {
+    const state = stateWithPatch(baseSchedule);
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit: { ...edit, scheduleSnapshot: null },
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.schedule).not.toBe(baseSchedule);
+    expect(payload.schedule.priority).toBe(baseSchedule.priority);
   });
 });
