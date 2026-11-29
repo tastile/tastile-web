@@ -85,8 +85,9 @@ describe("scheduleToStorePatch", () => {
       },
     });
     expect(patch.recurring.repeatMode).toBe("once");
-    expect(patch.time.span.start).toBe("2026-08-01T09:00:00.000Z");
-    expect(patch.time.span.end).toBe("2026-08-01T09:30:00.000Z");
+    expect(patch.time.span).toBeDefined();
+    expect(patch.time.span?.start).toBe("2026-08-01T09:00:00.000Z");
+    expect(patch.time.span?.end).toBe("2026-08-01T09:30:00.000Z");
   });
 
   it("detects an authored schedulable window from minute-of-day offsets", () => {
