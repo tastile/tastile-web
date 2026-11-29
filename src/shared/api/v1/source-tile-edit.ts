@@ -18,8 +18,16 @@ type Schemas = components["schemas"];
  * Write-shaped schedule on `SourceTileRead.schedule`
  * (`SourceScheduleDefinitionSchema`).  Optional members stay optional —
  * the read schema is the authority for what the server actually emits.
+ *
+ * core#607 added `scope_window` / `active_condition` after the committed
+ * OpenAPI snapshot was generated; they are declared here until the
+ * contract regeneration lands (openapi chain is the final-integration
+ * dependency tracked on web#277).
  */
-export type SourceScheduleReadWire = Schemas["SourceScheduleDefinitionSchema"];
+export type SourceScheduleReadWire = Schemas["SourceScheduleDefinitionSchema"] & {
+  scope_window?: string | null;
+  active_condition?: string | null;
+};
 type SourceRelationReadPayload = Schemas["SourceRelationDefinitionPayloadSchema"];
 type SourceRelationEndpointRefWire = Schemas["SourceRelationEndpointRefSchema"];
 
@@ -194,6 +202,10 @@ export function scheduleToStorePatch(schedule: SourceScheduleReadWire): SourceSc
       maxSegments: schedule.split_policy.max_segments ?? null,
     },
     priority: schedule.priority,
+    // core#607 scope references hydrate into the source slice so a
+    // schedule rebuild re-emits them verbatim (web#277).
+    scopeWindowId: schedule.scope_window ?? null,
+    activeConditionId: schedule.active_condition ?? null,
   };
 
   return { recurring, time, source };

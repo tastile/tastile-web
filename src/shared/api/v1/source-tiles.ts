@@ -438,6 +438,13 @@ interface SourceScheduleWire {
     max_segments: number | null;
   };
   priority: number;
+  /**
+   * core#607 (v1/02 §Source scope window): persisted scope window /
+   * active condition references.  Optional on the wire — core omits them
+   * when unset.
+   */
+  scope_window?: string | null;
+  active_condition?: string | null;
 }
 
 /** `SourceRelationEndpointRef`: internally tagged `{kind, ...}` wire shape. */

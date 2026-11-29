@@ -219,6 +219,20 @@ export interface SourceAuthoringSlice {
   priority: number;
   include: "INCLUDED" | "EXCLUDED";
   anchorMode: "FIXED" | "FLOATING";
+  /**
+   * Persisted scope window id (`SourceScheduleDefinition.scope_window`,
+   * v1/02 §Source scope window).  `null` = unbounded generation.  The
+   * recurring editor does not author this reference — it is hydrated
+   * from `GET /v1/source-tiles/{id}` and carried verbatim so edits never
+   * drop it.
+   */
+  scopeWindowId: string | null;
+  /**
+   * Persisted active condition id (`SourceScheduleDefinition.active_condition`).
+   * `null` = no generation-time gate.  Same hydrate/verbatim contract as
+   * `scopeWindowId`.
+   */
+  activeConditionId: string | null;
   relations: SourceRelationDraft[];
   flowSequences: Array<{
     id: string;
@@ -560,6 +574,8 @@ function normalizeForCompare(state: QuickCreateState): Record<string, unknown> {
       priority: state.source.priority,
       include: state.source.include,
       anchorMode: state.source.anchorMode,
+      scopeWindowId: state.source.scopeWindowId,
+      activeConditionId: state.source.activeConditionId,
       relations: state.source.relations,
       flowSequences: state.source.flowSequences,
     },
@@ -786,6 +802,8 @@ function defaultSourceAuthoring(): SourceAuthoringSlice {
     priority: 0,
     include: "INCLUDED",
     anchorMode: "FIXED",
+    scopeWindowId: null,
+    activeConditionId: null,
     relations: [],
     flowSequences: [],
   };
