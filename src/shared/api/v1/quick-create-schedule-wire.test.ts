@@ -133,6 +133,10 @@ describe("buildQuickCreateSchedulePayload", () => {
         max_segments: 4,
       },
       priority: 25,
+      // core#607 scope references default to null on the create path —
+      // QuickCreate never hydrates them (web#277).
+      scope_window: null,
+      active_condition: null,
       // buildDefaultQuickCreateState seeds timeModel="duration_only" and an
       // empty schedulable window. The Recurring-form echo fields therefore
       // collapse to the legacy behaviour for this fixture.
@@ -245,11 +249,39 @@ describe("buildQuickCreateSchedulePayload", () => {
     const state = buildDefaultQuickCreateState();
     state.identity = { ...state.identity, title: "Conditional study", kind: 1 };
     state.recurring = { ...state.recurring, repeatMode: "condition" };
+    // web#277: kind=2 generates occurrences only from Flow signals, so the
+    // payload guard requires at least one authored flow.
+    state.source = {
+      ...state.source,
+      flowSequences: [
+        {
+          id: "01900000-0000-7000-8000-000000000020",
+          observes: ["PlacementCreated"],
+          when: null,
+          candidateWhen: null,
+          minimumGapMs: 0,
+          rank: 0,
+          cycle: false,
+          resetOnInterrupt: false,
+          steps: [{ id: "a", waitBeforeMs: 0, emitDurationMs: 60_000 }],
+        },
+      ],
+    };
 
     const payload = buildQuickCreateSchedulePayload(state);
 
     expect(payload.source_schedule?.generation.kind).toBe(2);
     expect(payload.recurrence).toBeNull();
+  });
+
+  it("rejects condition repeat mode without any flow instead of publishing a dead source (web#277)", () => {
+    const state = buildDefaultQuickCreateState();
+    state.identity = { ...state.identity, title: "Dead condition" };
+    state.recurring = { ...state.recurring, repeatMode: "condition" };
+
+    expect(() => buildQuickCreateSchedulePayload(state)).toThrow(
+      /condition repeat mode requires at least one flow/,
+    );
   });
 
   it("silently drops non-null recurring.condition with console.warn and does not wire it into completion.root (E1a)", () => {
@@ -260,6 +292,23 @@ describe("buildQuickCreateSchedulePayload", () => {
       repeatMode: "condition",
       condition: { kind: 0, children: [], term: null },
     };
+    // web#277: condition mode requires a flow for the payload to build.
+    state.source = {
+      ...state.source,
+      flowSequences: [
+        {
+          id: "01900000-0000-7000-8000-000000000021",
+          observes: ["PlacementCreated"],
+          when: null,
+          candidateWhen: null,
+          minimumGapMs: 0,
+          rank: 0,
+          cycle: false,
+          resetOnInterrupt: false,
+          steps: [{ id: "a", waitBeforeMs: 0, emitDurationMs: 60_000 }],
+        },
+      ],
+    };
     // Remove the default "Mark done" task so completion.root stays as-is
     state.plan.completion.tasks = [];
 
@@ -268,7 +317,9 @@ describe("buildQuickCreateSchedulePayload", () => {
     const payload = buildQuickCreateSchedulePayload(state);
 
     expect(payload).toBeDefined();
-    expect(warnSpy).toHaveBeenCalledWith("[Phase C/D reserved] recurring.condition ignored");
+    expect(warnSpy).toHaveBeenCalledWith(
+      "[web#277] recurring.condition has no persisted-condition wire; dropped",
+    );
     // completion.root must NOT contain the condition AST — the empty
     // default root is replaced by the synthesized requirement Term, never
     // by condition-derived content.

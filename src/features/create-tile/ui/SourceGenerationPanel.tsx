@@ -34,7 +34,7 @@ import { FormRow } from "@/shared/ui/form";
 import { SEGMENT_STYLES } from "@/shared/ui/panel-styles";
 import { Button, Chip, NumberInput, SegmentedControl, Switch, Tooltip } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
-import { Calendar, CalendarDays, Filter, Repeat, Timer } from "lucide-react";
+import { Calendar, CalendarDays, Filter, Info, Repeat, Timer } from "lucide-react";
 import { ConditionEditor } from "./ConditionEditor";
 import type { EditorLocale } from "./date-utils";
 import { defaultTerm } from "./default-term";
@@ -178,7 +178,20 @@ export interface SourceGenerationPanelProps {
     intervalValue: number;
     intervalUnit: "min" | "hour" | "day";
     condition: ConditionNode | null;
+    /**
+     * web#277: set when `recurring.condition` was dropped at the wire
+     * boundary (no persisted-condition command exists yet).  Surfaced so
+     * the drop is never silent.
+     */
+    conditionIgnored?: boolean;
   };
+  /**
+   * web#277: persisted scope window / active condition references
+   * hydrated from `GET /v1/source-tiles/{id}`.  The editor does not
+   * author them; they are displayed and preserved verbatim on save.
+   */
+  scopeWindowId?: string | null;
+  activeConditionId?: string | null;
   /**
    * Patched-through store setter. The orchestrator binds this to
    * `useQuickCreateStore((s) => s.setField)`; the panel itself is
@@ -201,6 +214,8 @@ export function SourceGenerationPanel({
   t,
   timeOfDayStart,
   timeOfDayEnd,
+  scopeWindowId,
+  activeConditionId,
 }: SourceGenerationPanelProps) {
   const weekdayEnabled = recurring.repeatMode === "weekly";
   const intervalEnabled = recurring.repeatMode === "interval";
@@ -380,6 +395,27 @@ export function SourceGenerationPanel({
               </Button>
             )}
           </Tooltip>
+          </div>
+        </FormRow>
+      )}
+      {(scopeWindowId || activeConditionId || recurring.conditionIgnored) && (
+        <FormRow icon={<Info className="size-4" aria-hidden />} className="items-start">
+          <div className="flex flex-col gap-1">
+            {scopeWindowId ? (
+              <span className="text-xs text-foreground-muted">
+                {t("quickCreate.panel.sourceGeneration.scopeWindowLinked")}
+              </span>
+            ) : null}
+            {activeConditionId ? (
+              <span className="text-xs text-foreground-muted">
+                {t("quickCreate.panel.sourceGeneration.activeConditionLinked")}
+              </span>
+            ) : null}
+            {recurring.conditionIgnored ? (
+              <span className="text-xs text-red-500">
+                {t("quickCreate.panel.sourceGeneration.conditionNotSavedWarning")}
+              </span>
+            ) : null}
           </div>
         </FormRow>
       )}

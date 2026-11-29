@@ -266,4 +266,57 @@ describe("buildSourceTileUpdatePayload", () => {
     expect(payload.schedule).not.toBe(baseSchedule);
     expect(payload.schedule.priority).toBe(baseSchedule.priority);
   });
+
+  // web#277 / core#607: scope_window + active_condition are persisted
+  // references the editor does not author.  They must hydrate into the
+  // store and survive both the verbatim and rebuilt update paths.
+  const scopedSchedule: SourceScheduleReadWire = {
+    ...baseSchedule,
+    scope_window: "019f7655-35b5-7a98-9480-003855af3400",
+    active_condition: "019f7655-35b5-7a98-9480-003855af3500",
+  };
+
+  it("hydrates scope_window/active_condition into the source slice", () => {
+    const patch = scheduleToStorePatch(scopedSchedule);
+    expect(patch.source?.scopeWindowId).toBe(scopedSchedule.scope_window);
+    expect(patch.source?.activeConditionId).toBe(scopedSchedule.active_condition);
+  });
+
+  it("re-emits scope_window/active_condition on a rebuilt schedule", () => {
+    const state = stateWithPatch(scopedSchedule);
+    state.source.priority = 9;
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit: { ...edit, schedule: scopedSchedule },
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    // `payload.schedule` is typed by the pre-regen generated schema, which
+    // lacks the core#607 fields until the openapi chain lands; match by
+    // value instead of property access.
+    expect(payload.schedule).toMatchObject({
+      scope_window: scopedSchedule.scope_window,
+      active_condition: scopedSchedule.active_condition,
+      priority: 9,
+    });
+  });
+
+  it("keeps scope_window/active_condition on the verbatim path", () => {
+    const state = stateWithPatch(scopedSchedule);
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit: {
+        ...edit,
+        schedule: scopedSchedule,
+        scheduleSnapshot: scheduleInputSnapshot(state),
+      },
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.schedule).toBe(scopedSchedule);
+    expect(payload.schedule).toMatchObject({
+      scope_window: scopedSchedule.scope_window,
+      active_condition: scopedSchedule.active_condition,
+    });
+  });
 });

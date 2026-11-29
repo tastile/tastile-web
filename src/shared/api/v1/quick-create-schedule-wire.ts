@@ -530,6 +530,13 @@ export function buildSourceScheduleDefinition(
     max_segments: number | null;
   };
   priority: number;
+  /**
+   * core#607 persisted references (v1/02 §Source scope window).  The
+   * editor does not author them; they round-trip from hydrate so a
+   * schedule rebuild never drops an existing scope/condition link.
+   */
+  scope_window: string | null;
+  active_condition: string | null;
 } {
   const duration = requiredDuration(state);
   return {
@@ -543,6 +550,8 @@ export function buildSourceScheduleDefinition(
       max_segments: state.source.splitPolicy.maxSegments,
     },
     priority: state.source.priority,
+    scope_window: state.source.scopeWindowId ?? null,
+    active_condition: state.source.activeConditionId ?? null,
   };
 }
 
@@ -607,11 +616,26 @@ export function buildQuickCreateSchedulePayload(
           children: submittedTasks.map((task) => task.complete),
         }
       : state.plan.completion.root;
-  // E1a: recurring.condition is not yet wired to the schedule publish
-  // payload. Silently drop it with a dev-visible warning so in-memory
-  // state from hydration / devtools does not silently vanish.
+  // E1a: recurring.condition is an in-memory ConditionNode tree.  Core's
+  // `active_condition` requires a *persisted* ConditionId owned by a
+  // reachable aggregate, and no command persists a standalone condition —
+  // so the tree still cannot be wired (core#607 follow-up).  Keep the
+  // dev-visible warning and the store's conditionIgnored flag; the flag
+  // is surfaced in the recurring panel so the drop is never silent.
   if (state.recurring.condition !== null) {
-    console.warn("[Phase C/D reserved] recurring.condition ignored");
+    console.warn("[web#277] recurring.condition has no persisted-condition wire; dropped");
+  }
+  // kind=2 (DemandDriven) generates occurrences only from Flow signals.
+  // repeatMode="condition" without an authored flow would publish a source
+  // that can never produce an occurrence — reject it explicitly instead of
+  // silently creating a dead source (web#277).
+  if (
+    state.recurring.repeatMode === "condition" &&
+    state.source.flowSequences.length === 0
+  ) {
+    throw new Error(
+      "condition repeat mode requires at least one flow; demand-driven occurrences are generated from flow signals",
+    );
   }
   const planRoot = completionRoot;
   const plan = toWireSetPlanBody({

@@ -1017,6 +1017,8 @@ export function QuickCreate() {
               t={t}
               timeOfDayStart={time.timeOfDayStart || undefined}
               timeOfDayEnd={time.timeOfDayEnd || undefined}
+              scopeWindowId={source.scopeWindowId}
+              activeConditionId={source.activeConditionId}
             />
           </SubPanelShell>
 
