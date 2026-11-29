@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { buildDefaultQuickCreateState } from "@/shared/stores/quick-create-store";
 import { buildSourceScheduleDefinition } from "./quick-create-schedule-wire";
-import { scheduleToStorePatch } from "./source-tile-edit";
-import type { SourceScheduleWire } from "./source-tiles";
+import {
+  buildSourceTileUpdatePayload,
+  scheduleToStorePatch,
+  type SourceScheduleReadWire,
+} from "./source-tile-edit";
 
-const baseSchedule: SourceScheduleWire = {
+const baseSchedule: SourceScheduleReadWire = {
   required_duration_ms: 1_800_000,
   generation: {
     kind: 1,
@@ -23,7 +26,7 @@ const baseSchedule: SourceScheduleWire = {
   priority: 3,
 };
 
-function stateWithPatch(schedule: SourceScheduleWire) {
+function stateWithPatch(schedule: SourceScheduleReadWire) {
   const state = buildDefaultQuickCreateState();
   const patch = scheduleToStorePatch(schedule);
   return {
@@ -115,5 +118,117 @@ describe("schedule round-trip", () => {
     });
     expect(rebuilt.window).toEqual(baseSchedule.window);
     expect(rebuilt.split_policy).toMatchObject({ kind: 0 });
+  });
+});
+
+describe("buildSourceTileUpdatePayload", () => {
+  const sourceTileId = "019f7655-35b5-7a98-9480-003855af3100";
+  const peerSourceId = "019f7655-35b5-7a98-9480-003855af3200";
+
+  const editDefinition: import("./openapi-generated").components["schemas"]["SourceTileDefinitionSchema"] = {
+    source_client_local_id: null,
+    tile: {
+      title: "Breakfast",
+      description: "server description",
+      color: "#123456",
+      icon: "coffee",
+      external_id: null,
+    },
+    plan: {
+      role: 0,
+      references: [],
+      completion: { root: { All: [] }, tasks: [], time_requirements: [] },
+      planning: { placement_rules: [], nesting_rules: [] },
+      metrics: [],
+      decisions: [],
+    },
+    flows: [
+      {
+        observes: ["PlacementCreated"],
+        when: null,
+        candidates: [],
+      },
+    ],
+    relations: [
+      {
+        client_local_id: "019f7655-35b5-7a98-9480-003855af3300",
+        subject_source_ref: { kind: "existing", source_tile_id: sourceTileId },
+        referenced_source_ref: { kind: "existing", source_tile_id: peerSourceId },
+        kind: 0,
+        point: 0,
+        offset_ms: 0,
+        ordering: { primary: 0, point: 0, direction: 0 },
+        duration_expression: { kind: "fixed", duration_ms: 1_800_000 },
+        split_policy: { Unsplit: { required_total_duration_ms: 1_800_000 } },
+        correlation_scope: 0,
+        lifecycle_filter: 0,
+        eligible_through_revision: 3,
+        summary_priority: 0,
+      },
+    ],
+  };
+
+  const edit = {
+    sourceTileId,
+    revision: 7,
+    definition: editDefinition,
+  };
+
+  it("carries plan/flows verbatim and rewrites relation subjects to the local source", () => {
+    const state = stateWithPatch(baseSchedule);
+    // Mirrors loadFromRecurringTile hydration of definition.tile identity.
+    state.identity.title = "Renamed breakfast";
+    state.identity.description = "server description";
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit,
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.plan).toBe(editDefinition.plan);
+    expect(payload.flows).toBe(editDefinition.flows);
+    expect(payload.tile.title).toBe("Renamed breakfast");
+    expect(payload.tile.description).toBe("server description");
+
+    expect(payload.source_client_local_id).toEqual(expect.any(String));
+    const localId = payload.source_client_local_id;
+    expect(payload.relations).toHaveLength(1);
+    expect(payload.relations?.[0].subject_source_ref).toEqual({
+      kind: "local",
+      client_local_id: localId,
+    });
+    expect(payload.relations?.[0].referenced_source_ref).toEqual({
+      kind: "existing",
+      source_tile_id: peerSourceId,
+    });
+    expect(payload.relations?.[0].client_local_id).toBe(
+      editDefinition.relations[0].client_local_id,
+    );
+  });
+
+  it("omits the local id and emits an empty relations array when none exist", () => {
+    const state = stateWithPatch(baseSchedule);
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit: { ...edit, definition: { ...editDefinition, relations: [] } },
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.source_client_local_id).toBeNull();
+    expect(payload.relations).toEqual([]);
+  });
+
+  it("rebuilds schedule and horizon from the edited store state", () => {
+    const state = stateWithPatch(baseSchedule);
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit,
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.schedule.required_duration_ms).toBe(baseSchedule.required_duration_ms);
+    expect(payload.schedule.generation).toMatchObject({ kind: 1, interval_ms: 86_400_000 });
+    expect(payload.horizon.start).toBeTruthy();
+    expect(payload.horizon.end > payload.horizon.start).toBe(true);
   });
 });

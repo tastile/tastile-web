@@ -425,7 +425,7 @@ interface SourceGenerationWire {
   monthly_rule?: SourceMonthlyRuleWire | null;
 }
 
-export interface SourceScheduleWire {
+interface SourceScheduleWire {
   required_duration_ms: number;
   generation: SourceGenerationWire;
   // react-doctor-disable-next-line react-doctor/no-unguarded-browser-global-at-module-scope
@@ -484,9 +484,11 @@ export interface SourceTileCreatePayload {
 
 /**
  * `PUT /v1/source-tiles/{id}` body (`UpdateSourceTileBody`). The source ID
- * is path-derived and must NOT appear in the payload.
+ * is path-derived and must NOT appear in the payload.  Aliased from the
+ * pinned OpenAPI schema so read-back `definition` fields round-trip
+ * without a hand-maintained mirror.
  */
-export type SourceTileUpdatePayload = SourceTileCreatePayload;
+export type SourceTileUpdatePayload = Schemas["UpdateSourceTilePayloadSchema"];
 
 // ---------------------------------------------------------------
 // Read-side wire types

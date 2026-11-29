@@ -1,10 +1,36 @@
 import { RecurringState } from "@/shared/model/v1/constants";
+import { uuidv7 } from "@/shared/model/v1/envelope";
 import type {
   RecurringSlice,
   SourceAuthoringSlice,
   TimeSlice,
 } from "@/shared/stores/quick-create-store";
-import type { SourceScheduleWire } from "./source-tiles";
+import {
+  buildSourceHorizon,
+  buildSourceScheduleDefinition,
+  type QuickCreateScheduleState,
+} from "./quick-create-schedule-wire";
+import type { components } from "./openapi-generated";
+
+type Schemas = components["schemas"];
+
+/**
+ * Write-shaped schedule on `SourceTileRead.schedule`
+ * (`SourceScheduleDefinitionSchema`).  Optional members stay optional —
+ * the read schema is the authority for what the server actually emits.
+ */
+export type SourceScheduleReadWire = Schemas["SourceScheduleDefinitionSchema"];
+type SourceRelationReadPayload = Schemas["SourceRelationDefinitionPayloadSchema"];
+type SourceRelationEndpointRefWire = Schemas["SourceRelationEndpointRefSchema"];
+
+/** Server-assigned context captured by `loadFromRecurringTile` for update. */
+export interface SourceTileEditContext {
+  sourceTileId: string;
+  /** `SourceTileRead.revision` — sent back as `expected_revision` (v1/14 §1). */
+  revision: number;
+  /** `SourceTileDetailRead.definition` — plan/flows/relations carried verbatim. */
+  definition: Schemas["SourceTileDefinitionSchema"];
+}
 
 const DAY_MS = 86_400_000;
 const MIN_MS = 60_000;
@@ -17,8 +43,10 @@ export interface SourceScheduleStorePatch {
   source: Partial<SourceAuthoringSlice>;
 }
 
-function intervalMsToAuthored(ms: number | null): { value: number; unit: "min" | "hour" | "day" } {
-  const value = ms !== null && Number.isFinite(ms) && ms > 0 ? ms : DAY_MS;
+function intervalMsToAuthored(
+  ms: number | null | undefined,
+): { value: number; unit: "min" | "hour" | "day" } {
+  const value = ms != null && Number.isFinite(ms) && ms > 0 ? ms : DAY_MS;
   if (value % DAY_MS === 0) return { value: value / DAY_MS, unit: "day" };
   if (value % HOUR_MS === 0) return { value: value / HOUR_MS, unit: "hour" };
   return { value: Math.max(1, Math.round(value / MIN_MS)), unit: "min" };
@@ -40,7 +68,7 @@ function isoDate(value: string | null | undefined): string {
   return Number.isNaN(ms) ? "" : new Date(ms).toISOString();
 }
 
-function repeatModeFor(generation: SourceScheduleWire["generation"]): RecurringSlice["repeatMode"] {
+function repeatModeFor(generation: SourceScheduleReadWire["generation"]): RecurringSlice["repeatMode"] {
   switch (generation.kind) {
     case 0:
       return "once";
@@ -70,7 +98,7 @@ function repeatModeFor(generation: SourceScheduleWire["generation"]): RecurringS
  * ending at the same offset; `duration_only` is the conservative choice
  * because it reproduces the identical wire window on resubmit.
  */
-export function scheduleToStorePatch(schedule: SourceScheduleWire): SourceScheduleStorePatch {
+export function scheduleToStorePatch(schedule: SourceScheduleReadWire): SourceScheduleStorePatch {
   const { generation } = schedule;
   const required = schedule.required_duration_ms;
   const recurring: Partial<RecurringSlice> = {
@@ -148,12 +176,90 @@ export function scheduleToStorePatch(schedule: SourceScheduleWire): SourceSchedu
         | 0
         | 1
         | 2,
-      minSegmentMs: schedule.split_policy.min_segment_ms,
-      maxSegmentMs: schedule.split_policy.max_segment_ms,
-      maxSegments: schedule.split_policy.max_segments,
+      minSegmentMs: schedule.split_policy.min_segment_ms ?? null,
+      maxSegmentMs: schedule.split_policy.max_segment_ms ?? null,
+      maxSegments: schedule.split_policy.max_segments ?? null,
     },
     priority: schedule.priority,
   };
 
   return { recurring, time, source };
+}
+
+function localizeEndpointRef(
+  ref: SourceRelationEndpointRefWire,
+  sourceClientLocalId: string,
+): SourceRelationEndpointRefWire {
+  // The only operation-local source in a single-source update is this
+  // SourceTile itself, so any `local` ref can only mean that source.
+  return ref.kind === "local"
+    ? { kind: "local", client_local_id: sourceClientLocalId }
+    : ref;
+}
+
+/**
+ * Read-back relations always emit `subject_source_ref` as `Existing`
+ * pointing at the source itself (relation_repo.rs).  `insert_authored_definitions`
+ * rejects an `Existing` subject — the subject must be the operation-local
+ * source — so a PUT payload rewrites it to `Local` bound to the fresh
+ * `source_client_local_id`.  Peer refs stay `Existing`; stray `local`
+ * refs are rebound to the same operation-local id.
+ */
+function relationsForUpdatePayload(
+  relations: SourceRelationReadPayload[],
+  sourceClientLocalId: string | null,
+): SourceRelationReadPayload[] {
+  if (relations.length === 0) return [];
+  const localId = sourceClientLocalId;
+  if (!localId) {
+    throw new Error("source_client_local_id is required when authoring relations");
+  }
+  return relations.map((relation) => ({
+    ...relation,
+    subject_source_ref: { kind: "local", client_local_id: localId },
+    referenced_source_ref: localizeEndpointRef(relation.referenced_source_ref, localId),
+    duration_expression:
+      relation.duration_expression.kind === "reference_span"
+        ? {
+            kind: "reference_span",
+            referenced_source_ref: localizeEndpointRef(
+              relation.duration_expression.referenced_source_ref,
+              localId,
+            ),
+          }
+        : relation.duration_expression,
+  }));
+}
+
+/**
+ * `PUT /v1/source-tiles/{id}` payload (v1/14 §17).  `plan` / `flows` /
+ * `relations` are carried verbatim from the detail read because the
+ * recurring editor does not author them — the update is merge-or-replace
+ * at the definition level, so unedited members must round-trip unchanged.
+ * Only `tile` identity and `schedule` / `horizon` reflect store edits.
+ */
+export function buildSourceTileUpdatePayload(options: {
+  state: QuickCreateScheduleState;
+  edit: SourceTileEditContext;
+  now?: Date;
+}): Schemas["UpdateSourceTilePayloadSchema"] {
+  const { state, edit } = options;
+  const now = options.now ?? new Date();
+  const relations = edit.definition.relations;
+  const sourceClientLocalId = relations.length > 0 ? uuidv7() : null;
+  return {
+    source_client_local_id: sourceClientLocalId,
+    tile: {
+      title: state.identity.title.trim(),
+      description: state.identity.description ?? (state.meta.memo.trim() || null),
+      color: state.identity.visual.color || null,
+      icon: state.identity.visual.icon || null,
+      external_id: state.identity.externalId,
+    },
+    plan: edit.definition.plan,
+    flows: edit.definition.flows,
+    relations: relationsForUpdatePayload(relations, sourceClientLocalId),
+    schedule: buildSourceScheduleDefinition(state, now),
+    horizon: buildSourceHorizon(state, now),
+  };
 }

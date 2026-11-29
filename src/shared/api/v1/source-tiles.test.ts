@@ -6,6 +6,7 @@ import {
   listSourceTiles,
   reflowSourceTile,
   type SourceTileCreatePayload,
+  type SourceTileUpdatePayload,
   updateSourceTile,
 } from "./source-tiles";
 
@@ -190,7 +191,9 @@ describe("SourceTile client", () => {
       client,
       sourceTileId: "source-1",
       expectedRevision: 2,
-      payload: sourceDefinition,
+      // The fixture is typed against the hand-authored create payload;
+      // both mirrors describe the same serde contract.
+      payload: sourceDefinition as unknown as SourceTileUpdatePayload,
     });
 
     expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([

@@ -11,7 +11,7 @@ import {
   type WindowRule,
 } from "./schedule-definition";
 
-type QuickCreateScheduleState = Pick<
+export type QuickCreateScheduleState = Pick<
   QuickCreateState,
   "identity" | "plan" | "time" | "windows" | "source" | "recurring" | "advanced" | "meta"
 >;
@@ -58,6 +58,28 @@ export function validInstant(value: string | null | undefined): string | null {
 export function datePart(value: string | null | undefined): string | null {
   if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   return validInstant(value)?.slice(0, 10) ?? null;
+}
+
+/**
+ * Materialization horizon shared by publish (`source_horizon`) and the
+ * SourceTile update command (`horizon`).  `horizon` is a command input and
+ * is never persisted, so every write recomputes it from the authored
+ * schedule state (v1/14 §17).
+ */
+export function buildSourceHorizon(
+  state: QuickCreateScheduleState,
+  now = new Date(),
+): { start: string; end: string } {
+  const horizonStart = authoredInstant(state, "start") ?? now.toISOString();
+  const authoredHorizonEnd =
+    validInstant(state.recurring.endDate) ??
+    validInstant(state.recurring.life.active.endDate) ??
+    authoredInstant(state, "end");
+  const horizonEnd =
+    authoredHorizonEnd && Date.parse(authoredHorizonEnd) > Date.parse(horizonStart)
+      ? authoredHorizonEnd
+      : new Date(Date.parse(horizonStart) + 90 * DAY_MS).toISOString();
+  return { start: horizonStart, end: horizonEnd };
 }
 
 function minuteOfDay(value: string | null): number | null {
@@ -616,16 +638,7 @@ export function buildQuickCreateSchedulePayload(
   const completion = withRequirementCompletion(
     plan.completion as { root: unknown; time_requirements: Array<{ id: string }> },
   );
-  const authoredStart = authoredInstant(state, "start");
-  const horizonStart = authoredStart ?? now.toISOString();
-  const authoredHorizonEnd =
-    validInstant(state.recurring.endDate) ??
-    validInstant(state.recurring.life.active.endDate) ??
-    authoredInstant(state, "end");
-  const horizonEnd =
-    authoredHorizonEnd && Date.parse(authoredHorizonEnd) > Date.parse(horizonStart)
-      ? authoredHorizonEnd
-      : new Date(Date.parse(horizonStart) + 90 * DAY_MS).toISOString();
+  const { start: horizonStart, end: horizonEnd } = buildSourceHorizon(state, now);
   const referenceTargets = plan.references.flatMap((value, index) => {
     const wireReference = value as { id: string; target?: number };
     const storeReference = state.plan.references[index];
