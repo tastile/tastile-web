@@ -16,18 +16,10 @@ type Schemas = components["schemas"];
 
 /**
  * Write-shaped schedule on `SourceTileRead.schedule`
- * (`SourceScheduleDefinitionSchema`).  Optional members stay optional —
- * the read schema is the authority for what the server actually emits.
- *
- * core#607 added `scope_window` / `active_condition` after the committed
- * OpenAPI snapshot was generated; they are declared here until the
- * contract regeneration lands (openapi chain is the final-integration
- * dependency tracked on web#277).
+ * (`SourceScheduleDefinitionSchema`).  `scope_window` / `active_condition`
+ * (core#607) are generated contract members as of OpenAPI v4.1.0.
  */
-export type SourceScheduleReadWire = Schemas["SourceScheduleDefinitionSchema"] & {
-  scope_window?: string | null;
-  active_condition?: string | null;
-};
+export type SourceScheduleReadWire = Schemas["SourceScheduleDefinitionSchema"];
 type SourceRelationReadPayload = Schemas["SourceRelationDefinitionPayloadSchema"];
 type SourceRelationEndpointRefWire = Schemas["SourceRelationEndpointRefSchema"];
 

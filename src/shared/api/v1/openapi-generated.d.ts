@@ -137,6 +137,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/change-sets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one ChangeSet (`domain::read::ChangeSetView`). */
+        get: operations["read_change_set"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/endpoints": {
         parameters: {
             query?: never;
@@ -170,6 +187,43 @@ export interface paths {
         };
         /** Deliveries routed to one endpoint, most-recent first. */
         get: operations["list_endpoint_deliveries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/executions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one Execution (`domain::read::ExecutionView`). */
+        get: operations["read_execution"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/executions/{id}/basis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the resolution basis captured at execution start
+         *     (`GET /v1/executions/{id}/basis`).
+         */
+        get: operations["read_execution_basis"];
         put?: never;
         post?: never;
         delete?: never;
@@ -327,6 +381,90 @@ export interface paths {
         put?: never;
         /** Create a Placement for an existing tile/plan. */
         post: operations["create_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/placements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one Placement with its span, inside-scope, close state, and
+         *     source-occurrence linkage (`handlers::read::PlacementRead`).
+         */
+        get: operations["read_placement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/placements/{id}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Append a client-built ChangeSet to a Placement
+         *     (`APPEND_CHANGES`).  Silent no-op warning (core#587): the server
+         *     returns 200 for change values / activation windows / layer-rank
+         *     combinations it cannot apply to the placement's span or
+         *     resolution — acceptance is NOT proof of application.  Read back
+         *     via `GET /v1/placements/{id}` and `/v1/timeline` to confirm.
+         */
+        post: operations["append_changes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/placements/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Close a single Placement occurrence — the single-occurrence
+         *     cancel of core#428.  Idempotent: re-closing returns 200 without a
+         *     revision bump.  Source-managed occurrences are marked closed so
+         *     they are not re-materialized.  Fails 409 while an execution is
+         *     active on the placement.
+         */
+        post: operations["close_placement"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/placements/{id}/detach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Detach a Placement from its parent scope. */
+        post: operations["detach_placement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -768,6 +906,197 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/tiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one Tile (`domain::read::TileView`).  Resolves unedited lazy
+         *     segment identities through `segment_identity::effective_tile`, so
+         *     a segment id of a RECURRING tile returns its derived view.
+         */
+        get: operations["read_tile"];
+        put?: never;
+        post?: never;
+        /**
+         * Archive a Tile (`ARCHIVE_TILE` command).  Tiles with finished
+         *     executions cannot be archived: the command fails 422 (blocked,
+         *     `violations[0].kind` = PAST_EXECUTION_FINISHED=9 / ANCHOR_IMMUTABLE
+         *     =10) and the tile remains.  Tiles without execution history are
+         *     archived and disappear from listings.
+         */
+        delete: operations["archive_tile"];
+        options?: never;
+        head?: never;
+        /**
+         * Edit Tile meta-min fields (tags / notes / project_id).  Requires
+         *     the `If-Match` etag header (428 when absent; 409 `etag_mismatch`
+         *     with `current_etag` when stale).
+         */
+        patch: operations["patch_tile_meta"];
+        trace?: never;
+    };
+    "/v1/tiles/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tile lifecycle transition.  `state`: 0 active / 1 deferred /
+         *     2 completed; `deferred_until` / `completed_at` bound the
+         *     transition, `bump_extend` drives the extend-phase flow.  The same
+         *     payload serves `/complete`, `/defer`, and `/extend-phase`.
+         */
+        post: operations["complete_tile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/defer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tile lifecycle transition — deferred variant of
+         *     `SetTileLifecyclePayload` (typically `state = 1` with
+         *     `deferred_until`).
+         */
+        post: operations["defer_tile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tile detail: base view + annotation labels + recurrence model for
+         *     RECURRING tiles (`domain::read::TileDetailView`).
+         */
+        get: operations["read_tile_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/extend-phase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tile lifecycle transition — extend-phase variant
+         *     (`bump_extend = true`).
+         */
+        post: operations["extend_phase_tile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/memos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attach a memo to a Tile (`ATTACH_MEMO` command). */
+        post: operations["attach_memo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set or replace a Tile's Plan (`SET_PLAN` command). */
+        post: operations["set_plan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a Tile: attach a Plan and create the first Placement /
+         *     Execution linkage (`START_TILE` command).
+         */
+        post: operations["start_tile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tiles/{id}/update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Tile fields (`UPDATE_TILE` command).  Prefer
+         *     `PATCH /v1/tiles/{id}` for meta-min fields; this command covers
+         *     title/description/color/icon/external_id with revision checks.
+         */
+        post: operations["update_tile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/timeline": {
         parameters: {
             query?: never;
@@ -953,6 +1282,17 @@ export interface components {
             pick: components["schemas"]["PickSchema"];
             when: components["schemas"]["ConditionRefSchema"];
         };
+        /** @description `domain::read::AnnotationLabelView`. */
+        AnnotationLabelViewSchema: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Numeric `AnnotationKind` registry value.
+             */
+            kind: number;
+            label: string;
+        };
         /**
          * @description Mirror of `domain::command::ApiError` — the standard error envelope
          *     returned by every non-2xx response (v1/14 §1-4).  `kind` is the
@@ -1033,6 +1373,96 @@ export interface components {
             /** Format: date-time */
             revoked_at?: string | null;
             scopes: string;
+        };
+        /** @description `payload` of `APPEND_CHANGES` (`domain::command::AppendChangesPayload`). */
+        AppendChangesPayloadSchema: {
+            changeset: components["schemas"]["ChangeSetWriteSchema"];
+            /**
+             * @description Companion placement proposals emitted by the same change set;
+             *     v1/14 proposal definitions transported as JSON.
+             */
+            companions?: unknown[];
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            placement_id: string;
+            /**
+             * Format: uuid
+             * @description Persisted Flow definition that produced companion proposals.
+             */
+            source_flow_id?: string | null;
+        };
+        /**
+         * @description `POST /v1/placements/{id}/changes` body:
+         *     `OwnerCommandRequest<AppendChangesPayload>`.
+         */
+        AppendChangesRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /**
+             * Format: date-time
+             * @description Client-declared observed time (v1/14 §1-1 `observedAt`, core#560).
+             *     `occurred_at` is the deprecated wire alias; the server ignores it.
+             */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            /**
+             * Format: uuid
+             * @description Optional WORKSPACE owner override; must be owned by the actor.
+             */
+            owner_id?: string | null;
+            payload: components["schemas"]["AppendChangesPayloadSchema"];
+        };
+        /** @description `domain::command::ArchiveTilePayload`. */
+        ArchiveTilePayloadSchema: {
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            tile_id: string;
+        };
+        /**
+         * @description `DELETE /v1/tiles/{id}` body:
+         *     `CommandRequest<ArchiveTilePayload>`.
+         */
+        ArchiveTileRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["ArchiveTilePayloadSchema"];
+        };
+        /** @description `domain::command::AttachMemoPayload`. */
+        AttachMemoPayloadSchema: {
+            body: string;
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            tile_id: string;
+        };
+        /**
+         * @description `POST /v1/tiles/{id}/memos` body:
+         *     `CommandRequest<AttachMemoPayload>`.
+         */
+        AttachMemoRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["AttachMemoPayloadSchema"];
         };
         CalendarTermSchema: {
             date_range?: null | components["schemas"]["DateRangeSchema"];
@@ -1138,6 +1568,87 @@ export interface components {
             target: components["schemas"]["TargetRefSchema"];
             value?: null | components["schemas"]["ChangeValueSchema"];
         };
+        /**
+         * @description `domain::change_set::Activation` — `when` is a v1/04 Condition AST and
+         *     `until` a v1/04 Moment; both are transported as JSON.
+         */
+        ChangeSetActivationSchema: {
+            until?: unknown;
+            when?: unknown;
+        };
+        /** @description `domain::change_set::Revoked`. */
+        ChangeSetRevokedSchema: {
+            /** Format: date-time */
+            at: string;
+            /** Format: uuid */
+            by: string;
+            reason?: string | null;
+        };
+        /** @description `domain::read::ChangeSetView` — `GET /v1/change-sets/{id}` body. */
+        ChangeSetViewSchema: {
+            /** Format: int64 */
+            change_count: number;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Numeric `ChangeLayer` registry value.
+             */
+            layer: number;
+            /** Format: uuid */
+            owner_id: string;
+            /** Format: int64 */
+            rank: number;
+            /**
+             * Format: int32
+             * @description Numeric `ChangeSource` registry value.
+             */
+            source: number;
+            /** Format: uuid */
+            target_id: string;
+            /**
+             * Format: int32
+             * @description Numeric target kind registry value.
+             */
+            target_kind: number;
+        };
+        /**
+         * @description `domain::change_set::ChangeSet` — the client-built change set inside
+         *     `APPEND_CHANGES`.  NOTE (core#587): the server accepts (`200`) changes
+         *     it cannot map onto a span endpoint or resolution rule — acceptance is
+         *     NOT proof of application.  Always read back via
+         *     `GET /v1/placements/{id}` / `/v1/timeline` after appending.
+         */
+        ChangeSetWriteSchema: {
+            activation: components["schemas"]["ChangeSetActivationSchema"];
+            changes: components["schemas"]["ChangeWriteSchema"][];
+            /** Format: date-time */
+            created_at: string;
+            /** @description `domain::common::Stamp`. */
+            created_by: components["schemas"]["StampSchema"];
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Numeric `ChangeLayer` registry value (0 RECURRING / 1 PLACEMENT /
+             *     2 EXECUTION / 3 SOURCE).
+             */
+            layer: number;
+            /** Format: uuid */
+            owner_id: string;
+            /** Format: int32 */
+            rank: number;
+            revoked?: null | components["schemas"]["ChangeSetRevokedSchema"];
+            /**
+             * Format: int32
+             * @description Numeric `ChangeSource` registry value.
+             */
+            source: number;
+            source_ref?: null | components["schemas"]["ChangeSourceRefSchema"];
+            target: components["schemas"]["ChangeTargetWriteSchema"];
+        };
         ChangeSourceRefSchema: {
             /** Format: uuid */
             decision_run?: string | null;
@@ -1151,6 +1662,17 @@ export interface components {
             frame?: string | null;
             /** Format: uuid */
             recurring?: string | null;
+        };
+        /**
+         * @description `domain::change_set::ChangeTarget` — externally tagged:
+         *     `{"Placement": "<uuid>"}` or `{"Execution": "<uuid>"}`.
+         */
+        ChangeTargetWriteSchema: {
+            /** Format: uuid */
+            Placement: string;
+        } | {
+            /** Format: uuid */
+            Execution: string;
         };
         ChangeValueSchema: {
             Span: components["schemas"]["SpanSchema"];
@@ -1180,6 +1702,32 @@ export interface components {
             /** Format: uuid */
             TaskDefRef: string;
         } | "None";
+        /** @description `domain::change_set::Change` — one entry of `ChangeSet.changes`. */
+        ChangeWriteSchema: {
+            /** Format: uuid */
+            id: string;
+            key: components["schemas"]["ChangeKeySchema"];
+            /**
+             * Format: int32
+             * @description Numeric `ChangeKind` registry value (0 SET / 1 CLEAR / 2 PUT /
+             *     3 DROP).
+             */
+            kind: number;
+            /**
+             * Format: int32
+             * @description Numeric `MergeMode` registry value.
+             */
+            merge: number;
+            /** Format: int32 */
+            rank: number;
+            /**
+             * Format: int32
+             * @description Numeric `ChangeSource` registry value.
+             */
+            source: number;
+            source_ref?: null | components["schemas"]["ChangeSourceRefSchema"];
+            value?: null | components["schemas"]["ChangeValueSchema"];
+        };
         ChooseBranchSchema: {
             then: components["schemas"]["ScalarExpressionRefSchema"];
             when: components["schemas"]["ConditionRefSchema"];
@@ -1187,6 +1735,29 @@ export interface components {
         ChooseExprSchema: {
             branches: components["schemas"]["ChooseBranchSchema"][];
             default?: null | components["schemas"]["ScalarExpressionRefSchema"];
+        };
+        /** @description `domain::command::ClosePlacementPayload`. */
+        ClosePlacementPayloadSchema: {
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            placement_id: string;
+        };
+        /**
+         * @description `POST /v1/placements/{id}/close` body:
+         *     `CommandRequest<ClosePlacementPayload>`.
+         */
+        ClosePlacementRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["ClosePlacementPayloadSchema"];
         };
         CommandResponse: {
             /**
@@ -1325,6 +1896,7 @@ export interface components {
             flows: components["schemas"]["FlowDefinitionSchema"][];
             horizon: components["schemas"]["SpanSchema"];
             plan: components["schemas"]["SchedulePlanDefinitionSchema"];
+            /** @description `null` or omitted means "no relations"; an array is the authored set. */
             relations?: components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
             schedule: components["schemas"]["SourceScheduleDefinitionSchema"];
             /** Format: uuid */
@@ -1454,6 +2026,29 @@ export interface components {
             items: components["schemas"]["DeliveryListItemSchema"][];
             next_cursor?: string | null;
         };
+        /** @description `domain::command::DetachPlacementPayload`. */
+        DetachPlacementPayloadSchema: {
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            placement_id: string;
+        };
+        /**
+         * @description `POST /v1/placements/{id}/detach` body:
+         *     `CommandRequest<DetachPlacementPayload>`.
+         */
+        DetachPlacementRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["DetachPlacementPayloadSchema"];
+        };
         /** @description Placeholder for a command whose payload carries no fields. */
         EmptyPayloadSchema: Record<string, never>;
         EndpointCapabilitySchema: {
@@ -1523,6 +2118,35 @@ export interface components {
             payload: components["schemas"]["EnqueueDeliveryPayloadSchema"];
         };
         /**
+         * @description `GET /v1/executions/{id}/basis` body — the captured resolution basis
+         *     recorded when the execution started (v1/14 §2.5).
+         */
+        ExecutionBasisSchema: {
+            /** Format: uuid */
+            captured_actor_id?: string | null;
+            /**
+             * Format: int32
+             * @description Numeric `ActorKind` registry value.
+             */
+            captured_actor_kind?: number | null;
+            /** Format: date-time */
+            captured_at?: string | null;
+            /** Format: uuid */
+            captured_command_id?: string | null;
+            /** Format: uuid */
+            effective_placement_id?: string | null;
+            /** Format: uuid */
+            effective_resolution_hash?: string | null;
+            /** Format: uuid */
+            execution_id: string;
+            /** Format: uuid */
+            placement_id: string;
+            /** Format: int64 */
+            placement_revision: number;
+            /** Format: uuid */
+            resolution_hash?: string | null;
+        };
+        /**
          * @description `PAUSE_EXECUTION` / `RESUME_EXECUTION` take no payload of their own —
          *     the execution id comes from the path, so the wire value of `payload`
          *     is `null` (`CommandRequest<()>`).
@@ -1541,6 +2165,62 @@ export interface components {
             /** Format: date-time */
             occurred_at?: string | null;
             payload?: null | components["schemas"]["EmptyPayloadSchema"];
+        };
+        /** @description `domain::read::ExecutionView` — `GET /v1/executions/{id}` body. */
+        ExecutionViewSchema: {
+            /** Format: uuid */
+            basis_resolution_hash?: string | null;
+            /** Format: uuid */
+            captured_actor_id?: string | null;
+            /** Format: date-time */
+            captured_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            effective_placement_id?: string | null;
+            /** Format: uuid */
+            effective_resolution_hash?: string | null;
+            /** Format: int64 */
+            fact_count: number;
+            /**
+             * Format: int32
+             * @description Numeric `ExecutionFinishKind` registry value when finished.
+             */
+            finish_kind?: number | null;
+            finish_note?: string | null;
+            /** Format: date-time */
+            finished_at?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Numeric `ExecutionSegmentKind` registry value of the open segment.
+             */
+            open_segment_kind?: number | null;
+            /** Format: date-time */
+            open_segment_start?: string | null;
+            /** Format: uuid */
+            owner_id: string;
+            /** Format: uuid */
+            placement_id?: string | null;
+            /** Format: int64 */
+            placement_revision?: number | null;
+            /** Format: int64 */
+            revision: number;
+            /** Format: int64 */
+            segment_count: number;
+            /**
+             * Format: int32
+             * @description Numeric `ExecutionState` registry value (0 ACTIVE / 1 PAUSED /
+             *     2 FINISHED_NORMAL / 3 FINISHED_VOID).
+             */
+            state: number;
+            /** Format: int64 */
+            task_run_count: number;
+            /** Format: uuid */
+            tile_id: string;
+            /** Format: date-time */
+            updated_at: string;
         };
         FactComparisonSchema: {
             Equal: string;
@@ -1633,6 +2313,21 @@ export interface components {
             right_anchor: components["schemas"]["AnchorSelectorSchema"];
             scope: components["schemas"]["ScopeSchema"];
             size?: null | components["schemas"]["RangeI64Schema"];
+        };
+        /**
+         * @description `domain::read::GeneratorView` — internally tagged on `kind`
+         *     (`time_based` / `focus_block_based`).
+         */
+        GeneratorViewSchema: {
+            /** Format: int64 */
+            anchor_epoch_min?: number | null;
+            /** @enum {string} */
+            kind: "time_based";
+            /** Format: int32 */
+            step_min: number;
+        } | {
+            /** @enum {string} */
+            kind: "focus_block_based";
         };
         InsideSchema: {
             /** Format: uuid */
@@ -1888,6 +2583,28 @@ export interface components {
             /** Format: int64 */
             expected_revision?: number | null;
         };
+        /**
+         * @description `PATCH /v1/tiles/{id}` body (`handlers::tile_edit::PatchTileBody`).
+         *     Meta-min edit; requires the `If-Match` etag header.
+         */
+        PatchTileRequest: {
+            notes?: string | null;
+            /**
+             * @description Three-state project override: absent = unchanged, `null` = unset,
+             *     string = project UUID.
+             */
+            project_id?: string | null;
+            tags?: string[] | null;
+        };
+        /** @description `PATCH /v1/tiles/{id}` response body. */
+        PatchTileResponseSchema: {
+            /** @description New ETag for the next `If-Match`. */
+            etag: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            revision: number;
+        };
         PendingWorkSchema: {
             /** Format: date-time */
             expected_at?: string | null;
@@ -1952,6 +2669,66 @@ export interface components {
             proposal_key?: null | components["schemas"]["ProposalKeySchema"];
             /** Format: uuid */
             tile_id: string;
+        };
+        /**
+         * @description `handlers::read::PlacementRead` — `GET /v1/placements/{id}` body.
+         *     `PlacementView` is `#[serde(flatten)]`ed, so the placement fields
+         *     appear at the top level alongside the occurrence linkage fields.
+         */
+        PlacementReadSchema: {
+            /**
+             * @description True when the placement is terminally closed (single-occurrence
+             *     cancel, core#428); closed occurrences keep `closed=true`.
+             */
+            close: boolean;
+            /** Format: date-time */
+            closed_at?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            detach: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            inside_parent?: string | null;
+            /**
+             * Format: int32
+             * @description Numeric `ScopeKind` registry value (0 ROOT / 1 HOST / 2 GAP).
+             */
+            inside_scope_kind: number;
+            /** Format: uuid */
+            occurrence_id?: string | null;
+            /** Format: uuid */
+            owner_id: string;
+            /** Format: uuid */
+            plan_id: string;
+            /** Format: int64 */
+            revision: number;
+            /**
+             * Format: int32
+             * @description Numeric `PlacementSource` registry value (0 MANUAL / 1 RECURRING /
+             *     2 FLOW / 3 IMPORT / 4 SOURCE).
+             */
+            source_kind: number;
+            /**
+             * Format: uuid
+             * @description SourceTile this placement was materialized from, when
+             *     source-managed.
+             */
+            source_tile_id?: string | null;
+            /** Format: date-time */
+            span_end: string;
+            /** Format: date-time */
+            span_start: string;
+            /** Format: int32 */
+            split_count?: number | null;
+            /** Format: uuid */
+            split_group_id?: string | null;
+            /** Format: int32 */
+            split_index?: number | null;
+            /** Format: uuid */
+            tile_id: string;
+            /** Format: date-time */
+            updated_at: string;
         };
         PlacementRuleEffectSchema: {
             /**
@@ -2066,6 +2843,7 @@ export interface components {
             plan: components["schemas"]["SchedulePlanDefinitionSchema"];
             recurrence?: unknown;
             reference_targets: unknown[];
+            /** @description `null` or omitted means "no relations"; an array is the authored set. */
             relations?: components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
             /** Format: uuid */
             source_client_local_id?: string | null;
@@ -2134,6 +2912,15 @@ export interface components {
             /** Format: int32 */
             window_start_min: number;
         };
+        /** @description `domain::read::ExclusionView`. */
+        RecurringExclusionViewSchema: {
+            /** Format: int32 */
+            end_offset_min: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            start_offset_min: number;
+        };
         /**
          * @description Mirror of `handlers::paging::ListResponse<RecurringInstance>` for
          *     `GET /v1/recurring/{id}/instances`.
@@ -2158,6 +2945,31 @@ export interface components {
             range_start: string;
             /** Format: int64 */
             source_revision: number;
+        };
+        /** @description `domain::read::RecurringModelView`. */
+        RecurringModelViewSchema: {
+            exclusions: components["schemas"]["RecurringExclusionViewSchema"][];
+            generator: components["schemas"]["GeneratorViewSchema"];
+            selector?: null | components["schemas"]["RecurringSelectorViewSchema"];
+            window: components["schemas"]["RecurringWindowViewSchema"];
+        };
+        /** @description `domain::read::SelectorView`. */
+        RecurringSelectorViewSchema: {
+            /**
+             * Format: int32
+             * @description Numeric `RecurrenceSelectorKind` registry value.
+             */
+            kind: number;
+            value: string;
+        };
+        /** @description `domain::read::WindowView`. */
+        RecurringWindowViewSchema: {
+            /** Format: int32 */
+            end_offset_min: number;
+            /** Format: int32 */
+            start_offset_min: number;
+            /** Format: int32 */
+            weekday_mask: number;
         };
         ReferenceDefSchema: {
             /** Format: uuid */
@@ -2507,6 +3319,88 @@ export interface components {
             items: components["schemas"]["SessionListItemSchema"][];
             next_cursor?: string | null;
         };
+        /**
+         * @description `domain::command::SetPlanPayload`.  `references` / `completion` /
+         *     `planning` / `metrics` / `decisions` carry the v1/06 plan definition
+         *     structures; their full nested shape is owned by v1/06 and is
+         *     transported as JSON (same convention as `CreateSessionPayloadSchema`).
+         */
+        SetPlanPayloadSchema: {
+            completion: unknown;
+            decisions: unknown[];
+            metrics: unknown[];
+            planning: unknown;
+            references: unknown[];
+            /**
+             * Format: int32
+             * @description Numeric `PlanRole` registry value (0 EXECUTABLE / 1 LABEL).
+             */
+            role: number;
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            tile_id: string;
+        };
+        /**
+         * @description `POST /v1/tiles/{id}/plan` body:
+         *     `OwnerCommandRequest<SetPlanPayload>`.
+         */
+        SetPlanRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            /**
+             * Format: uuid
+             * @description Optional WORKSPACE owner override; must be owned by the actor.
+             */
+            owner_id?: string | null;
+            payload: components["schemas"]["SetPlanPayloadSchema"];
+        };
+        /**
+         * @description `domain::command::SetTileLifecyclePayload`.  The same payload serves
+         *     `POST /v1/tiles/{id}/complete`, `/defer`, and `/extend-phase`; the
+         *     endpoint path does not change semantics — `state` /
+         *     `bump_extend` do (0 active / 1 deferred / 2 completed).
+         */
+        SetTileLifecyclePayloadSchema: {
+            /** @description When true, bump extended_count for the extend-phase flow. */
+            bump_extend: boolean;
+            /** Format: date-time */
+            completed_at?: string | null;
+            /** Format: date-time */
+            deferred_until?: string | null;
+            /**
+             * Format: int32
+             * @description 0 = active, 1 = deferred, 2 = completed.
+             */
+            state: number;
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            tile_id: string;
+        };
+        /**
+         * @description Shared body for `POST /v1/tiles/{id}/complete`, `/defer`, and
+         *     `/extend-phase`: `CommandRequest<SetTileLifecyclePayload>`.
+         */
+        SetTileLifecycleRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["SetTileLifecyclePayloadSchema"];
+        };
         SourceGenerationSchema: {
             /** Format: date-time */
             at?: string | null;
@@ -2640,11 +3534,22 @@ export interface components {
             source_tile_id: string;
         };
         SourceScheduleDefinitionSchema: {
+            /**
+             * Format: uuid
+             * @description Generation-time active condition (v1/02 §Source scope window).
+             */
+            active_condition?: string | null;
             generation: components["schemas"]["SourceGenerationSchema"];
             /** Format: int32 */
             priority: number;
             /** Format: int64 */
             required_duration_ms: number;
+            /**
+             * Format: uuid
+             * @description Occurrence scope window (v1/02 §Source scope window): WindowRef of a
+             *     persisted LABEL_SPAN / PARENT_SPAN window.
+             */
+            scope_window?: string | null;
             split_policy: components["schemas"]["SplitPolicySchema"];
             window: components["schemas"]["SourceWindowSchema"];
         };
@@ -2796,6 +3701,41 @@ export interface components {
              */
             owner_id?: string | null;
             payload: components["schemas"]["StartExecutionPayloadSchema"];
+        };
+        /** @description `domain::command::StartTilePayload`. */
+        StartTilePayloadSchema: {
+            baseline: components["schemas"]["PlacementBaselineSchema"];
+            /**
+             * Format: uuid
+             * @description Plan to attach on start.  Required.
+             */
+            plan_id: string;
+            /**
+             * Format: int32
+             * @description Numeric `PlacementSource` registry value.
+             */
+            source: number;
+            source_ref: components["schemas"]["PlacementSourceRefSchema"];
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            tile_id: string;
+        };
+        /**
+         * @description `POST /v1/tiles/{id}/start` body:
+         *     `CommandRequest<StartTilePayload>`.
+         */
+        StartTileRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["StartTilePayloadSchema"];
         };
         /**
          * @description `POST /v1/prompts/startup-recovery` names the prompt in the body
@@ -2955,6 +3895,14 @@ export interface components {
         } | {
             Life: components["schemas"]["LifeTermSchema"];
         };
+        /** @description `domain::read::TileDetailView` — `GET /v1/tiles/{id}/detail` body. */
+        TileDetailViewSchema: {
+            base: components["schemas"]["TileViewSchema"];
+            labels: components["schemas"]["AnnotationLabelViewSchema"][];
+            recurring?: null | components["schemas"]["RecurringModelViewSchema"];
+            /** Format: date-time */
+            resolved_at: string;
+        };
         /**
          * @description Mirror of `handlers::paging::ListResponse<TileListView>` for
          *     `GET /v1/tiles` (v1/14 §15-1).  `count` is the page size, not the
@@ -3002,6 +3950,34 @@ export interface components {
             /** Format: uuid */
             project_id?: string | null;
             tags: string[];
+        };
+        /** @description `domain::read::TileView` — `GET /v1/tiles/{id}` response body. */
+        TileViewSchema: {
+            /** Format: date-time */
+            archived_at?: string | null;
+            color?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            description?: string | null;
+            external_id?: string | null;
+            icon?: string | null;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Numeric `TileKind` registry value (0 RECURRING / 1 PLACEMENT /
+             *     2 EXECUTION / 3 SOURCE).
+             */
+            kind: number;
+            /** Format: uuid */
+            owner_id: string;
+            /** Format: uuid */
+            plan_id?: string | null;
+            /** Format: int64 */
+            revision: number;
+            title: string;
+            /** Format: date-time */
+            updated_at: string;
         };
         TimeObservationSchema: {
             /** Format: int32 */
@@ -3198,6 +4174,11 @@ export interface components {
             flows: components["schemas"]["FlowDefinitionSchema"][];
             horizon: components["schemas"]["SpanSchema"];
             plan: components["schemas"]["SchedulePlanDefinitionSchema"];
+            /**
+             * @description Absent or `null` keeps the relation set authored at the current
+             *     revision; `[]` clears it explicitly; a non-empty array replaces it
+             *     (v1/14 §17-7).
+             */
             relations?: components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
             schedule: components["schemas"]["SourceScheduleDefinitionSchema"];
             /** Format: uuid */
@@ -3218,6 +4199,37 @@ export interface components {
             /** Format: date-time */
             occurred_at?: string | null;
             payload: components["schemas"]["UpdateSourceTilePayloadSchema"];
+        };
+        /**
+         * @description `domain::command::UpdateTilePayload` — three-state optional fields:
+         *     absent = unchanged, explicit `null` = clear, value = set.
+         */
+        UpdateTilePayloadSchema: {
+            color?: string | null;
+            description?: string | null;
+            external_id?: string | null;
+            icon?: string | null;
+            /**
+             * Format: uuid
+             * @description Must equal the `{id}` path parameter.
+             */
+            tile_id: string;
+            title?: string | null;
+        };
+        /**
+         * @description `POST /v1/tiles/{id}/update` body:
+         *     `CommandRequest<UpdateTilePayload>`.
+         */
+        UpdateTileRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /** Format: date-time */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["UpdateTilePayloadSchema"];
         };
     };
     responses: never;
@@ -3557,6 +4569,43 @@ export interface operations {
             };
         };
     };
+    read_change_set: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description ChangeSet id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ChangeSet view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeSetViewSchema"];
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ChangeSet not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_endpoints: {
         parameters: {
             query?: {
@@ -3697,6 +4746,80 @@ export interface operations {
             };
             /** @description Invalid cursor, limit, or offset */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_execution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Execution id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Execution view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionViewSchema"];
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Execution not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_execution_basis: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Execution id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Captured resolution basis */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExecutionBasisSchema"];
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Execution or basis not found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4146,6 +5269,211 @@ export interface operations {
                 content?: never;
             };
             /** @description Tile or plan not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Placement id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Placement read view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlacementReadSchema"];
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Placement not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    append_changes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Placement id; must equal payload.placement_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description OwnerCommandRequest<AppendChangesPayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppendChangesRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Placement not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    close_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Placement id; must equal payload.placement_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<ClosePlacementPayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClosePlacementRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Placement not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision, reused idempotency key, or active execution */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    detach_placement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Placement id; must equal payload.placement_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<DetachPlacementPayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DetachPlacementRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Placement not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5466,6 +6794,601 @@ export interface operations {
             };
             /** @description kind=RECURRING rejected; use /v1/source-tiles */
             410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id (or lazy segment identity) */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tile view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TileViewSchema"];
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    archive_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<ArchiveTilePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ArchiveTileRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Blocked: tile has finished executions or an immutable anchor */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    patch_tile_meta: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Current tile ETag (optimistic concurrency) */
+                "If-Match": string;
+            };
+            path: {
+                /** @description Tile id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description PatchTileBody */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PatchTileRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated tile revision and new ETag */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PatchTileResponseSchema"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description ETag mismatch (body carries current_etag) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description If-Match header required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    complete_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<SetTileLifecyclePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTileLifecycleRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    defer_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<SetTileLifecyclePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTileLifecycleRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_tile_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tile detail view */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TileDetailViewSchema"];
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    extend_phase_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<SetTileLifecyclePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetTileLifecycleRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    attach_memo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<AttachMemoPayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachMemoRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    set_plan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description OwnerCommandRequest<SetPlanPayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    start_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<StartTilePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartTileRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_tile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Tile id; must equal payload.tile_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<UpdateTilePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateTileRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error (incl. path/payload id mismatch) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Tile not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
