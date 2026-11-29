@@ -318,6 +318,27 @@ export async function submitUpdateTile(options: SubmitOptions): Promise<SubmitRe
   const tileId = state.editingTileId;
   const placementId = state.editingId;
 
+  // SourceTile edit path (v1/14 §17): the recurring editor hydrates from
+  // `GET /v1/source-tiles/{id}` and submits the full write-shaped
+  // definition via `PUT /v1/source-tiles/{id}` with `expected_revision`.
+  // plan / flows / relations round-trip verbatim from the read so unedited
+  // members are preserved; only tile identity and schedule reflect edits.
+  if (state.sourceEdit) {
+    const edit = state.sourceEdit;
+    const { buildSourceTileUpdatePayload } = await import("./source-tile-edit");
+    const { updateSourceTile } = await import("./source-tiles");
+    const res = await updateSourceTile({
+      client: options.client,
+      sourceTileId: edit.sourceTileId,
+      expectedRevision: edit.revision,
+      payload: buildSourceTileUpdatePayload({ state, edit }),
+    });
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+    return { ok: true, tileId: edit.sourceTileId };
+  }
+
   if (!tileId) {
     return {
       ok: false,

@@ -288,6 +288,15 @@ export interface QuickCreateState {
    */
   editingTileId: string | null;
   /**
+   * Server-side SourceTile edit context captured by
+   * `loadFromRecurringTile` via `GET /v1/source-tiles/{id}`: the
+   * `expected_revision` for the update command plus the write-shaped
+   * `definition` (plan / flows / relations) that the recurring editor
+   * does not author and must carry verbatim on `PUT` (v1/14 §17).
+   * `null` for every non-source-tile edit path.
+   */
+  sourceEdit: import("@/shared/api/v1/source-tile-edit").SourceTileEditContext | null;
+  /**
    * Non-null when `loadFromRecurringTile` could not fetch the tile (e.g.
    * the recurring-tile GET returned 404 because the template does not
    * exist in the backing store). The panel surfaces this as a banner so
@@ -1027,6 +1036,7 @@ export function buildDefaultQuickCreateState(): Pick<
   | "mode"
   | "editingId"
   | "editingTileId"
+  | "sourceEdit"
   | "loadError"
   | "submitBlocked"
   | "initialAllDay"
@@ -1053,6 +1063,7 @@ export function buildDefaultQuickCreateState(): Pick<
     mode: "create",
     editingId: null,
     editingTileId: null,
+    sourceEdit: null,
     loadError: null,
     submitBlocked: false,
     initialAllDay: false,
@@ -1145,6 +1156,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
         mode: "create" as const,
         editingId: null,
         editingTileId: null,
+        sourceEdit: null,
         loadError: null,
         submitBlocked: false,
         initialAllDay,
@@ -1169,6 +1181,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit",
       editingId: eventId,
       editingTileId: tileId ?? null,
+      sourceEdit: null,
       workflowKind: workflow ?? null,
     }),
   close: () =>
@@ -1177,6 +1190,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "create",
       editingId: null,
       editingTileId: null,
+      sourceEdit: null,
       loadError: null,
       workflowKind: null,
       activePanel: "base",
@@ -1375,6 +1389,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit" as const,
       editingId: event.id,
       editingTileId: event.tileId ?? null,
+      sourceEdit: null,
       workflowKind: "event" as WorkflowKind,
       identity: {
         kind: TileKind.PLACEMENT,
@@ -1448,6 +1463,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit" as const,
       editingId: placementId,
       editingTileId: event.tileId ?? null,
+      sourceEdit: null,
       workflowKind: "event" as WorkflowKind,
       loadError: null,
       submitBlocked: false,
@@ -1535,6 +1551,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit" as const,
       editingId: tileId,
       editingTileId: tileId,
+      sourceEdit: null,
       workflowKind: "recurring" as WorkflowKind,
       loadError: null,
       submitBlocked: false,
@@ -1550,16 +1567,62 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
 
     try {
       const { getCoreClient } = await import("@/shared/api/endpoints");
+      const { getSourceTile } = await import("@/shared/api/v1/source-tiles");
+      const { scheduleToStorePatch } = await import("@/shared/api/v1/source-tile-edit");
+      const { makeClient } = await import("@/shared/api/v1/submit");
+
+      // Source tiles are the recurring edit target (v1/14 §17): the detail
+      // read carries the write-shaped definition plus the persisted
+      // schedule, which `scheduleToStorePatch` maps back onto the store
+      // slices the recurring editor owns.  plan / flows / relations are
+      // not hydrated into the store — the editor does not author them, so
+      // `sourceEdit.definition` carries them verbatim into the PUT payload.
+      const detail = await getSourceTile(makeClient(), tileId);
+      if (detail.ok) {
+        const { definition, source } = detail.data;
+        const patch = scheduleToStorePatch(source.schedule);
+        set((state) => ({
+          submitBlocked: false,
+          sourceEdit: {
+            sourceTileId: tileId,
+            revision: source.revision,
+            definition,
+          },
+          identity: {
+            ...state.identity,
+            title: definition.tile.title,
+            description: definition.tile.description ?? null,
+            externalId: definition.tile.external_id ?? null,
+            visual: {
+              color: definition.tile.color ?? "#5e6ad2",
+              icon: definition.tile.icon ?? "Repeat",
+            },
+          },
+          recurring: { ...state.recurring, ...patch.recurring },
+          time: { ...state.time, ...patch.time },
+          source: { ...state.source, ...patch.source },
+          meta: {
+            ...state.meta,
+            isLabelOnly: definition.plan.role === 1,
+            memo: "",
+          },
+        }));
+        get().captureBaseline();
+        return detail.data;
+      }
+
+      // Non-source recurring ids (legacy `/v1/tiles` rows) fall back to
+      // the identity-only hydration below.
       const res = await getCoreClient().call<unknown>("getTile", {
         pathParams: { id: tileId },
       });
       if (!res.ok || !res.data) {
-        const detail = !res.ok
+        const reason = !res.ok
           ? `status=${res.error.kind} ${res.error.message ?? ""}`.trim()
           : "empty response";
         set({
           submitBlocked: true,
-          loadError: `Failed to load recurring tile ${tileId} (${detail}). Submit is blocked until the tile is re-fetchable; reload or close the panel.`,
+          loadError: `Failed to load recurring tile ${tileId} (${reason}). Submit is blocked until the tile is re-fetchable; reload or close the panel.`,
         });
         return null;
       }
@@ -1616,6 +1679,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "create" as const,
       editingId: null,
       editingTileId: null,
+      sourceEdit: null,
       workflowKind: "recurring" as WorkflowKind,
       loadError: null,
       submitBlocked: false,

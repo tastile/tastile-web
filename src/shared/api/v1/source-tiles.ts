@@ -485,9 +485,11 @@ export interface SourceTileCreatePayload {
 
 /**
  * `PUT /v1/source-tiles/{id}` body (`UpdateSourceTileBody`). The source ID
- * is path-derived and must NOT appear in the payload.
+ * is path-derived and must NOT appear in the payload.  Aliased from the
+ * pinned OpenAPI schema so read-back `definition` fields round-trip
+ * without a hand-maintained mirror.
  */
-export type SourceTileUpdatePayload = SourceTileCreatePayload;
+export type SourceTileUpdatePayload = Schemas["UpdateSourceTilePayloadSchema"];
 
 // ---------------------------------------------------------------
 // Read-side wire types
@@ -522,6 +524,8 @@ type SourceTileDetailReadWire = Schemas["SourceTileDetailRead"];
  */
 export interface SourceTileDetail {
   source: SourceTileRead;
+  /** Write-shaped definition for merge-or-replace editing (v1/14 §17). */
+  definition: Schemas["SourceTileDefinitionSchema"];
   relations: RelationDefinitionRead[];
   occurrences: SourceOccurrenceRead[];
   placements: PlacementTileRead[];
@@ -711,6 +715,7 @@ export async function getSourceTile(
     status: res.status,
     data: {
       source: detail.source,
+      definition: detail.definition,
       relations: detail.relations,
       occurrences: occurrences.data,
       placements: placements.data,
