@@ -27,6 +27,7 @@ import type { Stamp } from "@/shared/model/v1/actor";
 import type { ChangeRule } from "@/shared/model/v1/change-set";
 import type { TaskDefinition, TimeRequirement } from "@/shared/model/v1/completion";
 import {
+  ApiErrorKind,
   ConditionKind,
   PlanRole,
   RecurringState,
@@ -1568,7 +1569,9 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
     try {
       const { getCoreClient } = await import("@/shared/api/endpoints");
       const { getSourceTile } = await import("@/shared/api/v1/source-tiles");
-      const { scheduleToStorePatch } = await import("@/shared/api/v1/source-tile-edit");
+      const { scheduleInputSnapshot, scheduleToStorePatch } = await import(
+        "@/shared/api/v1/source-tile-edit"
+      );
       const { makeClient } = await import("@/shared/api/v1/submit");
 
       // Source tiles are the recurring edit target (v1/14 §17): the detail
@@ -1578,40 +1581,74 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       // not hydrated into the store — the editor does not author them, so
       // `sourceEdit.definition` carries them verbatim into the PUT payload.
       const detail = await getSourceTile(makeClient(), tileId);
+      if (!detail.ok && detail.error.kind !== ApiErrorKind.NOT_FOUND) {
+        // Only a genuine NOT_FOUND means "not a SourceTile" and may fall
+        // back to the legacy /v1/tiles hydration below.  Any other failure
+        // (network, 5xx, auth) must surface as a load failure — silently
+        // degrading to the identity-only path would let the user submit a
+        // stale or wrong-shaped update against a SourceTile.
+        set({
+          submitBlocked: true,
+          loadError: `Failed to load source tile ${tileId} (kind=${detail.error.kind} ${detail.error.message}). Submit is blocked until the tile is re-fetchable; reload or close the panel.`,
+        });
+        return null;
+      }
       if (detail.ok) {
         const { definition, source } = detail.data;
         const patch = scheduleToStorePatch(source.schedule);
-        set((state) => ({
-          submitBlocked: false,
-          sourceEdit: {
-            sourceTileId: tileId,
-            revision: source.revision,
-            definition,
-          },
-          identity: {
-            ...state.identity,
-            title: definition.tile.title,
-            description: definition.tile.description ?? null,
-            externalId: definition.tile.external_id ?? null,
-            visual: {
-              color: definition.tile.color ?? "#5e6ad2",
-              icon: definition.tile.icon ?? "Repeat",
+        set((state) => {
+          const recurring = { ...state.recurring, ...patch.recurring };
+          const time = { ...state.time, ...patch.time };
+          const sourceSlice = { ...state.source, ...patch.source };
+          // Snapshot the schedule-authoring slices post-hydrate so submit
+          // can detect "schedule untouched" and reuse the persisted
+          // schedule verbatim instead of a lossy store rebuild.
+          let scheduleSnapshot: string | null = null;
+          try {
+            scheduleSnapshot = scheduleInputSnapshot({
+              time,
+              recurring,
+              source: sourceSlice,
+              plan: state.plan,
+            });
+          } catch {
+            scheduleSnapshot = null;
+          }
+          return {
+            submitBlocked: false,
+            sourceEdit: {
+              sourceTileId: tileId,
+              revision: source.revision,
+              definition,
+              schedule: source.schedule,
+              scheduleSnapshot,
             },
-          },
-          recurring: { ...state.recurring, ...patch.recurring },
-          time: { ...state.time, ...patch.time },
-          source: { ...state.source, ...patch.source },
-          meta: {
-            ...state.meta,
-            isLabelOnly: definition.plan.role === 1,
-            memo: "",
-          },
-        }));
+            identity: {
+              ...state.identity,
+              title: definition.tile.title,
+              description: definition.tile.description ?? null,
+              externalId: definition.tile.external_id ?? null,
+              visual: {
+                color: definition.tile.color ?? "#5e6ad2",
+                icon: definition.tile.icon ?? "Repeat",
+              },
+            },
+            recurring,
+            time,
+            source: sourceSlice,
+            meta: {
+              ...state.meta,
+              isLabelOnly: definition.plan.role === 1,
+              memo: "",
+            },
+          };
+        });
         get().captureBaseline();
         return detail.data;
       }
 
-      // Non-source recurring ids (legacy `/v1/tiles` rows) fall back to
+      // Non-source recurring ids (legacy `/v1/tiles` rows whose
+      // `/v1/source-tiles/{id}` read returned NOT_FOUND) fall back to
       // the identity-only hydration below.
       const res = await getCoreClient().call<unknown>("getTile", {
         pathParams: { id: tileId },

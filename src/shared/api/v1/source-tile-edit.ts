@@ -30,6 +30,19 @@ export interface SourceTileEditContext {
   revision: number;
   /** `SourceTileDetailRead.definition` — plan/flows/relations carried verbatim. */
   definition: Schemas["SourceTileDefinitionSchema"];
+  /**
+   * `SourceTileRead.schedule` persisted at hydrate time.  When the
+   * schedule-authoring store slices are untouched at submit, this value
+   * is sent back verbatim so a no-op save cannot silently rewrite fields
+   * the store round-trip cannot express (e.g. a past kind-0 `at` anchor
+   * that `buildSourceScheduleDefinition` would clamp to `now`).
+   */
+  schedule: SourceScheduleReadWire;
+  /**
+   * Canonical snapshot of the schedule-authoring store slices taken right
+   * after hydrate.  `null` disables verbatim reuse (always rebuild).
+   */
+  scheduleSnapshot: string | null;
 }
 
 const DAY_MS = 86_400_000;
@@ -186,6 +199,46 @@ export function scheduleToStorePatch(schedule: SourceScheduleReadWire): SourceSc
   return { recurring, time, source };
 }
 
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value ?? null) ?? "null";
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => canonicalJson(item ?? null)).join(",")}]`;
+  }
+  const record = value as Record<string, unknown>;
+  const entries = Object.keys(record)
+    .sort()
+    .flatMap((key) => {
+      const item = record[key];
+      return item === undefined
+        ? []
+        : [`${JSON.stringify(key)}:${canonicalJson(item)}`];
+    });
+  return `{${entries.join(",")}}`;
+}
+
+type ScheduleSnapshotInput = Pick<
+  QuickCreateScheduleState,
+  "time" | "recurring" | "source" | "plan"
+>;
+
+/**
+ * Canonical snapshot of every store input `buildSourceScheduleDefinition`
+ * reads: the time / recurring / source slices plus the plan completion
+ * time requirements that `requiredDuration` falls back to.  Object keys
+ * are sorted so equivalent store states compare equal regardless of the
+ * key order the producing `set` happened to use.
+ */
+export function scheduleInputSnapshot(state: ScheduleSnapshotInput): string {
+  return canonicalJson({
+    time: state.time,
+    recurring: state.recurring,
+    source: state.source,
+    timeRequirements: state.plan.completion.timeRequirements,
+  });
+}
+
 function localizeEndpointRef(
   ref: SourceRelationEndpointRefWire,
   sourceClientLocalId: string,
@@ -247,6 +300,15 @@ export function buildSourceTileUpdatePayload(options: {
   const now = options.now ?? new Date();
   const relations = edit.definition.relations;
   const sourceClientLocalId = relations.length > 0 ? uuidv7() : null;
+  // When the schedule-authoring slices are untouched since hydrate, reuse
+  // the persisted schedule verbatim: the store round-trip is not a perfect
+  // inverse (past kind-0 anchors clamp to `now`, unrepresentable members
+  // drop), so rebuilding an unedited schedule could silently rewrite it.
+  const schedule =
+    edit.scheduleSnapshot !== null &&
+    scheduleInputSnapshot(state) === edit.scheduleSnapshot
+      ? edit.schedule
+      : buildSourceScheduleDefinition(state, now);
   return {
     source_client_local_id: sourceClientLocalId,
     tile: {
@@ -259,7 +321,7 @@ export function buildSourceTileUpdatePayload(options: {
     plan: edit.definition.plan,
     flows: edit.definition.flows,
     relations: relationsForUpdatePayload(relations, sourceClientLocalId),
-    schedule: buildSourceScheduleDefinition(state, now),
+    schedule,
     horizon: buildSourceHorizon(state, now),
   };
 }
