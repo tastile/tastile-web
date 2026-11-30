@@ -179,9 +179,9 @@ export interface SourceGenerationPanelProps {
     intervalUnit: "min" | "hour" | "day";
     condition: ConditionNode | null;
     /**
-     * web#277: set when `recurring.condition` was dropped at the wire
-     * boundary (no persisted-condition command exists yet).  Surfaced so
-     * the drop is never silent.
+     * web#277/web#288: set when `recurring.condition` is non-null. The
+     * wire has no persisted-condition path, so submit is rejected —
+     * surfaced here so the block is never silent.
      */
     conditionIgnored?: boolean;
   };

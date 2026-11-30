@@ -4,10 +4,8 @@ import type { QuickCreateState } from "@/shared/stores/quick-create-store";
 import { tasksForSubmission } from "@/shared/stores/quick-create-store";
 import { convertCondition, toWireSetPlanBody } from "./plan-wire";
 import {
-  type AnchorModeCode,
   type Condition,
   type PublishScheduleDefinitionPayload,
-  type SourceWindowIncludeCode,
   type WindowRule,
 } from "./schedule-definition";
 
@@ -23,16 +21,6 @@ const MIN_MS = 60_000;
 const HOUR_MS = 60 * MIN_MS;
 
 const SPLIT_KIND_MAP: Record<number, number> = { 0: 0, 1: 1, 2: 2 } as const;
-
-const INCLUDE_MAP: Record<string, SourceWindowIncludeCode> = {
-  INCLUDED: 1,
-  EXCLUDED: 0,
-} as const;
-
-const ANCHOR_MAP: Record<string, AnchorModeCode> = {
-  FIXED: 0,
-  FLOATING: 1,
-} as const;
 
 function intervalAuthoredMs(value: number, unit: "min" | "hour" | "day"): number {
   if (!Number.isFinite(value) || value <= 0) return DEFAULT_INTERVAL_MS;
@@ -342,22 +330,6 @@ function sourceWindow(state: QuickCreateScheduleState, duration: number, now: Da
   return { start_offset_ms: 0, end_offset_ms: duration };
 }
 
-function scheduleKindWire(state: QuickCreateScheduleState):
-  | "duration_only"
-  | "fixed_window"
-  | "window_with_duration" {
-  return state.time.timeModel;
-}
-
-function schedulableWindowWire(state: QuickCreateScheduleState):
-  | { start: string; end: string }
-  | null {
-  if (state.time.timeModel !== "window_with_duration") return null;
-  const { start, end } = state.time.schedulableWindow;
-  if (!start || !end) return null;
-  return { start, end };
-}
-
 function monthlyRuleWire(state: QuickCreateScheduleState):
   | null
   | { kind: 0; day_of_month: number }
@@ -510,11 +482,13 @@ function mapFrameRule(rule: FrameRule): PublishScheduleDefinitionPayload["frame_
 }
 
 /**
- * The five core `SourceScheduleDefinition` fields shared by the publish
+ * The core `SourceScheduleDefinition` fields shared by the publish
  * payload's `source_schedule` and the SourceTile update command's
- * `schedule`. Daemon-ignored extras (`source_window_include`, `anchor_mode`,
- * `schedule_kind`, `schedulable_window`) are layered on by the publish
- * builder only — `PUT /v1/source-tiles/{id}` accepts exactly this shape.
+ * `schedule`. `PUT /v1/source-tiles/{id}` accepts exactly this shape.
+ * Fields the daemon does not define (`source_window_include`,
+ * `anchor_mode`, `schedule_kind`, `schedulable_window`) were removed in
+ * web#288 — serde silently ignored them, so emitting them only hid
+ * authoring data that never persisted.
  */
 export function buildSourceScheduleDefinition(
   state: QuickCreateScheduleState,
@@ -585,17 +559,25 @@ export function buildQuickCreateSchedulePayload(
   if (state.identity.description && state.meta.memo.trim()) {
     throw new Error("description and memo cannot both be represented by atomic schedule publish");
   }
-  // ChangeSet / advanced rules: not yet wired to create-path.
-  // Silently ignore — edit-path handles these via separate commands.
+  // Authored input with no persisted wire on the create path is rejected
+  // explicitly instead of silently dropped (web#288): a "successful"
+  // submit that discards user-authored structure is worse than a
+  // validation error. These slices have no create-path command — the
+  // SourceTile update path carries plan/flows/relations verbatim via
+  // `sourceEdit.definition`, so only the publish builder enforces this.
   if (state.advanced.changeSets.length > 0 || state.advanced.rules.length > 0) {
-    console.warn("[D2a] advanced change rules silently dropped in create path");
+    throw new Error(
+      "advanced change sets/rules have no schedule-publish wire; remove them before submitting",
+    );
   }
   // Legacy rules / planning.flows: not wired to create-path.
   // Source flow sequences (state.source.flowSequences) are the canonical
   // create-path flows and are handled separately below.
   // frameRules ARE wired (D1a) and mapped into frame_rules below.
   if (state.recurring.rules.length > 0 || state.plan.planning.flows.length > 0) {
-    console.warn("[D2a] legacy rules/planning flows silently dropped in create path");
+    throw new Error(
+      "recurring rules / plan planning flows have no schedule-publish wire; remove them before submitting",
+    );
   }
   const durationIsPreserved = state.plan.completion.timeRequirements.some(
     (requirement) =>
@@ -616,14 +598,16 @@ export function buildQuickCreateSchedulePayload(
           children: submittedTasks.map((task) => task.complete),
         }
       : state.plan.completion.root;
-  // E1a: recurring.condition is an in-memory ConditionNode tree.  Core's
-  // `active_condition` requires a *persisted* ConditionId owned by a
-  // reachable aggregate, and no command persists a standalone condition —
-  // so the tree still cannot be wired (core#607 follow-up).  Keep the
-  // dev-visible warning and the store's conditionIgnored flag; the flag
-  // is surfaced in the recurring panel so the drop is never silent.
+  // E1a/web#288: recurring.condition is an in-memory ConditionNode tree.
+  // Core's `active_condition` requires a *persisted* ConditionId owned by
+  // a reachable aggregate, and no command persists a standalone condition
+  // — so the tree cannot be wired (core#607 follow-up). Reject the submit
+  // explicitly instead of dropping authored input behind a warning; the
+  // store's conditionIgnored flag mirrors this for the UI gate.
   if (state.recurring.condition !== null) {
-    console.warn("[web#277] recurring.condition has no persisted-condition wire; dropped");
+    throw new Error(
+      "recurring.condition has no persisted-condition wire; remove the condition before submitting",
+    );
   }
   // kind=2 (DemandDriven) generates occurrences only from Flow signals.
   // repeatMode="condition" without an authored flow would publish a source
@@ -684,13 +668,7 @@ export function buildQuickCreateSchedulePayload(
 
   return {
     source_client_local_id: sourceClientLocalId,
-    source_schedule: {
-      ...buildSourceScheduleDefinition(state, now),
-      source_window_include: INCLUDE_MAP[state.source.include] ?? 1,
-      anchor_mode: ANCHOR_MAP[state.source.anchorMode] ?? 0,
-      schedule_kind: scheduleKindWire(state),
-      schedulable_window: schedulableWindowWire(state),
-    },
+    source_schedule: buildSourceScheduleDefinition(state, now),
     source_horizon: { start: horizonStart, end: horizonEnd },
     tile: {
       title: state.identity.title.trim(),

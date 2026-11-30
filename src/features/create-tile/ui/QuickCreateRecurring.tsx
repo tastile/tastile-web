@@ -285,8 +285,10 @@ export function QuickCreateRecurring() {
 
   // ---------- time model radio ----------
   //
-  // The user picks one of three authoring shapes. The wire mirrors this
-  // to `schedule_kind` and only reads the legacy `timeOfDayStart/End` /
+  // The user picks one of three authoring shapes. The wire expresses this
+  // through `window` offsets (the `schedule_kind` echo was removed in
+  // web#288 — the daemon never read it) and only reads the legacy
+  // `timeOfDayStart/End` /
   // `durationMinMax` fields when the legacy shape is active. Switching
   // modes does NOT clear the legacy fields — it would lose user input.
   const setTimeModel = useCallback(

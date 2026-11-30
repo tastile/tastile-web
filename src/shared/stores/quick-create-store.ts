@@ -97,8 +97,9 @@ type TimeSplitPolicy = "unsplit" | "split";
 
 /**
  * Three-pattern time model that drives the Recurring form's time row
- * (and the v1 wire's `schedule_kind`). Each variant maps to a distinct
- * authoring shape:
+ * (expressed on the wire through `window` offsets — the `schedule_kind`
+ * echo field was removed in web#288 because the daemon ignored it). Each
+ * variant maps to a distinct authoring shape:
  *
  *   - `"duration_only"`       — only a per-instance duration, no fixed time
  *   - `"fixed_window"`        — start + end time-of-day, no duration requirement
@@ -115,7 +116,7 @@ type TimeModel =
   | "window_with_duration";
 
 export interface TimeSlice {
-  /** Primary switch that drives the Recurring form's time row + wire schedule_kind. */
+  /** Primary switch that drives the Recurring form's time row + wire window shape. */
   timeModel: TimeModel;
   /**
    * Schedulable window for `"window_with_duration"` — the time-of-day
@@ -159,7 +160,7 @@ export interface RecurringSlice {
   intervalUnit: "min" | "hour" | "day";
   /** Condition tree evaluated when repeatMode === "condition". */
   condition: import("@/shared/model/v1/condition").ConditionNode | null;
-  /** Set to true when recurring.condition was non-null but silently dropped by wire */
+  /** Set to true when recurring.condition is non-null; the wire rejects the submit (web#288) */
   conditionIgnored: boolean;
   /**
    * Monthly pattern switch. The user picks ONE pattern per form
@@ -217,8 +218,6 @@ export interface SourceAuthoringSlice {
     maxSegments: number | null;
   };
   priority: number;
-  include: "INCLUDED" | "EXCLUDED";
-  anchorMode: "FIXED" | "FLOATING";
   /**
    * Persisted scope window id (`SourceScheduleDefinition.scope_window`,
    * v1/02 §Source scope window).  `null` = unbounded generation.  The
@@ -572,8 +571,6 @@ function normalizeForCompare(state: QuickCreateState): Record<string, unknown> {
         maxSegments: state.source.splitPolicy.maxSegments,
       },
       priority: state.source.priority,
-      include: state.source.include,
-      anchorMode: state.source.anchorMode,
       scopeWindowId: state.source.scopeWindowId,
       activeConditionId: state.source.activeConditionId,
       relations: state.source.relations,
@@ -800,8 +797,6 @@ function defaultSourceAuthoring(): SourceAuthoringSlice {
       maxSegments: null,
     },
     priority: 0,
-    include: "INCLUDED",
-    anchorMode: "FIXED",
     scopeWindowId: null,
     activeConditionId: null,
     relations: [],
