@@ -6,6 +6,7 @@ import {
   listPendingPrompts,
 } from "@/shared/api/v1/prompts";
 import { makeClient } from "@/shared/api/v1/submit";
+import { useIsClient } from "@/shared/hooks/use-is-client";
 import { useTranslation } from "@/shared/i18n/use-translation";
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,6 +42,11 @@ async function loadPrompts() {
  */
 export function PromptCenter() {
   const { t, locale } = useTranslation();
+  // `Intl.DateTimeFormat` output depends on the runtime's locale/ICU and the
+  // viewer's timezone, so formatting during render can differ between the
+  // server pass and hydration. Gate the formatted time behind mount so both
+  // passes emit the same markup (web#249).
+  const mounted = useIsClient();
   const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: PROMPTS_KEY,
@@ -77,7 +83,7 @@ export function PromptCenter() {
             key={item.prompt.id}
             prompt={item.prompt}
             title={item.subject.title ?? t("promptCenter.untitled")}
-            when={plannedAt(item.subject.spanStart, locale)}
+            when={mounted ? plannedAt(item.subject.spanStart, locale) : null}
             actions={actionsFor(item.prompt, item.subject)}
             busy={busy === item.prompt.id}
             failed={failed === item.prompt.id}
