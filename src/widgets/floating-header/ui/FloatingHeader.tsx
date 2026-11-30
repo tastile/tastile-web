@@ -66,12 +66,13 @@ export function FloatingHeader({
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   // Only tick once per second while the countdown is actually visible
-  // (working state with an end time). Without this guard the header
+  // (active state with an end time). Without this guard the header
   // re-renders every second on every page, producing sustained CPU load.
-  const isWorking = snapshot?.execution_state === ExecutionState.ACTIVE;
+  const isActive = snapshot?.execution_state === ExecutionState.ACTIVE;
+  const isWorking = Boolean(isActive && snapshot?.execution_id);
   const isPaused = snapshot?.execution_state === ExecutionState.PAUSED;
   const ends = snapshot ? new Date(snapshot.span_end) : null;
-  const ticking = Boolean(isWorking && ends);
+  const ticking = Boolean(isActive && ends);
   // `start` and `stop` are stable callbacks in @mantine/hooks' useInterval
   // (empty useCallback deps). Depending only on `ticking` keeps the effect
   // idempotent — using the returned `interval` object as a dep would loop,
