@@ -303,16 +303,43 @@ export function buildSourceTileUpdatePayload(options: {
   const { state, edit } = options;
   const now = options.now ?? new Date();
   const relations = edit.definition.relations;
+  // web#274: mirror the publish-path guards (quick-create-schedule-wire.ts)
+  // on the update wire. `recurring.condition` is an in-memory
+  // ConditionNode tree, but `SourceScheduleDefinition.active_condition`
+  // only accepts a *persisted* ConditionId owned by a reachable aggregate
+  // and no command persists a standalone condition — a contract gap
+  // tracked under tastile-core#587 / core#607. Reject explicitly instead
+  // of silently dropping authored input.
+  if (state.recurring.condition !== null) {
+    throw new Error(
+      "recurring.condition has no persisted-condition wire; remove the condition before submitting",
+    );
+  }
   const sourceClientLocalId = relations.length > 0 ? uuidv7() : null;
   // When the schedule-authoring slices are untouched since hydrate, reuse
   // the persisted schedule verbatim: the store round-trip is not a perfect
   // inverse (past kind-0 anchors clamp to `now`, unrepresentable members
   // drop), so rebuilding an unedited schedule could silently rewrite it.
-  const schedule =
+  const scheduleReused =
     edit.scheduleSnapshot !== null &&
-    scheduleInputSnapshot(state) === edit.scheduleSnapshot
-      ? edit.schedule
-      : buildSourceScheduleDefinition(state, now);
+    scheduleInputSnapshot(state) === edit.scheduleSnapshot;
+  // web#277 guard, update-path mirror: repeatMode "condition" emits
+  // generation kind=2 (DemandDriven), which only produces occurrences
+  // from Flow signals. Flows are carried verbatim from the persisted
+  // definition on this path, so an empty list means a rebuilt kind=2
+  // schedule could never generate — reject it instead of publishing a
+  // dead source. The verbatim path is exempt: it re-emits the persisted
+  // schedule unchanged and cannot newly create the dead state.
+  if (
+    !scheduleReused &&
+    state.recurring.repeatMode === "condition" &&
+    edit.definition.flows.length === 0
+  ) {
+    throw new Error(
+      "condition repeat mode requires at least one flow; demand-driven occurrences are generated from flow signals",
+    );
+  }
+  const schedule = scheduleReused ? edit.schedule : buildSourceScheduleDefinition(state, now);
   return {
     source_client_local_id: sourceClientLocalId,
     tile: {
