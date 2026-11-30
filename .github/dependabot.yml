@@ -80,7 +80,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
-    target-branch: "release-0-6-0"
+    target-branch: "release-1-1-0"
     commit-message:
       prefix: "deps"
       include: "scope"
@@ -155,7 +155,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
-    target-branch: "release-0-6-0"
+    target-branch: "release-1-1-0"
     commit-message:
       prefix: "ci"
       include: "scope"
@@ -195,7 +195,7 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Tokyo"
-    target-branch: "release-0-6-0"
+    target-branch: "release-1-1-0"
     commit-message:
       prefix: "deps"
       include: "scope"
