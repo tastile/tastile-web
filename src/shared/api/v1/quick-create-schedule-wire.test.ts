@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { buildDefaultQuickCreateState } from "@/shared/stores/quick-create-store";
 import { buildQuickCreateSchedulePayload } from "./quick-create-schedule-wire";
-import { AnchorMode, SourceWindowInclude } from "./schedule-definition";
 
 describe("buildQuickCreateSchedulePayload", () => {
   it("preserves every authored schedule value in one SourceScheduleDefinition payload", () => {
@@ -124,8 +123,6 @@ describe("buildQuickCreateSchedulePayload", () => {
         offset_min: 540,
       },
       window: { start_offset_ms: 0, end_offset_ms: 1_800_000 },
-      source_window_include: 1,
-      anchor_mode: 0,
       split_policy: {
         kind: 1,
         min_segment_ms: 900_000,
@@ -137,12 +134,15 @@ describe("buildQuickCreateSchedulePayload", () => {
       // QuickCreate never hydrates them (web#277).
       scope_window: null,
       active_condition: null,
-      // buildDefaultQuickCreateState seeds timeModel="duration_only" and an
-      // empty schedulable window. The Recurring-form echo fields therefore
-      // collapse to the legacy behaviour for this fixture.
-      schedule_kind: "duration_only",
-      schedulable_window: null,
     });
+    // web#288: source_schedule carries only the core
+    // SourceScheduleDefinition serde fields — the daemon-ignored extras
+    // (source_window_include / anchor_mode / schedule_kind /
+    // schedulable_window) must never be emitted.
+    expect(payload.source_schedule).not.toHaveProperty("source_window_include");
+    expect(payload.source_schedule).not.toHaveProperty("anchor_mode");
+    expect(payload.source_schedule).not.toHaveProperty("schedule_kind");
+    expect(payload.source_schedule).not.toHaveProperty("schedulable_window");
     expect(payload.windows[0].rules[0]).toMatchObject({
       weekday_mask: 0b0101010,
       time_start_min: 555,
@@ -284,7 +284,7 @@ describe("buildQuickCreateSchedulePayload", () => {
     );
   });
 
-  it("silently drops non-null recurring.condition with console.warn and does not wire it into completion.root (E1a)", () => {
+  it("rejects non-null recurring.condition instead of silently dropping it (web#288)", () => {
     const state = buildDefaultQuickCreateState();
     state.identity = { ...state.identity, title: "Condition drop" };
     state.recurring = {
@@ -312,28 +312,9 @@ describe("buildQuickCreateSchedulePayload", () => {
     // Remove the default "Mark done" task so completion.root stays as-is
     state.plan.completion.tasks = [];
 
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    const payload = buildQuickCreateSchedulePayload(state);
-
-    expect(payload).toBeDefined();
-    expect(warnSpy).toHaveBeenCalledWith(
-      "[web#277] recurring.condition has no persisted-condition wire; dropped",
+    expect(() => buildQuickCreateSchedulePayload(state)).toThrow(
+      /recurring\.condition has no persisted-condition wire/,
     );
-    // completion.root must NOT contain the condition AST — the empty
-    // default root is replaced by the synthesized requirement Term, never
-    // by condition-derived content.
-    expect(payload.plan.completion.root).toEqual({
-      Term: {
-        Requirement: {
-          time_requirement: payload.plan.completion.time_requirements[0]?.id,
-          state: "Met",
-        },
-      },
-    });
-    expect(JSON.stringify(payload.plan.completion.root)).not.toContain("Gap");
-
-    warnSpy.mockRestore();
   });
 
   it("rejects an empty completion root when no TimeRequirement is authored", () => {
@@ -754,7 +735,7 @@ describe("buildQuickCreateSchedulePayload", () => {
     });
   });
 
-  it("silently drops non-empty changeSets with a console.warn (D2a)", () => {
+  it("rejects non-empty advanced changeSets instead of silently dropping them (web#288)", () => {
     const state = buildDefaultQuickCreateState();
     state.identity = { ...state.identity, title: "ChangeSet study" };
     state.advanced = {
@@ -762,19 +743,12 @@ describe("buildQuickCreateSchedulePayload", () => {
       rules: [],
     };
 
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    const payload = buildQuickCreateSchedulePayload(state);
-
-    expect(payload).toBeDefined();
-    expect(warnSpy).toHaveBeenCalledWith(
-      "[D2a] advanced change rules silently dropped in create path",
+    expect(() => buildQuickCreateSchedulePayload(state)).toThrow(
+      /advanced change sets\/rules have no schedule-publish wire/,
     );
-
-    warnSpy.mockRestore();
   });
 
-  it("silently drops non-empty legacy flows with a console.warn (D2a)", () => {
+  it("rejects non-empty legacy planning flows instead of silently dropping them (web#288)", () => {
     const state = buildDefaultQuickCreateState();
     state.identity = { ...state.identity, title: "Legacy flow study" };
     state.plan = {
@@ -785,16 +759,9 @@ describe("buildQuickCreateSchedulePayload", () => {
       },
     };
 
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
-
-    const payload = buildQuickCreateSchedulePayload(state);
-
-    expect(payload).toBeDefined();
-    expect(warnSpy).toHaveBeenCalledWith(
-      "[D2a] legacy rules/planning flows silently dropped in create path",
+    expect(() => buildQuickCreateSchedulePayload(state)).toThrow(
+      /recurring rules \/ plan planning flows have no schedule-publish wire/,
     );
-
-    warnSpy.mockRestore();
   });
 
   // ── C1a: Recurring.kind enum round-trip ──────────────────────────────
@@ -1448,67 +1415,35 @@ describe("buildQuickCreateSchedulePayload", () => {
     });
   });
 
-  // ── C6a: SourceWindowInclude enum round-trip ────────────────────────
-  describe("C6a: SourceWindowInclude enum round-trip", () => {
-    it.each([
-      ["INCLUDED", SourceWindowInclude.INCLUDED, "INCLUDED maps to wire 1"],
-      ["EXCLUDED", SourceWindowInclude.EXCLUDED, "EXCLUDED maps to wire 0"],
-    ])(
-      "maps source.include=%s to source_schedule.source_window_include=%d (%s)",
-      (include: string, expectedWire: number, _label: string) => {
-        const state = buildDefaultQuickCreateState();
-        state.identity = { ...state.identity, title: `include ${include}` };
-        (state.source as { include: string }).include = include;
-        state.time = {
-          ...state.time,
-          span: { start: "2026-08-03T09:00:00.000Z", end: "2026-08-03T10:00:00.000Z" },
-        };
-
-        const payload = buildQuickCreateSchedulePayload(state);
-
-        expect(payload.source_schedule?.source_window_include).toBe(expectedWire);
-      },
-    );
-
-    it("defaults source_window_include to INCLUDED (1) when not set", () => {
+  // ── C6a: daemon-ignored source_schedule extras are gone (web#288) ──
+  // `source_window_include` / `anchor_mode` / `schedule_kind` /
+  // `schedulable_window` never existed on core `SourceScheduleDefinition`;
+  // serde silently dropped them, so the wire no longer emits them and the
+  // store no longer carries `source.include` / `source.anchorMode`.
+  describe("C6a: source_schedule emits only core serde fields", () => {
+    it("omits every daemon-ignored extra regardless of time model", () => {
       const state = buildDefaultQuickCreateState();
-      state.identity = { ...state.identity, title: "default include" };
+      state.identity = { ...state.identity, title: "core fields only" };
+      state.time = {
+        ...state.time,
+        timeModel: "window_with_duration",
+        schedulableWindow: { start: "09:00", end: "17:00" },
+        span: { start: "2026-08-03T09:00:00.000Z", end: "2026-08-03T10:00:00.000Z" },
+      };
 
       const payload = buildQuickCreateSchedulePayload(state);
+      const schedule = payload.source_schedule;
 
-      expect(payload.source_schedule?.source_window_include).toBe(1);
-    });
-  });
-
-  // ── C6a: AnchorMode enum round-trip ────────────────────────────────
-  describe("C6a: AnchorMode enum round-trip", () => {
-    it.each([
-      ["FIXED", AnchorMode.FIXED, "FIXED maps to wire 0"],
-      ["FLOATING", AnchorMode.FLOATING, "FLOATING maps to wire 1"],
-    ])(
-      "maps source.anchorMode=%s to source_schedule.anchor_mode=%d (%s)",
-      (anchorMode: string, expectedWire: number, _label: string) => {
-        const state = buildDefaultQuickCreateState();
-        state.identity = { ...state.identity, title: `anchor ${anchorMode}` };
-        (state.source as { anchorMode: string }).anchorMode = anchorMode;
-        state.time = {
-          ...state.time,
-          span: { start: "2026-08-03T09:00:00.000Z", end: "2026-08-03T10:00:00.000Z" },
-        };
-
-        const payload = buildQuickCreateSchedulePayload(state);
-
-        expect(payload.source_schedule?.anchor_mode).toBe(expectedWire);
-      },
-    );
-
-    it("defaults anchor_mode to FIXED (0) when not set", () => {
-      const state = buildDefaultQuickCreateState();
-      state.identity = { ...state.identity, title: "default anchor" };
-
-      const payload = buildQuickCreateSchedulePayload(state);
-
-      expect(payload.source_schedule?.anchor_mode).toBe(0);
+      expect(schedule).not.toBeNull();
+      expect(Object.keys(schedule ?? {}).sort()).toEqual([
+        "active_condition",
+        "generation",
+        "priority",
+        "required_duration_ms",
+        "scope_window",
+        "split_policy",
+        "window",
+      ]);
     });
   });
 
@@ -1665,15 +1600,13 @@ describe("buildQuickCreateSchedulePayload", () => {
       );
     });
 
-    it("preserves window alongside source_window_include and anchor_mode", () => {
+    it("preserves window regardless of removed source extras (web#288)", () => {
       const state = stateWithDuration(3_600_000, 3_600_000);
-      state.identity = { ...state.identity, title: "combined C6a+C6b" };
+      state.identity = { ...state.identity, title: "combined window" };
       state.time = {
         ...state.time,
         span: { start: "2026-08-03T09:00:00.000Z", end: "2026-08-03T10:00:00.000Z" },
       };
-      (state.source as { include: string }).include = "EXCLUDED";
-      (state.source as { anchorMode: string }).anchorMode = "FLOATING";
 
       // Pin the clock before the authored span (future anchor keeps the
       // tight duration-width window).
@@ -1686,8 +1619,8 @@ describe("buildQuickCreateSchedulePayload", () => {
         start_offset_ms: 0,
         end_offset_ms: 3_600_000,
       });
-      expect(payload.source_schedule?.source_window_include).toBe(0);
-      expect(payload.source_schedule?.anchor_mode).toBe(1);
+      expect(payload.source_schedule).not.toHaveProperty("source_window_include");
+      expect(payload.source_schedule).not.toHaveProperty("anchor_mode");
     });
 
     it("end_offset_ms equals duration for a 90-min span", () => {
@@ -1713,71 +1646,32 @@ describe("buildQuickCreateSchedulePayload", () => {
   // The Recurring form was extended with a three-pattern time model
   // (duration_only / fixed_window / window_with_duration) and Core's
   // first-class Monthly generation contract (kind=3):
-  //   - schedule_kind mirrors state.time.timeModel
-  //   - schedulable_window is the {start,end} HH:MM pair when
-  //     timeModel === "window_with_duration", else null
+  //   - the time model is expressed through `window` offsets only —
+  //     `schedule_kind` / `schedulable_window` were daemon-ignored extras
+  //     removed in web#288
   //   - generation.monthly_rule is Core's numeric rule object only for
   //     kind=3; missing calendar dates are skipped by Core, not clamped.
-  describe("Recurring extensions — schedule_kind / schedulable_window / Monthly generation", () => {
-    it("emits schedule_kind='duration_only' when timeModel is duration_only", () => {
-      const state = buildDefaultQuickCreateState();
-      state.identity = { ...state.identity, title: "Daily 30" };
-      state.time = {
-        ...state.time,
-        timeModel: "duration_only",
-        schedulableWindow: { start: "", end: "" },
-      };
+  describe("Recurring extensions — time model window mapping / Monthly generation", () => {
+    it.each(["duration_only", "fixed_window", "window_with_duration"] as const)(
+      "omits schedule_kind/schedulable_window for timeModel=%s (web#288)",
+      (timeModel) => {
+        const state = buildDefaultQuickCreateState();
+        state.identity = { ...state.identity, title: `model ${timeModel}` };
+        state.time = {
+          ...state.time,
+          timeModel,
+          schedulableWindow:
+            timeModel === "window_with_duration"
+              ? { start: "09:00", end: "17:00" }
+              : { start: "", end: "" },
+        };
 
-      const payload = buildQuickCreateSchedulePayload(state);
+        const payload = buildQuickCreateSchedulePayload(state);
 
-      expect(payload.source_schedule?.schedule_kind).toBe("duration_only");
-    });
-
-    it("emits schedule_kind='fixed_window' when timeModel is fixed_window", () => {
-      const state = buildDefaultQuickCreateState();
-      state.identity = { ...state.identity, title: "Daily 9-10" };
-      state.time = {
-        ...state.time,
-        timeModel: "fixed_window",
-        schedulableWindow: { start: "", end: "" },
-      };
-
-      const payload = buildQuickCreateSchedulePayload(state);
-
-      expect(payload.source_schedule?.schedule_kind).toBe("fixed_window");
-    });
-
-    it("emits schedule_kind='window_with_duration' and the HH:MM schedulable_window when timeModel is window_with_duration", () => {
-      const state = buildDefaultQuickCreateState();
-      state.identity = { ...state.identity, title: "Window 9-17" };
-      state.time = {
-        ...state.time,
-        timeModel: "window_with_duration",
-        schedulableWindow: { start: "09:00", end: "17:00" },
-      };
-
-      const payload = buildQuickCreateSchedulePayload(state);
-
-      expect(payload.source_schedule?.schedule_kind).toBe("window_with_duration");
-      expect(payload.source_schedule?.schedulable_window).toEqual({
-        start: "09:00",
-        end: "17:00",
-      });
-    });
-
-    it("emits schedulable_window=null for timeModels other than window_with_duration", () => {
-      const state = buildDefaultQuickCreateState();
-      state.identity = { ...state.identity, title: "Duration only" };
-      state.time = {
-        ...state.time,
-        timeModel: "duration_only",
-        schedulableWindow: { start: "09:00", end: "17:00" }, // populated but ignored
-      };
-
-      const payload = buildQuickCreateSchedulePayload(state);
-
-      expect(payload.source_schedule?.schedulable_window).toBeNull();
-    });
+        expect(payload.source_schedule).not.toHaveProperty("schedule_kind");
+        expect(payload.source_schedule).not.toHaveProperty("schedulable_window");
+      },
+    );
 
     it("emits Core Monthly by_day kind=3 and preserves day 31 for months that lack it", () => {
       const state = buildDefaultQuickCreateState();

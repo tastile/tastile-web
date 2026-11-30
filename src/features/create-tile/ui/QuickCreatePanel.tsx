@@ -153,16 +153,28 @@ export function QuickCreatePanel() {
   // diverges from the loaded baseline.
   const title = useQuickCreateStore((s) => s.identity.title);
   const titleOk = title.trim().length > 0;
+  // web#288: recurring.condition has no persisted-condition wire — the
+  // wire builder throws, so gate submit here with a field-level reason.
+  const conditionIgnored = useQuickCreateStore((s) => s.recurring.conditionIgnored);
   useEffect(() => {
-    setCanSubmit(titleOk && !submitBlocked);
+    setCanSubmit(titleOk && !submitBlocked && !conditionIgnored);
     if (!titleOk) {
       setSubmitBlockedReason(t("quickCreate.titleRequired"));
     } else if (submitBlocked) {
       setSubmitBlockedReason(t("quickCreate.submitBlockedHint"));
+    } else if (conditionIgnored) {
+      setSubmitBlockedReason(t("quickCreate.invalidRecurringCondition"));
     } else {
       setSubmitBlockedReason(null);
     }
-  }, [titleOk, submitBlocked, t, setCanSubmit, setSubmitBlockedReason]);
+  }, [
+    titleOk,
+    submitBlocked,
+    conditionIgnored,
+    t,
+    setCanSubmit,
+    setSubmitBlockedReason,
+  ]);
 
   const handleSubmit = useCallback(async () => {
     if (!titleOk) {

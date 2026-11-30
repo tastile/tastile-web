@@ -69,8 +69,14 @@ rows; browser filtering is not equivalent.
 ### API/OpenAPI and acceptance gap
 
 `api/src/openapi.rs::SourceGenerationSchema` documents the calendar filter
-fields and optional `excluded_dates` (default `[]`). Web create/update remain
-unavailable until the complete Plan wire DTO consumers (#276–#278) land.
+fields and optional `excluded_dates` (default `[]`). Web create/update are
+available: the publish path (`publishScheduleDefinition` /
+`buildQuickCreateSchedulePayload`) and the SourceTile update path
+(`buildSourceTileUpdatePayload` → `PUT /v1/source-tiles/{id}`) both landed
+with the #276–#278 consumers; `source_schedule` emits only the core
+`SourceScheduleDefinition` serde fields (web#288 removed the
+`source_window_include` / `anchor_mode` / `schedule_kind` /
+`schedulable_window` extras the daemon silently ignored).
 
 A future authenticated public-API fixture must prove:
 

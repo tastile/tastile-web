@@ -27,21 +27,6 @@ type MonthlyRuleWire =
   | { kind: 0; day_of_month: number }
   | { kind: 1; week_of_month: number; weekday: number };
 
-/** v1 SourceWindowInclude — included (1) / excluded (0) per wire spec. */
-export const SourceWindowInclude = {
-  INCLUDED: 1,
-  EXCLUDED: 0,
-} as const;
-export type SourceWindowIncludeCode =
-  (typeof SourceWindowInclude)[keyof typeof SourceWindowInclude];
-
-/** v1 AnchorMode — fixed (0) / floating (1). */
-export const AnchorMode = {
-  FIXED: 0,
-  FLOATING: 1,
-} as const;
-export type AnchorModeCode = (typeof AnchorMode)[keyof typeof AnchorMode];
-
 export type Condition =
   | { All: Condition[] }
   | { Any: Condition[] }
@@ -98,8 +83,6 @@ export interface PublishScheduleDefinitionPayload {
       offset_min: number | null;
     };
     window: { start_offset_ms: number; end_offset_ms: number };
-    source_window_include: SourceWindowIncludeCode;
-    anchor_mode: AnchorModeCode;
     split_policy: {
       kind: 0 | 1 | 2;
       min_segment_ms: number | null;
@@ -108,20 +91,12 @@ export interface PublishScheduleDefinitionPayload {
     };
     priority: number;
     /**
-     * Optional. The time model the user picked in the Recurring form.
-     *  - "duration_only"        : no fixed time, only a required duration
-     *  - "fixed_window"         : explicit start/end, no required duration
-     *  - "window_with_duration" : schedulable window + a required duration
-     * Best-effort until the v1 daemon adopts it; unknown fields are
-     * ignored by the current daemon.
+     * core#607 persisted references (v1/02 §Source scope window).
+     * Optional on the wire (`skip_serializing_if = "Option::is_none"`);
+     * `null` means unbounded generation / no generation-time gate.
      */
-    schedule_kind?: "duration_only" | "fixed_window" | "window_with_duration" | null;
-    /**
-     * Optional. The HH:MM schedulable window bounds used when
-     * `schedule_kind === "window_with_duration"`. `null` for the other
-     * shapes (the legacy wire does not need a window the user did not set).
-     */
-    schedulable_window?: { start: string; end: string } | null;
+    scope_window?: string | null;
+    active_condition?: string | null;
   } | null;
   source_horizon?: { start: string; end: string } | null;
   tile: {
