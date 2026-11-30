@@ -37,8 +37,18 @@ export function SignUpPanel() {
 		const email = String(form.get("email") ?? "");
 		const password = String(form.get("password") ?? "");
 		const callbackURL = bridgeCallbackUrl(CONTINUE_PATH);
+		// web#258: invite-gated registration.  When the deployment policy
+		// requires an invite, the server rejects sign-up without a valid
+		// single-use token; the field stays optional so open-policy
+		// environments are unaffected.
+		const inviteToken = String(form.get("inviteToken") ?? "").trim();
 		try {
-			const result = await authClient.signUp.email({ name, email, password, callbackURL });
+			const result = await authClient.signUp.email(
+				{ name, email, password, callbackURL },
+				inviteToken
+					? { headers: { "x-tastile-signup-token": inviteToken } }
+					: undefined,
+			);
 			if (result.error) {
 				setError(
 					result.error.code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL"
@@ -117,6 +127,14 @@ export function SignUpPanel() {
 								minLength={8}
 								required
 								data-testid="signup-password-input"
+								styles={{ input: { fontSize: "var(--text-input-size, 16px)" } }}
+							/>
+							<TextInput
+								name="inviteToken"
+								label={t("auth.signup.inviteTokenLabel")}
+								autoComplete="off"
+								data-testid="signup-invite-token-input"
+								description={t("auth.signup.inviteTokenHint")}
 								styles={{ input: { fontSize: "var(--text-input-size, 16px)" } }}
 							/>
 							<Button type="submit" fullWidth loading={pending}>

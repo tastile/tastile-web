@@ -39,6 +39,9 @@ export const auth = {
         legalNotice: "By continuing, you agree to our {termsLink} and {privacyLink}.",
         errorEmailExists: "An account with this email already exists.",
         errorFallback: "Sign-up failed. Please try again.",
+        inviteTokenLabel: "Invite token",
+        inviteTokenHint:
+          "Required only when registration is invite-only. Leave blank otherwise.",
       },
       login: {
         heading: "Sign in",
@@ -133,6 +136,9 @@ export const auth = {
         legalNotice: "続行することで、{termsLink} と {privacyLink} に同意したものとみなされます。",
         errorEmailExists: "このメールアドレスのアカウントは既に存在します。",
         errorFallback: "サインアップに失敗しました。もう一度お試しください。",
+        inviteTokenLabel: "招待トークン",
+        inviteTokenHint:
+          "招待制の環境でのみ必要です。それ以外の場合は空欄で構いません。",
       },
       login: {
         heading: "サインイン",
@@ -228,6 +234,8 @@ export const auth = {
         legalNotice: "继续操作即表示您同意我们的{termsLink}和{privacyLink}。",
         errorEmailExists: "该邮箱已存在账户。",
         errorFallback: "注册失败，请重试。",
+        inviteTokenLabel: "邀请码",
+        inviteTokenHint: "仅在邀请制注册时需要填写，其他情况可留空。",
       },
       login: {
         heading: "登录",
@@ -323,6 +331,9 @@ export const auth = {
         legalNotice: "계속 진행하면 {termsLink} 및 {privacyLink}에 동의하는 것으로 간주됩니다.",
         errorEmailExists: "이 이메일로 가입된 계정이 이미 있습니다.",
         errorFallback: "가입에 실패했습니다. 다시 시도해 주세요.",
+        inviteTokenLabel: "초대 토큰",
+        inviteTokenHint:
+          "초대 전용 가입 환경에서만 필요합니다. 그 외에는 비워 두세요.",
       },
       login: {
         heading: "로그인",
@@ -418,6 +429,9 @@ export const auth = {
         legalNotice: "Al continuar, aceptas nuestros {termsLink} y {privacyLink}.",
         errorEmailExists: "Ya existe una cuenta con este correo.",
         errorFallback: "Registro fallido. Inténtalo de nuevo.",
+        inviteTokenLabel: "Token de invitación",
+        inviteTokenHint:
+          "Solo es necesario cuando el registro es por invitación. Déjelo en blanco en caso contrario.",
       },
       login: {
         heading: "Iniciar sesión",

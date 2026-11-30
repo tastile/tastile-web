@@ -64,3 +64,23 @@ describe("better-auth signup domain allowlist (web#258)", () => {
 		expect(source).toMatch(/allowed\.includes\(domain\)/);
 	});
 });
+
+// web#258 hardening: every BetterAuth user-creation path must pass the
+// signup gate — not just /sign-up/email.  The databaseHooks.user.create
+// chokepoint covers email/password, OAuth callbacks, and future providers;
+// the DB trigger remains the atomic enforcer for invite consumption and
+// the registration cap.
+describe("better-auth signup gate wiring (web#258)", () => {
+	const source = readServerSource();
+
+	it("guards every user creation via databaseHooks.user.create.before", () => {
+		expect(source).toMatch(/databaseHooks:\s*\{[\s\S]*?user:\s*\{[\s\S]*?create:\s*\{[\s\S]*?before:/);
+		expect(source).toContain("assertSignupGateForUserCreate");
+	});
+
+	it("re-ensures the gate schema on signup-capable paths in the before-hook", () => {
+		expect(source).toContain("ensureWebSignupGateSchema");
+		expect(source).toMatch(/ctx\.path\.startsWith\("\/sign-up\/"\)/);
+		expect(source).toMatch(/ctx\.path\.startsWith\("\/callback\/"\)/);
+	});
+});

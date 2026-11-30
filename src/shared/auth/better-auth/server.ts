@@ -7,6 +7,10 @@ import { Pool } from "pg";
 
 import { getPublicOrigin } from "@/shared/auth/public-origin";
 import { ensureWebSignupGateSchema } from "@/lib/migrations/web-signup-gate";
+import {
+  assertSignupGateForUserCreate,
+  extractInviteToken,
+} from "@/shared/auth/signup-gate-guard";
 import { resolveAuthDatabaseUrl } from "./database-url";
 import {
   passwordResetEmailHtml,
@@ -135,6 +139,33 @@ async function createAuth() {
         maxAge: 5 * 60,
         strategy: "compact",
         refreshCache: false,
+      },
+    },
+    // web#258: chokepoint guard for EVERY user creation (email/password,
+    // OAuth callbacks, future providers).  Re-ensures the gate schema
+    // (fail closed on error) and, for self-service /sign-up/* paths,
+    // requires the single-use invite token when the policy demands it.
+    // The DB trigger remains the atomic enforcer for invite consumption
+    // and the registration cap.
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user, ctx) => {
+            const path = typeof ctx?.path === "string" ? ctx.path : null;
+            const headers =
+              (ctx?.request as Request | undefined)?.headers ?? null;
+            await assertSignupGateForUserCreate({
+              path,
+              userEmail: typeof user.email === "string" ? user.email : null,
+              inviteToken: extractInviteToken({
+                path,
+                body: ctx?.body,
+                headers,
+              }),
+              pool: await authDatabase(),
+            });
+          },
+        },
       },
     },
     hooks: {
