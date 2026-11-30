@@ -81,7 +81,7 @@ async function createDefaultApiTokenForUser(
   return created.token;
 }
 
-function setApiTokenCookie(token: string, response?: NextResponse): void {
+export function setApiTokenCookie(token: string, response?: NextResponse): void {
   const target = response?.cookies;
   if (!target) return;
   target.set(COOKIE_API_TOKEN, token, {
