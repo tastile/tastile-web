@@ -8,10 +8,10 @@
  * use **internally-tagged** discriminated unions for the Condition / Term
  * trees (`{kind: 0, children: [...]}` / `{kind: "task", value: {...}}`).
  *
- * The v1 Rust server (`crates/v1/domain/src/{condition,completion}.rs`)
- * uses serde's default **externally-tagged** representation, so the wire
- * format is `{"All": [...]}` / `{"Task": {...}}`. Several field names also
- * diverge:
+ * The v1 Rust server (`crates-v1/domain/src/{condition,completion}.rs`,
+ * audited against `release-2-1-0`) uses serde's default **externally-tagged**
+ * representation, so the wire format is `{"All": [...]}` /
+ * `{"Task": {...}}`. Several field names also diverge:
  *
  *   store (camelCase, internal-tag)    →  wire (snake_case, external-tag)
  *   ─────────────────────────────────    ─────────────────────────────────
@@ -19,25 +19,34 @@
  *   ConditionNode {kind: 1, children}     {"Any": [<converted children>]}
  *   ConditionNode {kind: 2, children}     {"Not": <converted single child>}
  *   ConditionNode {kind: 3, term}         {"Term": <converted term>}
- *   Term {kind: "task", value}            {"Task": <camelCase→snake_case value>}
+ *   Term {kind: "task", value}            {"Task": <converted payload>}
  *   TaskContent {title, note}             TaskContent {title, description}
  *   Range-like {minMs, maxMs}             Range {min, max}
  *   TimeObservation (no `reference`)      TimeObservation {reference: null}
  *
+ * Term coverage (web#275 audit vs `domain/src/condition.rs`): the store
+ * `Term` model only carries enough data to serialize four of the ten core
+ * variants faithfully — `Calendar`, `Relation`, `Requirement`, `Task`.
+ * `convertTerm` emits the exact serde payload for those and **throws** for
+ * `Moment` / `Gap` / `Fact` / `Metric` / `Feedback` / `Life`, whose core
+ * payloads require fields the store model does not have (`MomentTarget` /
+ * `MomentComparison`, `Scope` + `AnchorSelector{when,pick}`, `FactComparison`
+ * / `MetricComparison`, `FeedbackState`, `LifeTarget`/`LifeState`). Emitting
+ * the old camelCase→snake_case shape produced payloads the server rejects
+ * with 422; failing loudly at the wire boundary is the explicit-rejection
+ * contract (read→edit→write must preserve or refuse, never corrupt).
+ *
  * `convertCompletion` walks the store `Completion` and produces the wire
- * shape. `camelToSnakeDeep` is retained as the fallback for any unknown
- * leaf fields (e.g. PlacementRule / NestingRule / DecisionDef when the
- * form is extended to set them).
+ * shape. `camelToSnakeDeep` is retained for the remaining passthrough
+ * fields (PlacementRule / NestingRule extras).
  */
 
 import type {
   ConditionNode,
-  FactTerm,
-  FeedbackTerm,
-  MetricTerm,
   Term,
 } from "@/shared/model/v1/condition";
-import { ConditionKind } from "@/shared/model/v1/constants";
+import { ConditionKind, HolidayKind } from "@/shared/model/v1/constants";
+import type { HolidayKindValue } from "@/shared/model/v1/constants";
 import { uuidv7 } from "@/shared/model/v1/envelope";
 import { type DecisionDef, serializeDecision } from "./decision";
 import type { WireCompletion, WirePlanning } from "./openapi-contract";
@@ -127,26 +136,6 @@ export function convertCondition(node: unknown): unknown {
   return camelToSnakeDeep(node);
 }
 
-const SNAKE_TO_CAMEL = /_([a-z0-9])/g;
-
-function snakeToCamelKey(key: string): string {
-  return key.replace(SNAKE_TO_CAMEL, (_match, letter: string) => letter.toUpperCase());
-}
-
-function snakeToCamelDeep(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item) => snakeToCamelDeep(item));
-  }
-  if (isPlainObject(value)) {
-    const out: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(value)) {
-      out[snakeToCamelKey(k)] = snakeToCamelDeep(v);
-    }
-    return out;
-  }
-  return value;
-}
-
 /**
  * Parse a Condition from the externally-tagged wire form back to the
  * internally-tagged store form. Inverse of `convertCondition`.
@@ -176,23 +165,86 @@ export function parseCondition(wire: unknown): ConditionNode {
 /**
  * Parse a Term from the externally-tagged wire form back to the
  * internally-tagged store form. Inverse of `convertTerm`.
+ *
+ * Only the four wire variants the store model can represent
+ * (`Calendar` / `Relation` / `Requirement` / `Task`) are parsed; the
+ * remaining core variants throw, mirroring `convertTerm`.
  */
 export function parseTerm(wire: unknown): Term {
   if (!isPlainObject(wire)) {
-    return { kind: "calendar", value: { weekdayMask: 0, timeStart: null, timeEnd: null, holidayKind: 2, dateRange: null, offsetMin: 0 } };
+    return defaultTermParse("calendar");
   }
   const variantKey = Object.keys(wire)[0];
   if (typeof variantKey !== "string") {
-    return { kind: "calendar", value: { weekdayMask: 0, timeStart: null, timeEnd: null, holidayKind: 2, dateRange: null, offsetMin: 0 } };
+    return defaultTermParse("calendar");
   }
   const kind = variantKey[0].toLowerCase() + variantKey.slice(1);
   const rawValue = wire[variantKey];
   if (!isPlainObject(rawValue)) {
     return defaultTermParse(kind);
   }
-  const camelValue = snakeToCamelDeep(rawValue) as Record<string, unknown>;
-  const value = adjustTermValueParse(kind, camelValue);
-  return { kind, value } as unknown as Term;
+  switch (kind) {
+    case "calendar":
+      return {
+        kind: "calendar",
+        value: {
+          weekdayMask: typeof rawValue.weekday_mask === "number" ? rawValue.weekday_mask : 0,
+          timeStart: timeOfDayParse(rawValue.time_start),
+          timeEnd: timeOfDayParse(rawValue.time_end),
+          holidayKind: HOLIDAY_KIND_VALUES.has(rawValue.holiday_kind as number)
+            ? (rawValue.holiday_kind as HolidayKindValue)
+            : 2,
+          dateRange: dateRangeParse(rawValue.date_range),
+          offsetMin: typeof rawValue.offset_min === "number" ? rawValue.offset_min : 0,
+        },
+      };
+    case "relation":
+      return {
+        kind: "relation",
+        value: {
+          referenceId: typeof rawValue.reference_id === "string" ? rawValue.reference_id : "",
+          relation: typeof rawValue.relation === "number" ? rawValue.relation : 0,
+          windowKind:
+            typeof rawValue.window_kind === "string"
+              ? (RELATION_WINDOW_KIND_REVERSE[rawValue.window_kind] ?? 0)
+              : typeof rawValue.window_kind === "number"
+                ? rawValue.window_kind
+                : 0,
+        },
+      };
+    case "requirement":
+      return {
+        kind: "requirement",
+        value: {
+          requirementId:
+            typeof rawValue.time_requirement === "string" ? rawValue.time_requirement : "",
+          state:
+            typeof rawValue.state === "string"
+              ? (REQUIREMENT_STATE_REVERSE[rawValue.state] ?? 0)
+              : typeof rawValue.state === "number"
+                ? rawValue.state
+                : 0,
+        },
+      };
+    case "task":
+      return {
+        kind: "task",
+        value: {
+          taskId: typeof rawValue.task_id === "string" ? rawValue.task_id : "",
+          state:
+            typeof rawValue.state === "string"
+              ? (TASK_STATE_KIND_REVERSE[rawValue.state] ?? 0)
+              : typeof rawValue.state === "number"
+                ? rawValue.state
+                : 0,
+        },
+      };
+    default:
+      throw new Error(
+        `Term variant "${variantKey}" cannot be parsed into the QuickCreate store model ` +
+          `(only Calendar / Relation / Requirement / Task round-trip; web#275)`,
+      );
+  }
 }
 
 function defaultTermParse(kind: string): Term {
@@ -203,57 +255,39 @@ function defaultTermParse(kind: string): Term {
       return { kind: "requirement", value: { requirementId: "", state: 0 } };
     case "relation":
       return { kind: "relation", value: { referenceId: "", relation: 0, windowKind: 0 } };
-    case "moment":
-      return { kind: "moment", value: { referenceId: null, point: null, offsetMs: 0 } };
-    case "gap":
-      return { kind: "gap", value: { scope: 0, leftAnchor: { referenceId: null, point: null }, rightAnchor: { referenceId: null, point: null }, size: { minMs: null, maxMs: null } } };
     case "calendar":
       return { kind: "calendar", value: { weekdayMask: 0, timeStart: null, timeEnd: null, holidayKind: 2, dateRange: null, offsetMin: 0 } };
+    case "moment":
+    case "gap":
     case "fact":
-      return { kind: "fact", value: { factId: "", op: 0, value: null } };
     case "metric":
-      return { kind: "metric", value: { metricId: "", op: 0, value: null } };
     case "feedback":
-      return { kind: "feedback", value: { feedbackTxnId: "", op: 0, value: null } };
     case "life":
-      return { kind: "life", value: { target: "", state: 0 } };
+      throw new Error(
+        `Term variant "${kind}" cannot be parsed into the QuickCreate store model ` +
+          `(only Calendar / Relation / Requirement / Task round-trip; web#275)`,
+      );
     default:
       return { kind: "calendar", value: { weekdayMask: 0, timeStart: null, timeEnd: null, holidayKind: 2, dateRange: null, offsetMin: 0 } };
   }
 }
 
-function adjustTermValueParse(kind: string, value: Record<string, unknown>): Record<string, unknown> {
-  switch (kind) {
-    case "task": {
-      const stateStr = typeof value.state === "string" ? value.state : undefined;
-      const stateNum = typeof value.state === "number" ? value.state : undefined;
-      const state = stateStr != null
-        ? (TASK_STATE_KIND_REVERSE[stateStr] ?? 0)
-        : (stateNum ?? 0);
-      return { taskId: value.taskId ?? "", state };
-    }
-    case "requirement": {
-      const stateStr = typeof value.state === "string" ? value.state : undefined;
-      const stateNum = typeof value.state === "number" ? value.state : undefined;
-      const state = stateStr != null
-        ? (REQUIREMENT_STATE_REVERSE[stateStr] ?? 0)
-        : (stateNum ?? 0);
-      return { requirementId: value.timeRequirement ?? value.requirementId ?? "", state };
-    }
-    case "relation": {
-      const wkStr = typeof value.windowKind === "string" ? value.windowKind : undefined;
-      const wkNum = typeof value.windowKind === "number" ? value.windowKind : undefined;
-      const windowKind = wkStr != null
-        ? (RELATION_WINDOW_KIND_REVERSE[wkStr] ?? 0)
-        : (wkNum ?? 0);
-      return { referenceId: value.referenceId ?? "", relation: value.relation ?? 0, windowKind };
-    }
-    case "moment": {
-      return { referenceId: value.referenceId ?? null, point: value.point ?? null, offsetMs: value.offset ?? value.offsetMs ?? 0 };
-    }
-    default:
-      return value;
-  }
+/** `TimeOfDay` wire object → store `"HH:MM"` string (seconds/nanos dropped). */
+function timeOfDayParse(value: unknown): string | null {
+  if (!isPlainObject(value)) return null;
+  const { hour, minute } = value;
+  if (typeof hour !== "number" || typeof minute !== "number") return null;
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
+  return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}
+
+/** `DateRange` wire `{start,end}` → store `{startDate,endDate}`. */
+function dateRangeParse(value: unknown): { startDate: string; endDate: string } | null {
+  if (!isPlainObject(value)) return null;
+  const start = value.start;
+  const end = value.end;
+  if (typeof start !== "string" || typeof end !== "string") return null;
+  return { startDate: start, endDate: end };
 }
 
 const TASK_STATE_KIND_REVERSE: Record<string, number> = {
@@ -265,12 +299,117 @@ const REQUIREMENT_STATE_REVERSE: Record<string, number> = {
 const RELATION_WINDOW_KIND_REVERSE: Record<string, number> = {
   Root: 0, LabelSpan: 1, ParentSpan: 2, Gap: 3,
 };
+const HOLIDAY_KIND_VALUES: ReadonlySet<number> = new Set<number>(
+  Object.values(HolidayKind) as number[],
+);
+
+// Store `"HH:MM"` (or `"HH:MM:SS"`) → core `TimeOfDay {hour,minute,second,nanos}`.
+// Already-wire-shaped TimeOfDay objects pass through; anything else throws
+// because serde would reject the payload anyway.
+function timeOfDayWire(
+  value: unknown,
+): { hour: number; minute: number; second: number; nanos: number } | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "string") {
+    const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(value.trim());
+    if (m) {
+      const hour = Number(m[1]);
+      const minute = Number(m[2]);
+      const second = m[3] !== undefined ? Number(m[3]) : 0;
+      if (hour <= 23 && minute <= 59 && second <= 59) {
+        return { hour, minute, second, nanos: 0 };
+      }
+    }
+    throw new Error(
+      `CalendarTerm time value ${JSON.stringify(value)} is not a valid "HH:MM" time`,
+    );
+  }
+  if (isPlainObject(value)) {
+    const { hour, minute, second, nanos } = value;
+    if (
+      typeof hour === "number" &&
+      typeof minute === "number" &&
+      typeof second === "number" &&
+      typeof nanos === "number"
+    ) {
+      return { hour, minute, second, nanos };
+    }
+  }
+  throw new Error(
+    `CalendarTerm time value ${JSON.stringify(value)} is not a valid TimeOfDay`,
+  );
+}
+
+// Store `{startDate,endDate}` (or already-wire `{start,end}`) → core
+// `DateRange {start,end}` (ISO civil dates).
+function dateRangeWire(value: unknown): { start: string; end: string } | null {
+  if (value === null || value === undefined) return null;
+  if (!isPlainObject(value)) {
+    throw new Error(`CalendarTerm dateRange ${JSON.stringify(value)} is not an object`);
+  }
+  const start = value.startDate ?? value.start;
+  const end = value.endDate ?? value.end;
+  if (typeof start !== "string" || typeof end !== "string") {
+    throw new Error(`CalendarTerm dateRange ${JSON.stringify(value)} lacks start/end dates`);
+  }
+  return { start, end };
+}
+
+function convertCalendarTermWire(value: unknown): Record<string, unknown> {
+  const v = isPlainObject(value) ? value : {};
+  return {
+    weekday_mask: typeof v.weekdayMask === "number" ? v.weekdayMask : 0,
+    time_start: timeOfDayWire(v.timeStart ?? v.time_start),
+    time_end: timeOfDayWire(v.timeEnd ?? v.time_end),
+    holiday_kind: typeof v.holidayKind === "number" ? v.holidayKind : 2,
+    date_range: dateRangeWire(v.dateRange ?? v.date_range),
+    offset_min: typeof v.offsetMin === "number" ? v.offsetMin : null,
+  };
+}
+
+function convertRelationTermWire(value: unknown): Record<string, unknown> {
+  const v = isPlainObject(value) ? value : {};
+  const windowKind = v.windowKind ?? v.window_kind;
+  return {
+    reference_id:
+      typeof v.referenceId === "string"
+        ? v.referenceId
+        : typeof v.reference_id === "string"
+          ? v.reference_id
+          : "",
+    relation: typeof v.relation === "number" ? v.relation : 0,
+    window_kind: lookupEnum(RELATION_WINDOW_KIND, windowKind),
+  };
+}
+
+function convertRequirementTermWire(value: unknown): Record<string, unknown> {
+  const v = isPlainObject(value) ? value : {};
+  const requirementId = v.requirementId ?? v.timeRequirement ?? v.time_requirement;
+  return {
+    time_requirement: typeof requirementId === "string" ? requirementId : "",
+    state: lookupEnum(REQUIREMENT_STATE, v.state),
+  };
+}
+
+function convertTaskTermWire(value: unknown): Record<string, unknown> {
+  const v = isPlainObject(value) ? value : {};
+  const taskId = v.taskId ?? v.task_id;
+  return {
+    task_id: typeof taskId === "string" ? taskId : "",
+    state: lookupEnum(TASK_STATE_KIND, v.state),
+  };
+}
 
 /**
  * Convert a Term to the externally-tagged wire form. The Rust `Term`
- * enum has ten variants; the store uses PascalCase strings (`"task"`,
+ * enum has ten variants; the store uses lowercase strings (`"task"`,
  * `"calendar"`, etc.) for the `kind` discriminator and wraps the typed
  * payload in `value`. The wire format is `{"Task": {<snake_case payload>}}`.
+ *
+ * Only `calendar` / `relation` / `requirement` / `task` have a faithful
+ * store→wire mapping (see module header). Every other kind throws: the
+ * core payload requires fields the store model does not carry, so any
+ * emitted shape would be a guaranteed server-side 422.
  */
 export function convertTerm(term: unknown): unknown {
   if (!isPlainObject(term)) return term;
@@ -280,8 +419,22 @@ export function convertTerm(term: unknown): unknown {
     return camelToSnakeDeep(term);
   }
   const variant = kind[0].toUpperCase() + kind.slice(1);
-  const adjustedValue = adjustTermValue(kind, value);
-  return { [variant]: camelToSnakeDeep(adjustedValue) };
+  switch (kind) {
+    case "calendar":
+      return { [variant]: convertCalendarTermWire(value) };
+    case "relation":
+      return { [variant]: convertRelationTermWire(value) };
+    case "requirement":
+      return { [variant]: convertRequirementTermWire(value) };
+    case "task":
+      return { [variant]: convertTaskTermWire(value) };
+    default:
+      throw new Error(
+        `Term kind "${kind}" cannot be serialized to the v1 wire: the QuickCreate ` +
+          `store model does not carry the fields required by the core ` +
+          `${variant}Term payload (web#275)`,
+      );
+  }
 }
 
 // ---------- enum translations (numeric → PascalCase string) ----------
@@ -317,38 +470,6 @@ function lookupEnum(table: Record<number, string>, value: unknown): unknown {
     return table[value];
   }
   return value;
-}
-
-function adjustTermValue(kind: string, value: unknown): unknown {
-  if (!isPlainObject(value)) return value;
-  switch (kind) {
-    case "task":
-      return { ...value, state: lookupEnum(TASK_STATE_KIND, value.state) };
-    case "requirement": {
-      // Store: { requirementId, state: number } → Wire: { time_requirement, state: "Met"|"Unmet"|"Any" }
-      const { requirementId, ...rest } = value as Record<string, unknown>;
-      return {
-        ...rest,
-        time_requirement: requirementId ?? rest.requirementId,
-        state: lookupEnum(REQUIREMENT_STATE, value.state),
-      };
-    }
-    case "relation":
-      return {
-        ...value,
-        windowKind: lookupEnum(RELATION_WINDOW_KIND, value.windowKind),
-      };
-    case "moment": {
-      // Store: { offsetMs } → Wire: { offset } (snake: offset_ms → must be "offset")
-      const { offsetMs, ...rest } = value as Record<string, unknown>;
-      return {
-        ...rest,
-        offset: offsetMs ?? 0,
-      };
-    }
-    default:
-      return value;
-  }
 }
 
 // ---------- Completion / Planning / references converters ----------
@@ -567,6 +688,19 @@ export interface WireSetPlanBody {
  */
 export function toWireSetPlanBody(storePlan: StorePlanInput): WireSetPlanBody {
   const normalised = normaliseIds(storePlan);
+  const metrics = normalised.metrics ?? [];
+  if (metrics.length > 0) {
+    // The store `Metric` model (`@/shared/model/v1/metric`) uses a
+    // string-keyed internally-tagged ScalarExpression tree that cannot be
+    // mapped to core's `ScalarExpressionSchema` (`{"Literal": n}` /
+    // `{"Read": ReadTarget}` / `{"Aggregate": AggregateExpr}` /
+    // `{"Operate": {op, operands[]}}` / `{"Choose": {branches, default}}`).
+    // A camelCase→snake_case passthrough would emit a payload serde
+    // rejects; refuse explicitly instead (web#275).
+    throw new Error(
+      "plan.metrics cannot be serialized to the v1 wire: the store Metric model does not map to ScalarExpressionSchema",
+    );
+  }
   return {
     role: normalised.role,
     references: convertReferences(normalised.references ?? []),
@@ -579,7 +713,7 @@ export function toWireSetPlanBody(storePlan: StorePlanInput): WireSetPlanBody {
         convertConditionalRecord,
       ) as WirePlanning["nesting_rules"],
     },
-    metrics: camelToSnakeDeep(normalised.metrics ?? []) as unknown[],
+    metrics: [],
     decisions: (normalised.decisions ?? []).map(serializeDecision),
   };
 }

@@ -65,7 +65,9 @@ describe("serializeDecision", () => {
     const wire = serializeDecision(def) as Record<string, unknown>;
 
     expect(wire.id).toBe(def.id);
-    expect(wire.observe).toEqual({ scope: 2 });
+    // Core `DecisionDef.observe` is the numeric DecisionObserve registry
+    // value, not the store's `{ scope }` wrapper (web#275).
+    expect(wire.observe).toBe(2);
 
     const candidates = wire.candidates as Array<Record<string, unknown>>;
     expect(candidates).toHaveLength(1);
@@ -107,7 +109,10 @@ describe("serializeDecision", () => {
     def.dialog = { node: "root" };
 
     const wire = serializeDecision(def) as Record<string, unknown>;
-    expect(wire.reuse).toEqual([{ id: "r1", when: ALWAYS_TRUE, source: {}, apply: [] }]);
+    // `when` is a core Condition and must be externally tagged on the wire.
+    expect(wire.reuse).toEqual([
+      { id: "r1", when: { All: [] }, source: {}, apply: [] },
+    ]);
     expect(wire.dialog).toEqual({ node: "root" });
   });
 });
@@ -341,7 +346,7 @@ describe("DecisionDef ser/de round-trip", () => {
         dialog: null,
       };
       const serialized = serializeDecision(def) as Record<string, unknown>;
-      expect((serialized.observe as Record<string, unknown>).scope).toBe(scope);
+      expect(serialized.observe).toBe(scope);
     }
   });
 
