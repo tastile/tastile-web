@@ -2,7 +2,7 @@
 
 import { useTranslation } from "@/shared/i18n/use-translation";
 import { cn } from "@/shared/lib/cn";
-import { CreditCard, Key, Settings, User } from "lucide-react";
+import { CreditCard, Database, Key, Settings, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
@@ -15,6 +15,7 @@ type Section = {
       | "preferences.sidePanel.general"
       | "preferences.sidePanel.profile"
       | "preferences.sidePanel.accessTokens"
+      | "preferences.sidePanel.dataPrivacy"
       | "preferences.sidePanel.subscription";
     icon: typeof Settings;
   }>;
@@ -46,6 +47,12 @@ const SECTIONS: Section[] = [
         path: "/dashboard/preferences/account?tab=tokens",
         labelKey: "preferences.sidePanel.accessTokens",
         icon: Key,
+      },
+      {
+        id: "data",
+        path: "/dashboard/preferences/account?tab=data",
+        labelKey: "preferences.sidePanel.dataPrivacy",
+        icon: Database,
       },
     ],
   },
