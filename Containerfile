@@ -37,7 +37,14 @@ RUN bun install --frozen-lockfile
 
 # Build standalone output
 COPY . .
-RUN test "$TASTILE_INFISICAL_INJECTED" = "1" && bun run build:prod
+# The contract-derived artifacts (openapi.json, public/openapi.yaml and the
+# generated TypeScript types) are gitignored, so a clean build context does not
+# carry them, and `prebuild` does not run for `build:prod` — the /api/openapi
+# route then fails with "Failed to collect page data". Regenerate them from the
+# pinned openapi/ submodule before building (web#270).
+RUN test "$TASTILE_INFISICAL_INJECTED" = "1" \
+ && bun run sync:openapi \
+ && bun run build:prod
 
 # ----- run stage -----
 FROM node:26-bookworm-slim AS run

@@ -143,7 +143,13 @@ function generateTypes(): void {
 	// openapi-typescript accepts both JSON and YAML; we pass the JSON
 	// copy so the tool can resolve a file URL (it does not accept
 	// arbitrary Blob/ArrayBuffer input on the CLI).
-	execSync(`npx openapi-typescript ${OUTPUT_JSON} -o ${OUTPUT_TYPES}`, {
+	//
+	// `bunx` (not `npx`): the image build stage runs on oven/bun, which ships
+	// bun only — there is no npm/npx in that image, so `npx` aborts the
+	// container build. Bun is this repository's package manager, and
+	// openapi-typescript is a devDependency, so bunx resolves it from
+	// node_modules/.bin without a network fetch (web#270).
+	execSync(`bunx openapi-typescript ${OUTPUT_JSON} -o ${OUTPUT_TYPES}`, {
 		cwd: ROOT,
 		stdio: "inherit",
 		env: { ...process.env },
