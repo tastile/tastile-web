@@ -86,3 +86,37 @@ A future authenticated public-API fixture must prove:
 3. the normal Source excludes that date through a server-owned canonical
    representation, not browser filtering;
 4. read/reflow preserve Source → Occurrence → Placement identities and history.
+
+## `scope_window` / `active_condition` (core#607, OpenAPI v4.1.0)
+
+`SourceScheduleDefinitionSchema.scope_window` / `.active_condition` are
+`uuid | null` references to **already-persisted** aggregates: `scope_window`
+names a persisted `LABEL_SPAN` / `PARENT_SPAN` window owned by the source
+owner; `active_condition` names a persisted `v1_condition` root reachable
+from the owner's plan / flow / window rule / planning rule
+(`storage/source_tile_repo.rs::validate_schedule_scope`).
+
+Web status (web#274 audit against core `release-1-1-0` @ `b45a007c`):
+
+- Read → edit → write round-trip is wired: `scheduleToStorePatch`
+  hydrates both ids into `source.scopeWindowId` / `source.activeConditionId`
+  and `buildSourceScheduleDefinition` re-emits them on rebuild; the
+  verbatim-schedule path preserves them untouched.
+- **Authoring is a contract gap, not a wire bug.** The publish and update
+  payloads accept only condition/window *ids*; no command persists a
+  standalone condition (`active_condition` cannot point at an
+  inline-authored `ConditionNode` tree), and there is no window/condition
+  catalog endpoint to discover referenceable ids (`GET /v1/windows/{id}`
+  and `GET /v1/conditions/{id}` are id-only reads; `POST /v1/windows`
+  creates windows but nothing lists them). This must be resolved in
+  tastile-core#587 / #607 (e.g. an inline condition AST slot or a
+  create-condition command plus a reference catalog) before the QuickCreate
+  `recurring.condition` editor and a scope-window picker can persist
+  authored input.
+- Until then both create (`buildQuickCreateSchedulePayload`) and update
+  (`buildSourceTileUpdatePayload`) paths reject non-null
+  `state.recurring.condition` explicitly, and `repeatMode === "condition"`
+  without flows is rejected on both paths so a dead DemandDriven source
+  cannot be published. `SourceGenerationPanel` keeps the condition
+  affordance disabled with `conditionIgnored` surfaced as a field error —
+  nothing is dropped silently.

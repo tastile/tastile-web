@@ -598,12 +598,16 @@ export function buildQuickCreateSchedulePayload(
           children: submittedTasks.map((task) => task.complete),
         }
       : state.plan.completion.root;
-  // E1a/web#288: recurring.condition is an in-memory ConditionNode tree.
-  // Core's `active_condition` requires a *persisted* ConditionId owned by
-  // a reachable aggregate, and no command persists a standalone condition
-  // — so the tree cannot be wired (core#607 follow-up). Reject the submit
-  // explicitly instead of dropping authored input behind a warning; the
-  // store's conditionIgnored flag mirrors this for the UI gate.
+  // E1a/web#288 + web#274: recurring.condition is an in-memory
+  // ConditionNode tree. Core's `active_condition` (v1/02 §Source scope
+  // window, core#607) accepts only a *persisted* ConditionId owned by a
+  // reachable aggregate — `validate_schedule_scope` in
+  // storage/source_tile_repo.rs — and no command persists a standalone
+  // condition or lists referenceable ids (contract gap: tastile-core#587 /
+  // #607). Reject the submit explicitly instead of dropping authored
+  // input behind a warning; the store's conditionIgnored flag mirrors
+  // this for the UI gate. `buildSourceTileUpdatePayload` applies the same
+  // guard on the update path.
   if (state.recurring.condition !== null) {
     throw new Error(
       "recurring.condition has no persisted-condition wire; remove the condition before submitting",

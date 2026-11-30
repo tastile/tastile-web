@@ -319,4 +319,52 @@ describe("buildSourceTileUpdatePayload", () => {
       active_condition: scopedSchedule.active_condition,
     });
   });
+
+  // web#274: the update wire must mirror the publish-path explicit
+  // rejections — authored input with no persisted wire is never dropped
+  // silently.
+  it("rejects non-null recurring.condition instead of silently dropping it", () => {
+    const state = stateWithPatch(baseSchedule);
+    state.recurring = {
+      ...state.recurring,
+      condition: { kind: 0, children: [], term: null },
+    };
+    expect(() =>
+      buildSourceTileUpdatePayload({
+        state,
+        edit,
+        now: new Date("2026-07-20T00:00:00Z"),
+      }),
+    ).toThrow(/recurring\.condition has no persisted-condition wire/);
+  });
+
+  it("rejects condition repeat mode when the carried definition has no flows", () => {
+    const state = stateWithPatch(baseSchedule);
+    state.recurring = { ...state.recurring, repeatMode: "condition" };
+    const flowlessEdit: SourceTileEditContext = {
+      ...edit,
+      definition: { ...editDefinition, flows: [] },
+    };
+    expect(() =>
+      buildSourceTileUpdatePayload({
+        state,
+        edit: flowlessEdit,
+        now: new Date("2026-07-20T00:00:00Z"),
+      }),
+    ).toThrow(/condition repeat mode requires at least one flow/);
+  });
+
+  it("emits generation kind=2 for condition repeat mode when flows exist", () => {
+    const state = stateWithPatch(baseSchedule);
+    state.recurring = { ...state.recurring, repeatMode: "condition" };
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit,
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+    expect(payload.schedule).toMatchObject({
+      generation: { kind: 2 },
+    });
+    expect(payload.flows).toBe(editDefinition.flows);
+  });
 });
