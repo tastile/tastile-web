@@ -74,11 +74,26 @@ export interface DecisionDef {
  * Convert a DecisionDef from store shape (camelCase, internally-tagged Condition)
  * to wire shape (snake_case, externally-tagged Condition) for
  * PublishScheduleDefinitionPayload.
+ *
+ * Field-level contract vs `domain/src/{aggregate,decision}.rs`
+ * (`DecisionDefSchema` in the pinned OpenAPI):
+ * - `observe` is the numeric `DecisionObserve` registry value; the store
+ *   keeps it as `{ scope }` using the same numbering, so `.scope` is emitted.
+ * - `candidates[].when` / `reuse[].when` are `Condition` and go through
+ *   `convertCondition`.
+ * - `reuse[].source` / `reuse[].apply`, `dialog`, and the CandidateEffect
+ *   payloads (`proposal` / `change` / `request`) are passed through
+ *   unchanged: the store types them as `unknown` wire-shaped values and the
+ *   QuickCreate form never authors them (always empty). `request`'s
+ *   store-side `idempotencyKey` is NOT renamed here — a non-empty request
+ *   draft cannot satisfy `RequestDraftSchema` regardless and remains a
+ *   known gap (web#275).
  */
 export function serializeDecision(def: DecisionDef): unknown {
   return {
     id: def.id,
-    observe: def.observe,
+    observe: def.observe.scope,
+    when: null,
     candidates: def.candidates.map((c) => ({
       id: c.id,
       when: convertCondition(c.when),
@@ -88,9 +103,15 @@ export function serializeDecision(def: DecisionDef): unknown {
         proposal: e.proposal,
         change: e.change,
         request: e.request,
+        idempotency_key: null,
       })),
     })),
-    reuse: def.reuse,
+    reuse: def.reuse.map((r) => ({
+      id: r.id,
+      when: convertCondition(r.when),
+      source: r.source,
+      apply: r.apply,
+    })),
     dialog: def.dialog,
   };
 }

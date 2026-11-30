@@ -5,8 +5,12 @@
  *
  * - `Term` is a discriminated union of the 10 term kinds defined in
  *   v1/05 §Term 種別 (calendar / moment / relation / gap / requirement /
- *   task / fact / metric / feedback / life). Each variant's payload field
- *   names, primitive types, and nullability match the Rust spec exactly.
+ *   task / fact / metric / feedback / life). This is the **editor-side**
+ *   shape, NOT the serde wire shape: `@/shared/api/v1/plan-wire`
+ *   `convertTerm` owns the store→wire translation and only `calendar` /
+ *   `relation` / `requirement` / `task` have a faithful mapping (the
+ *   remaining variants lack fields core requires and are rejected at the
+ *   wire boundary — web#275).
  * - `ConditionNode` is the recursive AST node. `kind` is a
  *   `ConditionKindValue` discriminant; `children` holds sub-nodes for
  *   ALL/ANY/NOT; `term` holds the leaf payload for TERM.
