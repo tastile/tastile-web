@@ -1,9 +1,9 @@
 /** @vitest-environment jsdom */
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { renderWithMantine } from "@/test/render-with-mantine";
 import type { SourceTileDetail } from "@/shared/api/v1/source-tiles";
@@ -86,6 +86,16 @@ describe("ReflowSourceDialog", () => {
     getSourceTileMock.mockReset().mockResolvedValue({ ok: true, data: detail, status: 200 });
     previewMock.mockReset();
     reflowMock.mockReset();
+  });
+
+  afterEach(async () => {
+    // Mantine Transition schedules setStatus through rAF→setTimeout chains
+    // that can escape unmount cleanup; a stray timer firing after jsdom
+    // teardown crashes with "window is not defined" (web#289). Flush pending
+    // timers while the environment is still alive.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    });
   });
 
   it("requires a preview before apply and sends the previewed revision", async () => {
