@@ -27,7 +27,11 @@
     "undici": ">=8.12.4",
     "glob": ">=14.0.6 <15.0.0",
     "cross-spawn": ">=7.1.0 <8.0.0",
-    "express>qs": ">=6.17.1"
+    "express>qs": ">=6.17.1",
+    "glob>minimatch": ">=11.0.8 <12.0.0",
+    "@node-minify/terser>terser": ">=5.51.3 <6.0.0",
+    "miniflare>ws": ">=8.23.0 <9.0.0",
+    "webpack-bundle-analyzer>ws": ">=8.23.0 <9.0.0"
   },
   "scripts": {
     "prebuild": "bun run sync:openapi",
