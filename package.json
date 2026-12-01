@@ -26,6 +26,7 @@
     "express>body-parser": ">=2.4.0",
     "undici": ">=8.12.4",
     "glob": ">=14.0.6 <15.0.0",
+    "cross-spawn": ">=7.1.0 <8.0.0",
     "express>qs": ">=6.17.1"
   },
   "scripts": {
