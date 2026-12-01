@@ -96,27 +96,29 @@ owner; `active_condition` names a persisted `v1_condition` root reachable
 from the owner's plan / flow / window rule / planning rule
 (`storage/source_tile_repo.rs::validate_schedule_scope`).
 
-Web status (web#274 audit against core `release-1-1-0` @ `b45a007c`):
+Web status (web#274 audit update, OpenAPI v4.2.0 + core `release-2-1-0`):
 
 - Read → edit → write round-trip is wired: `scheduleToStorePatch`
   hydrates both ids into `source.scopeWindowId` / `source.activeConditionId`
   and `buildSourceScheduleDefinition` re-emits them on rebuild; the
   verbatim-schedule path preserves them untouched.
-- **Authoring is a contract gap, not a wire bug.** The publish and update
-  payloads accept only condition/window *ids*; no command persists a
-  standalone condition (`active_condition` cannot point at an
-  inline-authored `ConditionNode` tree), and there is no window/condition
-  catalog endpoint to discover referenceable ids (`GET /v1/windows/{id}`
-  and `GET /v1/conditions/{id}` are id-only reads; `POST /v1/windows`
-  creates windows but nothing lists them). This must be resolved in
-  tastile-core#587 / #607 (e.g. an inline condition AST slot or a
-  create-condition command plus a reference catalog) before the QuickCreate
-  `recurring.condition` editor and a scope-window picker can persist
-  authored input.
-- Until then both create (`buildQuickCreateSchedulePayload`) and update
-  (`buildSourceTileUpdatePayload`) paths reject non-null
-  `state.recurring.condition` explicitly, and `repeatMode === "condition"`
-  without flows is rejected on both paths so a dead DemandDriven source
-  cannot be published. `SourceGenerationPanel` keeps the condition
-  affordance disabled with `conditionIgnored` surfaced as a field error —
-  nothing is dropped silently.
+- **`active_condition` authoring is wired (web#274 slice).** OpenAPI
+  v4.2.0 widened the write union to `ConditionId | inline Condition AST`
+  (v1/14 §18-1 `ActiveConditionRef`); core resolves an inline AST to a
+  plan-owned condition before validation (`resolve_schedule_active_condition`,
+  core#617) and core#646 makes the gate effective for DemandDriven
+  (kind=2) occurrences as well. `recurring.condition` therefore
+  serializes via `convertCondition` on both the publish and update paths,
+  takes precedence over the hydrated `activeConditionId`, and an
+  explicit clear (`source.activeConditionId = null`) emits `null`.
+  `SourceGenerationPanel` enables the ConditionEditor affordance; term
+  kinds the store cannot serialize still throw inside `convertTerm`
+  (web#275) — an explicit submit error, never a silent drop.
+- **`scope_window` authoring remains a contract gap.** The write field
+  accepts only a persisted `WindowRefId`; `GET /v1/windows/{id}` is an
+  id-only read and no catalog endpoint exists yet (core#645 adds
+  `GET /v1/windows`, pending contract v4.3.0). Until then the picker
+  cannot enumerate referenceable windows, so `scope_window` continues to
+  round-trip the hydrated id only.
+- `repeatMode === "condition"` without flows is still rejected on both
+  paths so a dead DemandDriven source cannot be published (web#277).

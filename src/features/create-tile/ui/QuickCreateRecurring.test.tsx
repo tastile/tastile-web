@@ -80,7 +80,6 @@ function resetStore() {
       intervalValue: 30,
       intervalUnit: "min",
       condition: null,
-      conditionIgnored: false,
       monthlyKind: null,
       monthlyDayOfMonth: 1,
       monthlyWeekOfMonth: 1,

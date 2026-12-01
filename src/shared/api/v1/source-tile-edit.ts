@@ -306,18 +306,11 @@ export function buildSourceTileUpdatePayload(options: {
   const { state, edit } = options;
   const now = options.now ?? new Date();
   const relations = edit.definition.relations;
-  // web#274: mirror the publish-path guards (quick-create-schedule-wire.ts)
-  // on the update wire. `recurring.condition` is an in-memory
-  // ConditionNode tree, but `SourceScheduleDefinition.active_condition`
-  // only accepts a *persisted* ConditionId owned by a reachable aggregate
-  // and no command persists a standalone condition — a contract gap
-  // tracked under tastile-core#587 / core#607. Reject explicitly instead
-  // of silently dropping authored input.
-  if (state.recurring.condition !== null) {
-    throw new Error(
-      "recurring.condition has no persisted-condition wire; remove the condition before submitting",
-    );
-  }
+  // web#274 / core#646: `recurring.condition` serializes to an inline
+  // `active_condition` AST inside `buildSourceScheduleDefinition` (v1/14
+  // §18-1), so authored conditions persist on this path too. Term kinds
+  // the store cannot serialize throw inside `convertCondition` — an
+  // explicit error, never a silent drop.
   const sourceClientLocalId = relations.length > 0 ? uuidv7() : null;
   // When the schedule-authoring slices are untouched since hydrate, reuse
   // the persisted schedule verbatim: the store round-trip is not a perfect
@@ -342,7 +335,14 @@ export function buildSourceTileUpdatePayload(options: {
       "condition repeat mode requires at least one flow; demand-driven occurrences are generated from flow signals",
     );
   }
-  const schedule = scheduleReused ? edit.schedule : buildSourceScheduleDefinition(state, now);
+  // The rebuilt schedule's `active_condition` may carry the hand-written
+  // `Condition` AST from `convertCondition`; the generated
+  // `ConditionSchema` is a different (structurally precise) recursive
+  // type, so the boundary cast mirrors the `as Condition` casts the wire
+  // builders already use for frame rules / flow conditions.
+  const schedule = scheduleReused
+    ? edit.schedule
+    : (buildSourceScheduleDefinition(state, now) as unknown as SourceScheduleReadWire);
   return {
     source_client_local_id: sourceClientLocalId,
     tile: {

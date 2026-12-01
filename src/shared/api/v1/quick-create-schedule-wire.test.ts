@@ -284,13 +284,27 @@ describe("buildQuickCreateSchedulePayload", () => {
     );
   });
 
-  it("rejects non-null recurring.condition instead of silently dropping it (web#288)", () => {
+  it("serializes recurring.condition to an inline active_condition AST (web#274)", () => {
     const state = buildDefaultQuickCreateState();
-    state.identity = { ...state.identity, title: "Condition drop" };
+    state.identity = { ...state.identity, title: "Condition wire" };
     state.recurring = {
       ...state.recurring,
       repeatMode: "condition",
-      condition: { kind: 0, children: [], term: null },
+      condition: {
+        kind: 3,
+        children: [],
+        term: {
+          kind: "calendar",
+          value: {
+            weekdayMask: 0b0011111,
+            timeStart: "09:00",
+            timeEnd: null,
+            holidayKind: 2,
+            dateRange: null,
+            offsetMin: 540,
+          },
+        },
+      },
     };
     // web#277: condition mode requires a flow for the payload to build.
     state.source = {
@@ -312,9 +326,55 @@ describe("buildQuickCreateSchedulePayload", () => {
     // Remove the default "Mark done" task so completion.root stays as-is
     state.plan.completion.tasks = [];
 
-    expect(() => buildQuickCreateSchedulePayload(state)).toThrow(
-      /recurring\.condition has no persisted-condition wire/,
-    );
+    const payload = buildQuickCreateSchedulePayload(state);
+
+    // v1/14 §18-1: write accepts an inline Condition AST; core resolves it
+    // to a plan-owned condition (core#617) and reads return the id only.
+    expect(payload.source_schedule?.active_condition).toEqual({
+      Term: {
+        Calendar: {
+          weekday_mask: 0b0011111,
+          time_start: { hour: 9, minute: 0, second: 0, nanos: 0 },
+          time_end: null,
+          holiday_kind: 2,
+          date_range: null,
+          offset_min: 540,
+        },
+      },
+    });
+  });
+
+  it("prefers an authored recurring.condition over the persisted activeConditionId", () => {
+    const state = buildDefaultQuickCreateState();
+    state.identity = { ...state.identity, title: "Condition precedence" };
+    state.recurring = {
+      ...state.recurring,
+      repeatMode: "condition",
+      condition: { kind: 0, children: [], term: null },
+    };
+    state.source = {
+      ...state.source,
+      activeConditionId: "019f7655-35b5-7a98-9480-003855af3500",
+      flowSequences: [
+        {
+          id: "01900000-0000-7000-8000-000000000021",
+          observes: ["PlacementCreated"],
+          when: null,
+          candidateWhen: null,
+          minimumGapMs: 0,
+          rank: 0,
+          cycle: false,
+          resetOnInterrupt: false,
+          steps: [{ id: "a", waitBeforeMs: 0, emitDurationMs: 60_000 }],
+        },
+      ],
+    };
+    state.plan.completion.tasks = [];
+
+    const payload = buildQuickCreateSchedulePayload(state);
+
+    // The authored tree wins; the hydrated id is not re-emitted alongside.
+    expect(payload.source_schedule?.active_condition).toEqual({ All: [] });
   });
 
   it("rejects an empty completion root when no TimeRequirement is authored", () => {

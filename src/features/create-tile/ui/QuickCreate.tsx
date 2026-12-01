@@ -140,7 +140,6 @@ export function QuickCreate() {
   const windows = useQuickCreateStore((s) => s.windows);
   const source = useQuickCreateStore((s) => s.source);
   const recurring = useQuickCreateStore((s) => s.recurring);
-  const conditionIgnored = useQuickCreateStore((s) => s.recurring.conditionIgnored);
   const meta = useQuickCreateStore((s) => s.meta);
   const activePanel = useQuickCreateStore((s) => s.activePanel);
   const setActivePanel = useQuickCreateStore((s) => s.setActivePanel);
@@ -409,15 +408,10 @@ export function QuickCreate() {
     time.durationMinMax.maxMs === null ||
     time.durationMinMax.minMs <= time.durationMinMax.maxMs;
   const taskOrderValid = !hasTaskOrderCycle(plan.completion.tasks);
-  // web#288: a non-null recurring.condition has no persisted-condition
-  // wire — the wire layer throws, so gate submit here and surface a
-  // field error instead of letting the drop reach the daemon.
-  const conditionSavable = !conditionIgnored;
   const canSubmit =
     spanOrderValid &&
     durationValid &&
     taskOrderValid &&
-    conditionSavable &&
     !submitBlocked;
 
   // --- field-level error sync ---
@@ -427,8 +421,6 @@ export function QuickCreate() {
       errors.set("time.span", t("quickCreate.invalidTemporalOrder"));
     if (!durationValid)
       errors.set("time.durationMinMax", t("quickCreate.invalidDurationRange"));
-    if (!conditionSavable)
-      errors.set("recurring.condition", t("quickCreate.invalidRecurringCondition"));
     setFieldErrors(errors);
     setCanSubmitFromStore(errors.size === 0 && !submitBlocked);
     // Load-blocked wins over field-level errors: if the loader could not
@@ -444,7 +436,7 @@ export function QuickCreate() {
   }, [
     spanOrderValid,
     durationValid,
-    conditionSavable,
+    taskOrderValid,
     submitBlocked,
     t,
     setFieldErrors,
