@@ -213,3 +213,66 @@ describe("SourceGenerationPanel — recurring.condition authoring (web#274)", ()
     ).toEqual([]);
   });
 });
+
+// ---------------------------------------------------------------------------
+// web#274 / core#645 — scope_window picker fed by GET /v1/windows. When the
+// catalog is provided the panel authors `source.scopeWindowId` through a
+// Select; when it is unavailable the persisted id keeps the read-only
+// display.
+// ---------------------------------------------------------------------------
+
+const scopeWindowOptions = [
+  {
+    id: "019f7655-35b5-7a98-9480-0000000000a1",
+    kind: 1,
+    boundsStart: "2026-04-01T00:00:00Z",
+    boundsEnd: "2026-09-30T00:00:00Z",
+  },
+  {
+    id: "019f7655-35b5-7a98-9480-0000000000a2",
+    kind: 2,
+    boundsStart: null,
+    boundsEnd: null,
+  },
+];
+
+describe("SourceGenerationPanel — scope window picker (web#274)", () => {
+  it("renders the picker even without a persisted id and authors scopeWindowId", async () => {
+    const setField = vi.fn();
+    render(
+      <SourceGenerationPanel
+        recurring={{ repeatMode: "weekly", condition: null, ...conditionBaseProps }}
+        setField={setField}
+        locale="en"
+        t={(key) => key}
+        scopeWindows={scopeWindowOptions}
+      />,
+    );
+
+    fireEvent.click(screen.getByTestId("scope-window-picker"));
+    const option = await screen.findByText(/scopeWindowKindParent/);
+    fireEvent.click(option);
+
+    expect(setField).toHaveBeenCalledWith(
+      "source.scopeWindowId",
+      scopeWindowOptions[1].id,
+    );
+  });
+
+  it("keeps the read-only display when the catalog is unavailable", () => {
+    render(
+      <SourceGenerationPanel
+        recurring={{ repeatMode: "weekly", condition: null, ...conditionBaseProps }}
+        setField={vi.fn()}
+        locale="en"
+        t={(key) => key}
+        scopeWindowId={scopeWindowOptions[0].id}
+      />,
+    );
+
+    expect(screen.queryByTestId("scope-window-picker")).toBeNull();
+    expect(
+      screen.getByText("quickCreate.panel.sourceGeneration.scopeWindowLinked"),
+    ).not.toBeNull();
+  });
+});
