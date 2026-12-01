@@ -25,7 +25,7 @@
     "source-map-js": ">=1.2.2",
     "express>body-parser": ">=2.4.0",
     "undici": ">=8.12.4",
-    "glob": ">=14.0.4",
+    "glob": ">=14.0.6 <15.0.0",
     "express>qs": ">=6.17.1"
   },
   "scripts": {
