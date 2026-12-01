@@ -32,7 +32,7 @@ import type { ConditionNode } from "@/shared/model/v1/condition";
 import { ConditionKind, TileKind } from "@/shared/model/v1/constants";
 import { FormRow } from "@/shared/ui/form";
 import { SEGMENT_STYLES } from "@/shared/ui/panel-styles";
-import { Button, Chip, NumberInput, SegmentedControl, Switch } from "@mantine/core";
+import { Button, Chip, NumberInput, SegmentedControl, Select, Switch } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
 import { Calendar, CalendarDays, Filter, Info, Repeat, Timer } from "lucide-react";
 import { ConditionEditor } from "./ConditionEditor";
@@ -65,6 +65,18 @@ const REPEAT_MODE_OPTIONS = [
 
 type RepeatMode = (typeof REPEAT_MODE_OPTIONS)[number]["id"];
 
+/**
+ * Picker-ready scope window option (web#274 / core#645 `GET /v1/windows`).
+ * `kind` is the numeric WindowKind (1 LABEL_SPAN, 2 PARENT_SPAN); bounds
+ * are RFC 3339 instants or null when the window is unbounded.
+ */
+export interface ScopeWindowOption {
+  id: string;
+  kind: number;
+  boundsStart: string | null;
+  boundsEnd: string | null;
+}
+
 function BuilderLabel({ title, hint }: { title: string; hint?: string }) {
   return (
     <FormRow icon={null} className="items-start">
@@ -74,6 +86,21 @@ function BuilderLabel({ title, hint }: { title: string; hint?: string }) {
       </div>
     </FormRow>
   );
+}
+
+function scopeWindowOptionLabel(
+  w: ScopeWindowOption,
+  t: (key: string) => string,
+): string {
+  const kindLabel =
+    w.kind === 2
+      ? t("quickCreate.panel.sourceGeneration.scopeWindowKindParent")
+      : t("quickCreate.panel.sourceGeneration.scopeWindowKindLabel");
+  const bounds =
+    w.boundsStart && w.boundsEnd
+      ? `${w.boundsStart.slice(0, 10)} – ${w.boundsEnd.slice(0, 10)}`
+      : w.id.slice(0, 8);
+  return `${kindLabel} · ${bounds}`;
 }
 
 function WeekdayRow({
@@ -183,6 +210,14 @@ export interface SourceGenerationPanelProps {
   scopeWindowId?: string | null;
   activeConditionId?: string | null;
   /**
+   * Scope-eligible windows fetched via `GET /v1/windows?kind=1,2`
+   * (core#645). When provided — even as an empty array — the panel
+   * renders a picker that authors `source.scopeWindowId`; when omitted
+   * (catalog unavailable or not yet fetched) the persisted id keeps the
+   * legacy read-only display.
+   */
+  scopeWindows?: ScopeWindowOption[];
+  /**
    * Patched-through store setter. The orchestrator binds this to
    * `useQuickCreateStore((s) => s.setField)`; the panel itself is
    * store-agnostic.
@@ -206,6 +241,7 @@ export function SourceGenerationPanel({
   timeOfDayEnd,
   scopeWindowId,
   activeConditionId,
+  scopeWindows,
 }: SourceGenerationPanelProps) {
   const weekdayEnabled = recurring.repeatMode === "weekly";
   const intervalEnabled = recurring.repeatMode === "interval";
@@ -360,10 +396,25 @@ export function SourceGenerationPanel({
           </div>
         </FormRow>
       )}
-      {(scopeWindowId || (activeConditionId && !recurring.condition)) && (
+      {(scopeWindows !== undefined || scopeWindowId || (activeConditionId && !recurring.condition)) && (
         <FormRow icon={<Info className="size-4" aria-hidden />} className="items-start">
           <div className="flex flex-col gap-1">
-            {scopeWindowId ? (
+            {scopeWindows !== undefined ? (
+              <Select
+                size="xs"
+                label={t("quickCreate.panel.sourceGeneration.scopeWindowLabel")}
+                placeholder={t("quickCreate.panel.sourceGeneration.scopeWindowPlaceholder")}
+                data={scopeWindows.map((w) => ({
+                  value: w.id,
+                  label: scopeWindowOptionLabel(w, t),
+                }))}
+                value={scopeWindowId ?? null}
+                onChange={(value) => setField("source.scopeWindowId", value)}
+                clearable
+                searchable
+                data-testid="scope-window-picker"
+              />
+            ) : scopeWindowId ? (
               <span className="text-xs text-foreground-muted">
                 {t("quickCreate.panel.sourceGeneration.scopeWindowLinked")}
               </span>

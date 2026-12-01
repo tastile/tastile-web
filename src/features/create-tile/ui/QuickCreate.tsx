@@ -28,7 +28,10 @@ import { FlowSequencePanel } from "@/features/create-tile/ui/FlowSequencePanel";
 import { PlacementRulesPanel } from "@/features/create-tile/ui/PlacementRulesPanel";
 import { RelationPanel } from "@/features/create-tile/ui/RelationPanel";
 import { SchedulePanel } from "@/features/create-tile/ui/SchedulePanel";
-import { SourceGenerationPanel } from "@/features/create-tile/ui/SourceGenerationPanel";
+import {
+  type ScopeWindowOption,
+  SourceGenerationPanel,
+} from "@/features/create-tile/ui/SourceGenerationPanel";
 import { SourceWindowPanel } from "@/features/create-tile/ui/SourceWindowPanel";
 import {
   type SubPanelKey,
@@ -42,6 +45,7 @@ import {
   submitTile,
   submitUpdateTile,
 } from "@/shared/api/v1/submit";
+import { listScopeWindows } from "@/shared/api/v1/windows";
 import { notifyEventsChanged } from "@/shared/hooks/calendar/use-events";
 import { useIsDesktop } from "@/shared/hooks/use-media-query";
 import { useTileList } from "@/shared/hooks/use-tile-list";
@@ -280,6 +284,32 @@ export function QuickCreate() {
       setField("identity.externalId", uuidv7());
     }
   }, [identity.externalId, setField]);
+
+  // --- scope window catalog for the recurring sub-panel (web#274 / core#645) ---
+  // Fetched lazily on first open of the recurring panel. On failure the
+  // panel keeps the read-only display for a persisted id.
+  const [scopeWindows, setScopeWindows] = useState<
+    ScopeWindowOption[] | undefined
+  >(undefined);
+  const scopeWindowsRequestedRef = useRef(false);
+  useEffect(() => {
+    if (activePanel !== "recurring" || scopeWindowsRequestedRef.current) {
+      return;
+    }
+    scopeWindowsRequestedRef.current = true;
+    void listScopeWindows(makeClient()).then((result) => {
+      if (result.ok) {
+        setScopeWindows(
+          result.data.map((w) => ({
+            id: w.id,
+            kind: w.kind,
+            boundsStart: w.bounds_start,
+            boundsEnd: w.bounds_end,
+          })),
+        );
+      }
+    });
+  }, [activePanel]);
 
   // --- draft autosave to localStorage (issue #23 A5a) ---
   // Snapshot the form-bearing slices on a 500ms debounce. Transient UI
@@ -1023,6 +1053,7 @@ export function QuickCreate() {
               timeOfDayEnd={time.timeOfDayEnd || undefined}
               scopeWindowId={source.scopeWindowId}
               activeConditionId={source.activeConditionId}
+              scopeWindows={scopeWindows}
             />
           </SubPanelShell>
 
