@@ -197,7 +197,10 @@ export function scheduleToStorePatch(schedule: SourceScheduleReadWire): SourceSc
     // core#607 scope references hydrate into the source slice so a
     // schedule rebuild re-emits them verbatim (web#277).
     scopeWindowId: schedule.scope_window ?? null,
-    activeConditionId: schedule.active_condition ?? null,
+    // Reads emit only the persisted ConditionId (v1/14 §18-3); the write
+    // union also admits an inline AST, which never appears on read-back.
+    activeConditionId:
+      typeof schedule.active_condition === "string" ? schedule.active_condition : null,
   };
 
   return { recurring, time, source };
