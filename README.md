@@ -124,9 +124,15 @@ bun run test:e2e
 
 ## Deployment
 
-This project is intended to deploy on AWS (Web 汎用サーバー).
+Cloud deployment is currently **stopped** — the project runs local-first
+per the root HARNESS §6 decision (2026-11-14). The formal-release target
+is **not AWS**: ADR-0025 adopts a self-hosted Ubuntu VM + Docker Compose
+stack behind Caddy + Cloudflare Tunnel (zero additional cloud cost),
+which supersedes the earlier Cloud Run direction (ADR-0014 lives only on
+a stale release line). See `AGENTS.md` and the root ADRs for the
+canonical platform decision.
 
-Minimum pre-deploy checklist:
+When cloud deployment resumes, the minimum pre-deploy checklist is:
 
 ```bash
 bun run check:release
