@@ -505,12 +505,19 @@ export function buildSourceScheduleDefinition(
   };
   priority: number;
   /**
-   * core#607 persisted references (v1/02 §Source scope window).  The
-   * editor does not author them; they round-trip from hydrate so a
-   * schedule rebuild never drops an existing scope/condition link.
+   * core#607 persisted scope window reference (v1/02 §Source scope
+   * window). The editor does not author it; it round-trips from hydrate
+   * so a schedule rebuild never drops an existing scope link.
    */
   scope_window: string | null;
-  active_condition: string | null;
+  /**
+   * `active_condition` write value (v1/14 §18-1): an authored
+   * `recurring.condition` ConditionNode serializes to an inline AST that
+   * core resolves to a plan-owned condition; otherwise the persisted
+   * ConditionId hydrated into `source.activeConditionId` round-trips
+   * verbatim. `null` clears the gate.
+   */
+  active_condition: string | Condition | null;
 } {
   const duration = requiredDuration(state);
   return {
@@ -525,7 +532,9 @@ export function buildSourceScheduleDefinition(
     },
     priority: state.source.priority,
     scope_window: state.source.scopeWindowId ?? null,
-    active_condition: state.source.activeConditionId ?? null,
+    active_condition: state.recurring.condition
+      ? (convertCondition(state.recurring.condition) as Condition)
+      : state.source.activeConditionId,
   };
 }
 
@@ -598,21 +607,12 @@ export function buildQuickCreateSchedulePayload(
           children: submittedTasks.map((task) => task.complete),
         }
       : state.plan.completion.root;
-  // E1a/web#288 + web#274: recurring.condition is an in-memory
-  // ConditionNode tree. Core's `active_condition` (v1/02 §Source scope
-  // window, core#607) accepts only a *persisted* ConditionId owned by a
-  // reachable aggregate — `validate_schedule_scope` in
-  // storage/source_tile_repo.rs — and no command persists a standalone
-  // condition or lists referenceable ids (contract gap: tastile-core#587 /
-  // #607). Reject the submit explicitly instead of dropping authored
-  // input behind a warning; the store's conditionIgnored flag mirrors
-  // this for the UI gate. `buildSourceTileUpdatePayload` applies the same
-  // guard on the update path.
-  if (state.recurring.condition !== null) {
-    throw new Error(
-      "recurring.condition has no persisted-condition wire; remove the condition before submitting",
-    );
-  }
+  // web#274 / core#646: recurring.condition now has a real wire —
+  // `active_condition` accepts an inline Condition AST (v1/14 §18-1) for
+  // every generation kind, and core resolves it to a plan-owned
+  // condition before validation. `convertCondition` throws for term
+  // kinds the store model cannot serialize faithfully (web#275), which
+  // surfaces as an explicit submit error rather than a silent drop.
   // kind=2 (DemandDriven) generates occurrences only from Flow signals.
   // repeatMode="condition" without an authored flow would publish a source
   // that can never produce an occurrence — reject it explicitly instead of

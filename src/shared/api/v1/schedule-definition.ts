@@ -96,7 +96,13 @@ export interface PublishScheduleDefinitionPayload {
      * `null` means unbounded generation / no generation-time gate.
      */
     scope_window?: string | null;
-    active_condition?: string | null;
+    /**
+     * Write accepts a persisted ConditionId or an inline Condition AST
+     * (v1/14 §18-1 `ActiveConditionRef`); reads return the persisted id
+     * only. core resolves an inline AST to a plan-owned condition before
+     * validation (core#617).
+     */
+    active_condition?: string | Condition | null;
   } | null;
   source_horizon?: { start: string; end: string } | null;
   tile: {

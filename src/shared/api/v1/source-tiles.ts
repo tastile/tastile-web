@@ -444,7 +444,8 @@ interface SourceScheduleWire {
    * when unset.
    */
   scope_window?: string | null;
-  active_condition?: string | null;
+  /** Write accepts a persisted ConditionId or an inline Condition AST (v1/14 §18-1). */
+  active_condition?: string | SourceConditionWire | null;
 }
 
 /** `SourceRelationEndpointRef`: internally tagged `{kind, ...}` wire shape. */

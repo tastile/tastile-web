@@ -160,8 +160,6 @@ export interface RecurringSlice {
   intervalUnit: "min" | "hour" | "day";
   /** Condition tree evaluated when repeatMode === "condition". */
   condition: import("@/shared/model/v1/condition").ConditionNode | null;
-  /** Set to true when recurring.condition is non-null; the wire rejects the submit (web#288) */
-  conditionIgnored: boolean;
   /**
    * Monthly pattern switch. The user picks ONE pattern per form
    * submission (not both) — the other is dropped to `null` so the
@@ -597,7 +595,6 @@ function normalizeForCompare(state: QuickCreateState): Record<string, unknown> {
       intervalValue: state.recurring.intervalValue,
       intervalUnit: state.recurring.intervalUnit,
       condition: state.recurring.condition,
-      conditionIgnored: state.recurring.conditionIgnored,
       monthlyKind: state.recurring.monthlyKind,
       monthlyDayOfMonth: state.recurring.monthlyDayOfMonth,
       monthlyWeekOfMonth: state.recurring.monthlyWeekOfMonth,
@@ -774,7 +771,6 @@ function defaultRecurring(): RecurringSlice {
     intervalValue: 30,
     intervalUnit: "min",
     condition: null,
-    conditionIgnored: false,
     monthlyKind: null,
     monthlyDayOfMonth: 1,
     monthlyWeekOfMonth: 1,
@@ -1003,7 +999,6 @@ function defaultsForWorkflow(
         intervalValue: 30,
         intervalUnit: "min",
         condition: null,
-        conditionIgnored: false,
         // Default Monthly authoring to By day with today's day-of-month
         // so the user lands on a meaningful value instead of an empty
         // field. The user can switch to By weekday from the segmented
@@ -1235,13 +1230,6 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
   setField: (path, value) =>
     set((state) => {
       const next = setDeepPath(state, path, value);
-      // E1a: sync conditionIgnored when recurring.condition changes
-      if (path === "recurring.condition") {
-        const ignored = value !== null;
-        if (next.recurring.conditionIgnored !== ignored) {
-          return { ...next, recurring: { ...next.recurring, conditionIgnored: ignored } };
-        }
-      }
       const updatesRequired = path.startsWith("time.durationMinMax.");
       const updatesPreferred = path.startsWith("source.preferredDurationMinMax.");
       if (!updatesRequired && !updatesPreferred) return next;

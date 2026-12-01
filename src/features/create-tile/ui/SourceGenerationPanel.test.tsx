@@ -5,10 +5,7 @@ import { ConditionKind } from "@/shared/model/v1/constants";
 import type { ConditionNode } from "@/shared/model/v1/condition";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  RECURRING_CONDITION_DISABLED_TOOLTIP,
-  SourceGenerationPanel,
-} from "./SourceGenerationPanel";
+import { SourceGenerationPanel } from "./SourceGenerationPanel";
 import { defaultTerm } from "./default-term";
 
 describe("SourceGenerationPanel", () => {
@@ -84,30 +81,17 @@ describe("SourceGenerationPanel", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Issue #49 (E1b) — recurring.condition affordance must stay visible but be
-// fully non-interactive until ConditionEditor ships in Phase 4. The AC is:
-//
-//   1. tooltip text is exactly `Condition editor ships in Phase 4`.
-//   2. data-testid="recurring-condition-affordance" is `disabled`.
-//   3. clicking the affordance does NOT mutate `recurring.condition`
-//      (the submit path is unaffected — silent drop is avoided).
-//   4. ARIA wiring is in place: `aria-disabled="true"` + `aria-describedby`
-//      pointing at an element containing the tooltip text, so screen
-//      readers announce the disabled reason.
-//   5. the affordance itself only appears when repeatMode === "condition".
-//
-// The panel exposes two branches: (a) no condition yet → single disabled
-// "Add condition" Button; (b) condition present → wrapper <div> with a
-// disabled "Remove condition" Button + a disabled ConditionEditor inside.
-// We cover both so a future refactor cannot accidentally re-enable one
-// branch while the other stays locked.
+// web#274 — recurring.condition is authored into `active_condition`
+// (v1/14 §18-1 inline AST). The affordance is interactive: add seeds a
+// TERM/calendar node, remove clears both the authored tree and any
+// persisted activeConditionId so the gate is actually removed, and a
+// persisted-only link offers an explicit clear.
 // ---------------------------------------------------------------------------
 
 const conditionNode: ConditionNode = {
   kind: ConditionKind.TERM,
-  // The wrapper renders <ConditionEditor aria-disabled ...> so onChange
-  // never fires in practice. We just need a TERM node that mounts without
-  // crashing — defaultTerm("calendar") is the smallest legal payload.
+  // Smallest legal TERM payload — defaultTerm("calendar") is what the
+  // add-condition button seeds.
   children: [],
   term: defaultTerm("calendar"),
 };
@@ -154,7 +138,7 @@ function renderConditionPanel(
   );
 }
 
-describe("SourceGenerationPanel — E1b recurring.condition affordance (issue #49)", () => {
+describe("SourceGenerationPanel — recurring.condition authoring (web#274)", () => {
   it("does not render the affordance unless repeatMode === 'condition'", () => {
     renderConditionPanel(
       { repeatMode: "once", condition: null, ...conditionBaseProps },
@@ -169,53 +153,23 @@ describe("SourceGenerationPanel — E1b recurring.condition affordance (issue #4
     expect(screen.queryByTestId("recurring-condition-affordance")).toBeNull();
   });
 
-  it("renders the disabled affordance with the exact Phase 4 tooltip text (no condition yet)", () => {
-    renderConditionPanel(
-      { repeatMode: "condition", condition: null, ...conditionBaseProps },
-      vi.fn(),
-    );
-
-    const affordance = screen.getByTestId("recurring-condition-affordance");
-    // AC #2: native disabled attribute on the interactive element. We
-    // assert via the DOM attribute directly so this works regardless of
-    // whether jest-dom matchers are installed in the test environment.
-    expect((affordance as HTMLElement).hasAttribute("disabled")).toBe(true);
-    // AC #1: tooltip text is the exact AC string.
-    expect(RECURRING_CONDITION_DISABLED_TOOLTIP).toBe("Condition editor ships in Phase 4");
-    // AC #4: aria-disabled + aria-describedby wired so screen readers
-    // can announce why the control is locked.
-    expect(affordance.getAttribute("aria-disabled")).toBe("true");
-    const describedBy = affordance.getAttribute("aria-describedby");
-    expect(describedBy).toBeTruthy();
-    const reasonEl = describedBy ? document.getElementById(describedBy) : null;
-    expect(reasonEl).not.toBeNull();
-    expect(reasonEl!.textContent).toContain("Condition editor ships in Phase 4");
-  });
-
-  it("clicking the disabled affordance does NOT call setField('recurring.condition', …)", () => {
+  it("seeds a TERM/calendar ConditionNode when adding a condition", () => {
     const setField = vi.fn();
     renderConditionPanel(
       { repeatMode: "condition", condition: null, ...conditionBaseProps },
       setField,
     );
 
-    const affordance = screen.getByTestId("recurring-condition-affordance");
-    fireEvent.click(affordance);
-    fireEvent.keyDown(affordance, { key: "Enter" });
-    fireEvent.keyUp(affordance, { key: " " });
+    fireEvent.click(screen.getByTestId("recurring-condition-affordance"));
 
-    // AC #3: the submit path is unaffected — no `recurring.condition` write.
-    const conditionCalls = setField.mock.calls.filter(
-      ([path]) => typeof path === "string" && path.startsWith("recurring.condition"),
-    );
-    expect(conditionCalls).toEqual([]);
-    expect(setField).not.toHaveBeenCalledWith(
-      "recurring.condition",
-      expect.anything(),
-    );
+    expect(setField).toHaveBeenCalledWith("recurring.condition", {
+      kind: ConditionKind.TERM,
+      children: [],
+      term: defaultTerm("calendar"),
+    });
   });
 
-  it("when a condition already exists, the affordance stays disabled and still surfaces the tooltip reason", () => {
+  it("renders an interactive ConditionEditor and clears both condition sources on remove", () => {
     const setField = vi.fn();
     renderConditionPanel(
       { repeatMode: "condition", condition: conditionNode, ...conditionBaseProps },
@@ -223,23 +177,39 @@ describe("SourceGenerationPanel — E1b recurring.condition affordance (issue #4
     );
 
     const affordance = screen.getByTestId("recurring-condition-affordance");
-    // Wrapper div branch — still announces disabled.
-    expect(affordance.getAttribute("aria-disabled")).toBe("true");
-    const describedBy = affordance.getAttribute("aria-describedby");
-    expect(describedBy).toBeTruthy();
-    const reasonEl = describedBy ? document.getElementById(describedBy) : null;
-    expect(reasonEl).not.toBeNull();
-    expect(reasonEl!.textContent).toContain("Condition editor ships in Phase 4");
-    // The wrapper also carries the data-condition-disabled hook for E2E.
-    expect(affordance.getAttribute("data-condition-disabled")).toBe("true");
+    expect(affordance.getAttribute("aria-disabled")).toBeNull();
+    expect(affordance.getAttribute("data-condition-disabled")).toBeNull();
 
-    // Inner "remove condition" button is disabled and clicks are no-ops.
     const removeButton = screen.getByRole("button", { name: "条件を外す" });
-    expect((removeButton as HTMLButtonElement).disabled).toBe(true);
+    expect((removeButton as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(removeButton);
-    const conditionCalls = setField.mock.calls.filter(
-      ([path]) => typeof path === "string" && path.startsWith("recurring.condition"),
+
+    expect(setField).toHaveBeenCalledWith("recurring.condition", null);
+    // The persisted id must be cleared too — otherwise the next schedule
+    // rebuild would resurrect the gate from activeConditionId.
+    expect(setField).toHaveBeenCalledWith("source.activeConditionId", null);
+  });
+
+  it("offers an explicit clear for a persisted-only activeConditionId", () => {
+    const setField = vi.fn();
+    render(
+      <SourceGenerationPanel
+        recurring={{ repeatMode: "condition", condition: null, ...conditionBaseProps }}
+        setField={setField}
+        locale="en"
+        activeConditionId="019f7655-35b5-7a98-9480-003855af3500"
+        t={(key) =>
+          key === "quickCreate.panel.sourceGeneration.removeCondition" ? "条件を外す" : key
+        }
+      />,
     );
-    expect(conditionCalls).toEqual([]);
+
+    const removeButton = screen.getByRole("button", { name: "条件を外す" });
+    fireEvent.click(removeButton);
+
+    expect(setField).toHaveBeenCalledWith("source.activeConditionId", null);
+    expect(
+      setField.mock.calls.filter(([path]) => path === "recurring.condition"),
+    ).toEqual([]);
   });
 });

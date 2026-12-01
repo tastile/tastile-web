@@ -320,22 +320,34 @@ describe("buildSourceTileUpdatePayload", () => {
     });
   });
 
-  // web#274: the update wire must mirror the publish-path explicit
-  // rejections — authored input with no persisted wire is never dropped
-  // silently.
-  it("rejects non-null recurring.condition instead of silently dropping it", () => {
+  // web#274 / core#646: recurring.condition serializes to an inline
+  // active_condition AST on the update wire too (v1/14 §18-1) — authored
+  // input is persisted, never dropped silently.
+  it("emits recurring.condition as an inline active_condition AST", () => {
     const state = stateWithPatch(baseSchedule);
     state.recurring = {
       ...state.recurring,
       condition: { kind: 0, children: [], term: null },
     };
-    expect(() =>
-      buildSourceTileUpdatePayload({
-        state,
-        edit,
-        now: new Date("2026-07-20T00:00:00Z"),
-      }),
-    ).toThrow(/recurring\.condition has no persisted-condition wire/);
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit,
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.schedule.active_condition).toEqual({ All: [] });
+  });
+
+  it("clears a persisted activeConditionId when the source slice drops it", () => {
+    const state = stateWithPatch(scopedSchedule);
+    state.source = { ...state.source, activeConditionId: null };
+    const payload = buildSourceTileUpdatePayload({
+      state,
+      edit: { ...edit, schedule: scopedSchedule },
+      now: new Date("2026-07-20T00:00:00Z"),
+    });
+
+    expect(payload.schedule.active_condition).toBeNull();
   });
 
   it("rejects condition repeat mode when the carried definition has no flows", () => {
