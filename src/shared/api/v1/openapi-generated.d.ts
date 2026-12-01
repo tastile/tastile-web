@@ -154,6 +154,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/conditions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one persisted Condition tree.  Returns `{id, owner_kind,
+         *     owner_id, condition}`; cross-owner ids report 404 (v1/14 §8).
+         */
+        get: operations["read_condition"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/endpoints": {
         parameters: {
             query?: never;
@@ -1121,6 +1141,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a Window (`domain::CreateWindowPayload`).  The response
+         *     aggregate id is the new WindowRefId.
+         */
+        post: operations["create_window"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/windows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one Window with its rules.  Returns the handler's JSON
+         *     document; cross-owner ids report 404.
+         */
+        get: operations["read_window"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/windows/{id}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Append one rule to an existing Window owned by the caller.
+         *     Cross-owner or unknown window ids report 404.
+         */
+        post: operations["add_window_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1223,6 +1303,28 @@ export interface components {
             resource_id?: string | null;
             /** Format: int32 */
             resource_kind?: number | null;
+        };
+        ActiveConditionRefSchema: string | components["schemas"]["ConditionSchema"];
+        /** @description `domain::AddWindowRulePayload`. */
+        AddWindowRulePayloadSchema: {
+            rule: components["schemas"]["WindowRuleSchema"];
+            /** Format: uuid */
+            window_id: string;
+        };
+        AddWindowRuleRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /**
+             * Format: date-time
+             * @description Client-declared observed time (v1/14 §1-1 `observedAt`, core#560).
+             *     `occurred_at` is the deprecated wire alias; the server ignores it.
+             */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["AddWindowRulePayloadSchema"];
         };
         AggregateExprSchema: {
             /**
@@ -1961,6 +2063,32 @@ export interface components {
              */
             owner_id?: string | null;
             payload: components["schemas"]["CreateTilePayloadSchema"];
+        };
+        /** @description `domain::CreateWindowPayload`. */
+        CreateWindowPayloadSchema: {
+            bounds: components["schemas"]["SpanSchema"];
+            /**
+             * Format: int32
+             * @description Numeric `WindowKind` registry value (0 Calendar / 1 LabelSpan /
+             *     2 ParentSpan / 3 Gap).
+             */
+            kind: number;
+            rules: components["schemas"]["WindowRuleSchema"][];
+        };
+        CreateWindowRequest: {
+            /** Format: int64 */
+            expected_revision?: number | null;
+            /** Format: uuid */
+            idempotency_key: string;
+            /**
+             * Format: date-time
+             * @description Client-declared observed time (v1/14 §1-1 `observedAt`, core#560).
+             *     `occurred_at` is the deprecated wire alias; the server ignores it.
+             */
+            observed_at?: string | null;
+            /** Format: date-time */
+            occurred_at?: string | null;
+            payload: components["schemas"]["CreateWindowPayloadSchema"];
         };
         DateRangeSchema: {
             /** Format: date */
@@ -3534,11 +3662,7 @@ export interface components {
             source_tile_id: string;
         };
         SourceScheduleDefinitionSchema: {
-            /**
-             * Format: uuid
-             * @description Generation-time active condition (v1/02 §Source scope window).
-             */
-            active_condition?: string | null;
+            active_condition?: null | components["schemas"]["ActiveConditionRefSchema"];
             generation: components["schemas"]["SourceGenerationSchema"];
             /** Format: int32 */
             priority: number;
@@ -4231,6 +4355,37 @@ export interface components {
             occurred_at?: string | null;
             payload: components["schemas"]["UpdateTilePayloadSchema"];
         };
+        /**
+         * @description `domain::WindowRule` wire shape.  Enum members stay numeric registry
+         *     values per v1/10 §2.
+         */
+        WindowRuleSchema: {
+            date_range?: null | components["schemas"]["DateRangeSchema"];
+            /** Format: uuid */
+            gap_left_condition_id?: string | null;
+            /** Format: uuid */
+            gap_right_condition_id?: string | null;
+            gap_size?: null | components["schemas"]["RangeI64Schema"];
+            /**
+             * Format: int32
+             * @description Numeric `HolidayKind` registry value.
+             */
+            holiday_kind: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            label_placement?: string | null;
+            /** Format: int32 */
+            offset_min: number;
+            /** Format: uuid */
+            parent_placement?: string | null;
+            /** Format: int32 */
+            time_end_min?: number | null;
+            /** Format: int32 */
+            time_start_min?: number | null;
+            /** Format: int32 */
+            weekday_mask?: number | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -4598,6 +4753,43 @@ export interface operations {
                 content?: never;
             };
             /** @description ChangeSet not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_condition: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Condition id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Condition tree read model */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Condition not found / not visible */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7459,6 +7651,145 @@ export interface operations {
             };
             /** @description Missing `tastile.read` scope, or `owner_ids` names a subject the caller cannot read */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_window: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description CommandRequest<CreateWindowPayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWindowRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_window: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Window id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Window read model */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Window not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_window_rule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Window id; must equal payload.window_id */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description CommandRequest<AddWindowRulePayload> */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddWindowRuleRequest"];
+            };
+        };
+        responses: {
+            /** @description Command response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResponse"];
+                };
+            };
+            /** @description Validation error or path/payload id mismatch */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Window not found / not visible */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stale revision or reused idempotency key */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
