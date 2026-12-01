@@ -4,8 +4,10 @@ import { type ApiClient, getRead } from "./endpoints";
 /**
  * Window catalog wire shape for `GET /v1/windows` (core#645, v1/14
  * §18-3; contract v4.3.0). The endpoint is a §15-4 complete-set read —
- * a bare array, no paging surface — filtered by `kind`. Hand-declared
- * until the generated OpenAPI types include the route; fields mirror
+ * a bare array, no paging surface — filtered by `kind`. The generated
+ * contract registers the route but its 200 body is `unknown`
+ * (`serde_json::Value` in `openapi.rs`; typed read schema tracked in
+ * core#657), so the read shape stays hand-declared here; fields mirror
  * `read_window` per element so a picker can render rule targets
  * without a second fetch per window.
  */

@@ -1148,7 +1148,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List the caller's Windows (core#645, v1/14 §18-2).  §15-4
+         *     complete-set read: a bare array, no paging surface — the
+         *     per-owner window count is small and bounded by authoring.
+         *     Optional `kind` query filter (comma-separated WindowKind
+         *     values) restricts to scope-eligible kinds for `scope_window`
+         *     pickers; each element mirrors `read_window`'s shape.
+         */
+        get: operations["list_windows"];
         put?: never;
         /**
          * Create a Window (`domain::CreateWindowPayload`).  The response
@@ -7651,6 +7659,43 @@ export interface operations {
             };
             /** @description Missing `tastile.read` scope, or `owner_ids` names a subject the caller cannot read */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_windows: {
+        parameters: {
+            query?: {
+                /** @description Comma-separated WindowKind values; omit for all owned windows */
+                kind?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Window catalog (bare array) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description kind filter matched no values */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Missing or invalid auth */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
