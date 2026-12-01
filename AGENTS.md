@@ -43,7 +43,7 @@ ADR を 1 件も読まずに実装判断した場合、`verify-tastile-change` �
   Mantine v9 / Zod / Zustand / TanStack Query / Vitest 4 / Playwright 1.62 / Knip 6 /
   Biome 1.9（biome linter/formatter off、ESLint 9 が lint） / ripgrep。
 - **Backend**: `tastile-core`（Rust/axum）。PostgreSQL への直接接続は auth schema のみ許可 (root ADR-0016 / 2026-08-22 決定)。
-  runtime の platform は root `architecture/` が正本 (target: Cloud Run、ADR-0014)。
+  runtime の platform は root ADR が正本 (正式リリース構成は ADR-0025 の self-hosted Ubuntu VM + Docker Compose + Caddy/Cloudflare Tunnel。旧 Cloud Run 案 ADR-0014 は stale line のみ)。
 - **Auth**: Better Auth（email+password / Google / Apple / email OTP / TOTP）を本 app の route handler で運用する
   (`src/shared/auth/better-auth/`)。BFF → core の credential は現在 `TASTILE_WEB_BRIDGE_SECRET` (shared secret) で、
   root ADR-0016 で Better Auth JWT (JWKS 検証) に置き換わる予定。secret は Infisical の `/tastile/web` path から取得する
