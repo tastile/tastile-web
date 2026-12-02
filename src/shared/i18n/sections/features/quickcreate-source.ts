@@ -812,6 +812,7 @@ conditionMoveDown: "下へ移動",
     "曜日・月次・間隔などの繰り返しルール自体は変更されません",
   v2EvalAdoptNoteMonthly:
     "月次予定は入力した月次ルールがそのまま使われます。v2 の月次候補は日次刻みの近似です",
+  v2EvalDiagnostics: "v2 診断情報",
   v2EvalExpired: "繰り返し終了日を過ぎているため v2 評価を利用できません",
   v2EvalAdoptUnavailable:
     "この候補は日付をまたぐため v1 の予定項目に反映できません",
@@ -1644,6 +1645,7 @@ export const quickCreateZhCn = {
   v2EvalAdoptNoteRule: "重复规则本身（星期、月度、间隔）不会更改",
   v2EvalAdoptNoteMonthly:
     "月度日程沿用所填的月度规则；v2 的月度候选是按日步进的近似",
+  v2EvalDiagnostics: "v2 诊断信息",
   v2EvalExpired: "重复结束日期已过，无法使用 v2 评估",
   v2EvalAdoptUnavailable: "该候选跨越午夜，无法映射到 v1 日程字段",
   v2EvalStale: "日程条件已更改，请重新评估",
@@ -2471,6 +2473,7 @@ export const quickCreateKo = {
   v2EvalAdoptNoteRule: "요일·월간·간격 등 반복 규칙 자체는 변경되지 않습니다",
   v2EvalAdoptNoteMonthly:
     "월간 일정은 입력한 월간 규칙이 그대로 사용됩니다. v2 월간 후보는 일 단위 근사입니다",
+  v2EvalDiagnostics: "v2 진단 정보",
   v2EvalExpired: "반복 종료일이 지났으므로 v2 평가를 사용할 수 없습니다",
   v2EvalAdoptUnavailable:
     "이 후보는 자정을 넘어서 v1 일정 필드로 반영할 수 없습니다",
@@ -3302,6 +3305,7 @@ export const quickCreateEs = {
     "La regla de repetición en sí (día, mes, intervalo) no cambia",
   v2EvalAdoptNoteMonthly:
     "Los horarios mensuales conservan la regla mensual indicada; los candidatos mensuales de v2 son una aproximación por pasos diarios",
+  v2EvalDiagnostics: "Diagnósticos v2",
   v2EvalExpired:
     "La fecha de fin de repetición ya pasó; no se puede usar la evaluación v2",
   v2EvalAdoptUnavailable:
@@ -4141,6 +4145,7 @@ conditionMoveDown: "Move down",
     "The recurrence rule itself (weekday, monthly, interval) is unchanged",
   v2EvalAdoptNoteMonthly:
     "Monthly schedules keep the authored monthly rule; v2 monthly candidates are a daily-step approximation",
+  v2EvalDiagnostics: "v2 diagnostics",
   v2EvalExpired:
     "The recurrence end date has passed, so v2 evaluation is unavailable",
   v2EvalAdoptUnavailable:

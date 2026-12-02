@@ -176,6 +176,19 @@ function V2EvalResultView({
               })}
             </p>
           ) : null}
+          {Object.keys(result.diagnostics).length > 0 ? (
+            <details
+              className="rounded-md border border-border bg-surface-1 p-2"
+              data-testid="v2-eval-diagnostics"
+            >
+              <summary className="cursor-pointer text-caption font-medium text-foreground">
+                {t("quickCreate.v2EvalDiagnostics")}
+              </summary>
+              <pre className="mt-1 max-h-40 overflow-auto font-mono text-caption text-foreground-muted">
+                {JSON.stringify(result.diagnostics, null, 2)}
+              </pre>
+            </details>
+          ) : null}
           <div className="flex gap-2">
             {result.occurrences.length > 0 && !adoptConfirm ? (
               <Button
