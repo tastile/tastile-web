@@ -1624,6 +1624,8 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
               definition,
               schedule: source.schedule,
               scheduleSnapshot,
+              occurrences: detail.data.occurrences,
+              placements: detail.data.placements,
             },
             identity: {
               ...state.identity,

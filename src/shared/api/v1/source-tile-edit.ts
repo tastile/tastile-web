@@ -11,6 +11,7 @@ import {
   type QuickCreateScheduleState,
 } from "./quick-create-schedule-wire";
 import type { components } from "./openapi-generated";
+import type { PlacementTileRead, SourceOccurrenceRead } from "./source-tiles";
 
 type Schemas = components["schemas"];
 
@@ -43,6 +44,14 @@ export interface SourceTileEditContext {
    * after hydrate.  `null` disables verbatim reuse (always rebuild).
    */
   scheduleSnapshot: string | null;
+  /**
+   * Occurrence rows from the hydrate-time `GET /v1/source-tiles/{id}` read
+   * (`nominal_at` = authored occurrence time).  Retained so the edit view
+   * can compare intended vs. materialized placement (web#219 item A).
+   */
+  occurrences: SourceOccurrenceRead[];
+  /** Placement rows from the same detail read, joined by `occurrence_id`. */
+  placements: PlacementTileRead[];
 }
 
 const DAY_MS = 86_400_000;

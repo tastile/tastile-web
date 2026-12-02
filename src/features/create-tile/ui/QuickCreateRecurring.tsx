@@ -28,6 +28,7 @@ import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
 import { FormDivider, FormRow, RowSegmented } from "@/shared/ui/form";
 import { QuickCreateHeader } from "./QuickCreateHeader";
 import { RecurringDetailsSubPanel } from "./RecurringDetailsSubPanel";
+import { ScheduleDivergenceNotice } from "./ScheduleDivergenceNotice";
 import { TimeSuggestionInput } from "./TimeSuggestionInput";
 import { V2ScheduleEval } from "./V2ScheduleEval";
 import { WorkflowBatch } from "./WorkflowBatch";
@@ -992,6 +993,11 @@ export function QuickCreateRecurring() {
             </div>
           </FormRow>
         </div>
+
+        {/* Authored vs. materialized divergence for the persisted schedule
+            (edit mode only — sourceEdit is null on create). Advisory
+            display of Core read-model data; no schedule logic (web#219 A). */}
+        <ScheduleDivergenceNotice />
 
         {/* Opt-in v2 scheduler evaluation — advisory preview only; the
             v1 recurring definition remains the source of truth (web#215). */}

@@ -180,6 +180,8 @@ describe("buildSourceTileUpdatePayload", () => {
     definition: editDefinition,
     schedule: baseSchedule,
     scheduleSnapshot: null,
+    occurrences: [],
+    placements: [],
   };
 
   it("carries plan/flows verbatim and rewrites relation subjects to the local source", () => {
