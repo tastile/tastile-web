@@ -4363,6 +4363,60 @@ export interface components {
             occurred_at?: string | null;
             payload: components["schemas"]["UpdateTilePayloadSchema"];
         };
+        /** @description `GET /v1/windows/{id}` and `GET /v1/windows` element shape. */
+        WindowReadSchema: {
+            /** Format: date-time */
+            bounds_end?: string | null;
+            /** Format: date-time */
+            bounds_start?: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Numeric `WindowKind` registry value (0 Calendar / 1 LabelSpan /
+             *     2 ParentSpan / 3 Gap).
+             */
+            kind: number;
+            /** Format: uuid */
+            owner_id: string;
+            rules: components["schemas"]["WindowRuleReadSchema"][];
+        };
+        /** @description One `v1_window_rule` row as emitted by the Window read handlers. */
+        WindowRuleReadSchema: {
+            /** Format: date */
+            date_range_end?: string | null;
+            /** Format: date */
+            date_range_start?: string | null;
+            /** Format: uuid */
+            gap_left_condition_id?: string | null;
+            /** Format: uuid */
+            gap_right_condition_id?: string | null;
+            /** Format: int64 */
+            gap_size_max_ms?: number | null;
+            /** Format: int64 */
+            gap_size_min_ms?: number | null;
+            /**
+             * Format: int32
+             * @description Numeric `HolidayKind` registry value.
+             */
+            holiday_kind: number;
+            /** Format: uuid */
+            label_placement?: string | null;
+            /** Format: int32 */
+            offset_min?: number | null;
+            /** Format: uuid */
+            parent_placement?: string | null;
+            /** Format: int32 */
+            position_no: number;
+            /** Format: int32 */
+            time_end_min?: number | null;
+            /** Format: int32 */
+            time_start_min?: number | null;
+            /** Format: int32 */
+            weekday_mask?: number | null;
+        };
         /**
          * @description `domain::WindowRule` wire shape.  Enum members stay numeric registry
          *     values per v1/10 §2.
@@ -7684,7 +7738,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["WindowReadSchema"][];
                 };
             };
             /** @description kind filter matched no values */
@@ -7767,7 +7821,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["WindowReadSchema"];
                 };
             };
             /** @description Missing or invalid auth */
