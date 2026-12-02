@@ -12,25 +12,27 @@ function uuidv7Like(): string {
 
 const uuidv7Arb = fc.constant(null).map(() => uuidv7Like());
 
+// Only the four Term variants the store model can serialize faithfully
+// round-trip through the wire (web#275): calendar / relation /
+// requirement / task. The other six core variants are rejected by
+// convertTerm — see the rejection tests below.
 function termArb(): fc.Arbitrary<Term> {
+  const hhmm = fc
+    .tuple(fc.integer({ min: 0, max: 23 }), fc.integer({ min: 0, max: 59 }))
+    .map(([h, m]) => `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
   return fc.oneof(
     fc.record({
       kind: fc.constant("calendar" as const),
       value: fc.record({
         weekdayMask: fc.integer({ min: 0, max: 127 }),
-        timeStart: fc.option(fc.constant("09:00" as string), { nil: null }),
-        timeEnd: fc.option(fc.constant("18:00" as string), { nil: null }),
+        timeStart: fc.option(hhmm, { nil: null }),
+        timeEnd: fc.option(hhmm, { nil: null }),
         holidayKind: fc.constantFrom(0, 1, 2),
-        dateRange: fc.constant(null),
+        dateRange: fc.option(
+          fc.record({ startDate: fc.constant("2026-01-01"), endDate: fc.constant("2026-12-31") }),
+          { nil: null },
+        ),
         offsetMin: fc.integer({ min: -720, max: 720 }),
-      }),
-    }),
-    fc.record({
-      kind: fc.constant("moment" as const),
-      value: fc.record({
-        referenceId: fc.option(uuidv7Arb, { nil: null }) as fc.Arbitrary<string | null>,
-        point: fc.option(fc.integer(), { nil: null }),
-        offsetMs: fc.integer(),
       }),
     }),
     fc.record({
@@ -52,58 +54,6 @@ function termArb(): fc.Arbitrary<Term> {
       kind: fc.constant("requirement" as const),
       value: fc.record({
         requirementId: uuidv7Arb,
-        state: fc.constantFrom(0, 1),
-      }),
-    }),
-    fc.record({
-      kind: fc.constant("gap" as const),
-      value: fc.record({
-        scope: fc.constantFrom(0, 1, 2, 3, 4),
-        leftAnchor: fc.record({
-          referenceId: fc.option(uuidv7Arb, { nil: null }) as fc.Arbitrary<string | null>,
-          point: fc.option(fc.integer(), { nil: null }),
-        }),
-        rightAnchor: fc.record({
-          referenceId: fc.option(uuidv7Arb, { nil: null }) as fc.Arbitrary<string | null>,
-          point: fc.option(fc.integer(), { nil: null }),
-        }),
-        size: fc.option(
-          fc.record({
-            minMs: fc.option(fc.integer({ min: 0 }), { nil: null }),
-            maxMs: fc.option(fc.integer({ min: 0 }), { nil: null }),
-          }),
-          { nil: null },
-        ),
-      }),
-    }),
-    fc.record({
-      kind: fc.constant("fact" as const),
-      value: fc.record({
-        factId: uuidv7Arb,
-        op: fc.constantFrom(0, 1, 2, 3),
-        value: fc.option(fc.oneof(fc.integer(), fc.constant(null)), { nil: null }),
-      }),
-    }),
-    fc.record({
-      kind: fc.constant("metric" as const),
-      value: fc.record({
-        metricId: uuidv7Arb,
-        op: fc.constantFrom(0, 1, 2, 3),
-        value: fc.option(fc.oneof(fc.integer(), fc.constant(null)), { nil: null }),
-      }),
-    }),
-    fc.record({
-      kind: fc.constant("feedback" as const),
-      value: fc.record({
-        feedbackTxnId: uuidv7Arb,
-        op: fc.constantFrom(0, 1, 2, 3),
-        value: fc.option(fc.oneof(fc.integer(), fc.constant(null)), { nil: null }),
-      }),
-    }),
-    fc.record({
-      kind: fc.constant("life" as const),
-      value: fc.record({
-        target: uuidv7Arb,
         state: fc.constantFrom(0, 1, 2),
       }),
     }),
@@ -207,24 +157,24 @@ describe("Condition AST ser/de round-trip", () => {
     }
   });
 
-  it("covers all 9 store-side term kinds in round-trip", () => {
-    const termKinds = [
-      "calendar",
-      "moment",
-      "relation",
-      "task",
-      "requirement",
-      "gap",
-      "fact",
-      "metric",
-      "feedback",
-      "life",
-    ];
+  it("covers all wire-representable store-side term kinds in round-trip", () => {
+    const termKinds = ["calendar", "relation", "task", "requirement"];
     for (const kind of termKinds) {
       const term = makeTermForKind(kind);
       const wire = convertTerm(term);
       const back = parseTerm(wire);
       expect(back.kind).toBe(term.kind);
+    }
+  });
+
+  it("rejects store term kinds that have no faithful wire mapping (web#275)", () => {
+    const unsupported = ["moment", "gap", "fact", "metric", "feedback", "life"] as const;
+    for (const kind of unsupported) {
+      expect(() => convertTerm(makeTermForKind(kind))).toThrowError(/cannot be serialized/);
+      // The inverse direction rejects the same variants on the wire.
+      expect(() => parseTerm({ [kind[0].toUpperCase() + kind.slice(1)]: {} })).toThrowError(
+        /cannot be parsed/,
+      );
     }
   });
 
@@ -240,7 +190,7 @@ describe("Condition AST ser/de round-trip", () => {
         {
           kind: 3,
           children: [],
-          term: { kind: "metric", value: { metricId: "01900000-0000-7000-8000-000000000002", op: 0, value: 100 } },
+          term: { kind: "requirement", value: { requirementId: "01900000-0000-7000-8000-000000000002", state: 0 } },
         },
       ],
       term: null,
@@ -277,7 +227,7 @@ describe("Condition AST ser/de round-trip", () => {
             {
               kind: 3,
               children: [],
-              term: { kind: "gap", value: { scope: 2, leftAnchor: { referenceId: null, point: null }, rightAnchor: { referenceId: null, point: null }, size: { minMs: 60000, maxMs: 3600000 } } },
+              term: { kind: "requirement", value: { requirementId: "01900000-0000-7000-8000-000000000003", state: 1 } },
             },
           ],
           term: null,
@@ -345,10 +295,10 @@ describe("Condition AST ser/de round-trip", () => {
           kind: 3,
           children: [],
           term: {
-            kind: "life",
+            kind: "requirement",
             value: {
-              target: TARGET_TILE_ID,
-              state: 2,
+              requirementId: TARGET_TILE_ID,
+              state: 0,
             },
           },
         },

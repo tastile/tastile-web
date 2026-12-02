@@ -12,6 +12,8 @@ import { TileCardCompact } from "@/tile/ui/TileCardCompact";
 import { Alert, Button, Skeleton } from "@mantine/core";
 import { AlertCircle } from "lucide-react";
 import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { ReflowSourceDialog } from "./ReflowSourceDialog";
 
 export function ScheduleMain() {
   const searchParams = useSearchParams();
@@ -25,6 +27,10 @@ export function ScheduleMain() {
   const recurring = useRecurringTemplates();
   const placementsState = usePlacements();
   const candidatesState = useCandidates();
+  const [reflowTarget, setReflowTarget] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
 
   const { tiles, loading } = useTileList({
     viewMode: view === "recurring" ? "recurring" : "by_state",
@@ -194,18 +200,22 @@ export function ScheduleMain() {
                         <div className="min-w-0">
                           <div className="font-mono text-xs text-foreground-subtle">
                             {t("panels.schedule.workLabel")}{" "}
-                            {p.work_tile_id.slice(0, 8)}
+                            {p.title || p.work_tile_id.slice(0, 8)}
                           </div>
                           <div className="font-mono text-xs text-foreground-subtle">
                             {t("panels.schedule.blockLabel")}{" "}
-                            {p.time_tile_id.slice(0, 8)}
+                            {p.span_start
+                              ? p.span_start.slice(0, 16).replace("T", " ")
+                              : p.id.slice(0, 8)}
                           </div>
                         </div>
-                        <span className="rounded bg-surface-3/50 border border-border px-1.5 py-0.5 text-caption font-semibold uppercase tracking-wide text-foreground-subtle shrink-0">
-                          {t("panels.schedule.placedMinutes", {
-                            minutes: p.planned_minutes,
-                          })}
-                        </span>
+                        {p.planned_minutes !== null && (
+                          <span className="rounded bg-surface-3/50 border border-border px-1.5 py-0.5 text-caption font-semibold uppercase tracking-wide text-foreground-subtle shrink-0">
+                            {t("panels.schedule.placedMinutes", {
+                              minutes: p.planned_minutes,
+                            })}
+                          </span>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -219,11 +229,11 @@ export function ScheduleMain() {
                   <div className="border border-border bg-surface-1 rounded-lg overflow-hidden divide-y divide-border/40 shadow-xs">
                     {candidatesState.candidates.map((c) => (
                       <div
-                        key={c.work_tile_id}
+                        key={c.placement_id}
                         className="px-4 py-3 font-mono text-xs text-foreground-subtle"
                       >
                         {t("panels.schedule.workLabel")}{" "}
-                        {c.work_tile_id.slice(0, 8)}
+                        {c.title || c.tile_id.slice(0, 8)}
                       </div>
                     ))}
                   </div>
@@ -243,16 +253,16 @@ export function ScheduleMain() {
                   return acc;
                 }, [])
                 .map((template) => (
-                  <Button
-                    key={template.id}
-                    type="button"
-                    onClick={() => {
-                      const { loadFromTemplate } =
-                        useQuickCreateStore.getState();
-                      loadFromTemplate(template);
-                    }}
-                    className="w-full px-4 py-3 text-left transition-colors hover:bg-surface-2 flex flex-col gap-1.5 cursor-pointer"
-                  >
+                  <div key={template.id} className="flex items-stretch">
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        const { loadFromTemplate } =
+                          useQuickCreateStore.getState();
+                        loadFromTemplate(template);
+                      }}
+                      className="flex-1 px-4 py-3 text-left transition-colors hover:bg-surface-2 flex flex-col gap-1.5 cursor-pointer"
+                    >
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="truncate text-sm font-medium text-foreground">
@@ -291,10 +301,31 @@ export function ScheduleMain() {
                           : t("panels.schedule.selectorNone")}
                       </span>
                     </div>
-                  </Button>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="subtle"
+                      size="compact-sm"
+                      className="shrink-0 self-center mr-2"
+                      onClick={() =>
+                        setReflowTarget({ id: template.id, title: template.title })
+                      }
+                    >
+                      {t("panels.schedule.reflow.action")}
+                    </Button>
+                  </div>
                 ))}
             </div>
           )}
+
+        {reflowTarget && (
+          <ReflowSourceDialog
+            opened
+            onClose={() => setReflowTarget(null)}
+            sourceTileId={reflowTarget.id}
+            title={reflowTarget.title}
+          />
+        )}
 
         {/* Upcoming deadlines list matching compact style */}
         {view !== "recurring" && !loading && filteredTiles.length > 0 && (

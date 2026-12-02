@@ -4,14 +4,12 @@ import type { QuickCreateState } from "@/shared/stores/quick-create-store";
 import { tasksForSubmission } from "@/shared/stores/quick-create-store";
 import { convertCondition, toWireSetPlanBody } from "./plan-wire";
 import {
-  type AnchorModeCode,
   type Condition,
   type PublishScheduleDefinitionPayload,
-  type SourceWindowIncludeCode,
   type WindowRule,
 } from "./schedule-definition";
 
-type QuickCreateScheduleState = Pick<
+export type QuickCreateScheduleState = Pick<
   QuickCreateState,
   "identity" | "plan" | "time" | "windows" | "source" | "recurring" | "advanced" | "meta"
 >;
@@ -23,16 +21,6 @@ const MIN_MS = 60_000;
 const HOUR_MS = 60 * MIN_MS;
 
 const SPLIT_KIND_MAP: Record<number, number> = { 0: 0, 1: 1, 2: 2 } as const;
-
-const INCLUDE_MAP: Record<string, SourceWindowIncludeCode> = {
-  INCLUDED: 1,
-  EXCLUDED: 0,
-} as const;
-
-const ANCHOR_MAP: Record<string, AnchorModeCode> = {
-  FIXED: 0,
-  FLOATING: 1,
-} as const;
 
 function intervalAuthoredMs(value: number, unit: "min" | "hour" | "day"): number {
   if (!Number.isFinite(value) || value <= 0) return DEFAULT_INTERVAL_MS;
@@ -58,6 +46,28 @@ export function validInstant(value: string | null | undefined): string | null {
 export function datePart(value: string | null | undefined): string | null {
   if (value && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
   return validInstant(value)?.slice(0, 10) ?? null;
+}
+
+/**
+ * Materialization horizon shared by publish (`source_horizon`) and the
+ * SourceTile update command (`horizon`).  `horizon` is a command input and
+ * is never persisted, so every write recomputes it from the authored
+ * schedule state (v1/14 §17).
+ */
+export function buildSourceHorizon(
+  state: QuickCreateScheduleState,
+  now = new Date(),
+): { start: string; end: string } {
+  const horizonStart = authoredInstant(state, "start") ?? now.toISOString();
+  const authoredHorizonEnd =
+    validInstant(state.recurring.endDate) ??
+    validInstant(state.recurring.life.active.endDate) ??
+    authoredInstant(state, "end");
+  const horizonEnd =
+    authoredHorizonEnd && Date.parse(authoredHorizonEnd) > Date.parse(horizonStart)
+      ? authoredHorizonEnd
+      : new Date(Date.parse(horizonStart) + 90 * DAY_MS).toISOString();
+  return { start: horizonStart, end: horizonEnd };
 }
 
 function minuteOfDay(value: string | null): number | null {
@@ -236,16 +246,14 @@ function sourceGeneration(state: QuickCreateScheduleState, now: Date) {
     };
   }
   if (state.recurring.repeatMode === "monthly") {
-    // monthly has no first-class domain support in SourceGenerationKind
-    // (valid: 0 OneTime / 1 Recurring / 2 DemandDriven per v1/02). Map
-    // monthly to Recurring with DAY_MS so the wire stays valid; the
-    // server will expand daily and the date_range_* bounds cap the run.
-    // A future CalendarGenerator unit=monthly wire is the proper fix.
+    // Core v1/02 owns monthly calendar semantics. Keep this separate from
+    // Recurring so missing dates (for example the 31st in February) are
+    // skipped by Core rather than clamped or approximated as daily.
     return {
-      kind: 1 as const,
+      kind: 3 as const,
       starts_at: start ?? now.toISOString(),
-      interval_ms: DAY_MS,
       ends_at: end,
+      monthly_rule: monthlyRuleWire(state),
       ...common,
     };
   }
@@ -322,41 +330,33 @@ function sourceWindow(state: QuickCreateScheduleState, duration: number, now: Da
   return { start_offset_ms: 0, end_offset_ms: duration };
 }
 
-function scheduleKindWire(state: QuickCreateScheduleState):
-  | "duration_only"
-  | "fixed_window"
-  | "window_with_duration" {
-  return state.time.timeModel;
-}
-
-function schedulableWindowWire(state: QuickCreateScheduleState):
-  | { start: string; end: string }
-  | null {
-  if (state.time.timeModel !== "window_with_duration") return null;
-  const { start, end } = state.time.schedulableWindow;
-  if (!start || !end) return null;
-  return { start, end };
-}
-
 function monthlyRuleWire(state: QuickCreateScheduleState):
   | null
-  | { by_day: { day_of_month: number } }
-  | { by_weekday: { week: number | "last"; weekday: number } } {
+  | { kind: 0; day_of_month: number }
+  | { kind: 1; week_of_month: number; weekday: number } {
   if (state.recurring.repeatMode !== "monthly") return null;
   if (state.recurring.monthlyKind === "by_day") {
     const dayOfMonth = state.recurring.monthlyDayOfMonth;
-    if (dayOfMonth === null) return null;
-    return { by_day: { day_of_month: dayOfMonth } };
+    if (!Number.isInteger(dayOfMonth) || dayOfMonth === null || dayOfMonth < 1 || dayOfMonth > 31) {
+      return null;
+    }
+    return { kind: 0, day_of_month: dayOfMonth };
   }
   if (state.recurring.monthlyKind === "by_weekday") {
     const week = state.recurring.monthlyWeekOfMonth;
     const weekday = state.recurring.monthlyWeekday;
-    if (week === null || weekday === null) return null;
+    if (
+      !Number.isInteger(week) || week === null || week < 1 || week > 5 ||
+      !Number.isInteger(weekday) || weekday === null || weekday < 0 || weekday > 6
+    ) {
+      return null;
+    }
     return {
-      by_weekday: {
-        week: week === 5 ? "last" : week,
-        weekday,
-      },
+      kind: 1,
+      week_of_month: week,
+      // UI values follow JavaScript's Sunday-first order; Core uses ISO
+      // weekday numbers (Monday=1 through Sunday=7).
+      weekday: weekday === 0 ? 7 : weekday,
     };
   }
   return null;
@@ -481,6 +481,63 @@ function mapFrameRule(rule: FrameRule): PublishScheduleDefinitionPayload["frame_
   return { id: rule.id, active, rank: 0, generator };
 }
 
+/**
+ * The core `SourceScheduleDefinition` fields shared by the publish
+ * payload's `source_schedule` and the SourceTile update command's
+ * `schedule`. `PUT /v1/source-tiles/{id}` accepts exactly this shape.
+ * Fields the daemon does not define (`source_window_include`,
+ * `anchor_mode`, `schedule_kind`, `schedulable_window`) were removed in
+ * web#288 — serde silently ignored them, so emitting them only hid
+ * authoring data that never persisted.
+ */
+export function buildSourceScheduleDefinition(
+  state: QuickCreateScheduleState,
+  now = new Date(),
+): {
+  required_duration_ms: number;
+  generation: ReturnType<typeof sourceGeneration>;
+  window: { start_offset_ms: number; end_offset_ms: number };
+  split_policy: {
+    kind: 0 | 1 | 2;
+    min_segment_ms: number | null;
+    max_segment_ms: number | null;
+    max_segments: number | null;
+  };
+  priority: number;
+  /**
+   * core#607 persisted scope window reference (v1/02 §Source scope
+   * window). The editor does not author it; it round-trips from hydrate
+   * so a schedule rebuild never drops an existing scope link.
+   */
+  scope_window: string | null;
+  /**
+   * `active_condition` write value (v1/14 §18-1): an authored
+   * `recurring.condition` ConditionNode serializes to an inline AST that
+   * core resolves to a plan-owned condition; otherwise the persisted
+   * ConditionId hydrated into `source.activeConditionId` round-trips
+   * verbatim. `null` clears the gate.
+   */
+  active_condition: string | Condition | null;
+} {
+  const duration = requiredDuration(state);
+  return {
+    required_duration_ms: duration,
+    generation: sourceGeneration(state, now),
+    window: sourceWindow(state, duration, now),
+    split_policy: {
+      kind: (SPLIT_KIND_MAP[state.source.splitPolicy.kind] ?? 0) as 0 | 1 | 2,
+      min_segment_ms: state.source.splitPolicy.minSegmentMs,
+      max_segment_ms: state.source.splitPolicy.maxSegmentMs,
+      max_segments: state.source.splitPolicy.maxSegments,
+    },
+    priority: state.source.priority,
+    scope_window: state.source.scopeWindowId ?? null,
+    active_condition: state.recurring.condition
+      ? (convertCondition(state.recurring.condition) as Condition)
+      : state.source.activeConditionId,
+  };
+}
+
 export function buildQuickCreateSchedulePayload(
   state: QuickCreateScheduleState,
   now = new Date(),
@@ -511,17 +568,25 @@ export function buildQuickCreateSchedulePayload(
   if (state.identity.description && state.meta.memo.trim()) {
     throw new Error("description and memo cannot both be represented by atomic schedule publish");
   }
-  // ChangeSet / advanced rules: not yet wired to create-path.
-  // Silently ignore — edit-path handles these via separate commands.
+  // Authored input with no persisted wire on the create path is rejected
+  // explicitly instead of silently dropped (web#288): a "successful"
+  // submit that discards user-authored structure is worse than a
+  // validation error. These slices have no create-path command — the
+  // SourceTile update path carries plan/flows/relations verbatim via
+  // `sourceEdit.definition`, so only the publish builder enforces this.
   if (state.advanced.changeSets.length > 0 || state.advanced.rules.length > 0) {
-    console.warn("[D2a] advanced change rules silently dropped in create path");
+    throw new Error(
+      "advanced change sets/rules have no schedule-publish wire; remove them before submitting",
+    );
   }
   // Legacy rules / planning.flows: not wired to create-path.
   // Source flow sequences (state.source.flowSequences) are the canonical
   // create-path flows and are handled separately below.
   // frameRules ARE wired (D1a) and mapped into frame_rules below.
   if (state.recurring.rules.length > 0 || state.plan.planning.flows.length > 0) {
-    console.warn("[D2a] legacy rules/planning flows silently dropped in create path");
+    throw new Error(
+      "recurring rules / plan planning flows have no schedule-publish wire; remove them before submitting",
+    );
   }
   const durationIsPreserved = state.plan.completion.timeRequirements.some(
     (requirement) =>
@@ -542,11 +607,23 @@ export function buildQuickCreateSchedulePayload(
           children: submittedTasks.map((task) => task.complete),
         }
       : state.plan.completion.root;
-  // E1a: recurring.condition is not yet wired to the schedule publish
-  // payload. Silently drop it with a dev-visible warning so in-memory
-  // state from hydration / devtools does not silently vanish.
-  if (state.recurring.condition !== null) {
-    console.warn("[Phase C/D reserved] recurring.condition ignored");
+  // web#274 / core#646: recurring.condition now has a real wire —
+  // `active_condition` accepts an inline Condition AST (v1/14 §18-1) for
+  // every generation kind, and core resolves it to a plan-owned
+  // condition before validation. `convertCondition` throws for term
+  // kinds the store model cannot serialize faithfully (web#275), which
+  // surfaces as an explicit submit error rather than a silent drop.
+  // kind=2 (DemandDriven) generates occurrences only from Flow signals.
+  // repeatMode="condition" without an authored flow would publish a source
+  // that can never produce an occurrence — reject it explicitly instead of
+  // silently creating a dead source (web#277).
+  if (
+    state.recurring.repeatMode === "condition" &&
+    state.source.flowSequences.length === 0
+  ) {
+    throw new Error(
+      "condition repeat mode requires at least one flow; demand-driven occurrences are generated from flow signals",
+    );
   }
   const planRoot = completionRoot;
   const plan = toWireSetPlanBody({
@@ -573,16 +650,7 @@ export function buildQuickCreateSchedulePayload(
   const completion = withRequirementCompletion(
     plan.completion as { root: unknown; time_requirements: Array<{ id: string }> },
   );
-  const authoredStart = authoredInstant(state, "start");
-  const horizonStart = authoredStart ?? now.toISOString();
-  const authoredHorizonEnd =
-    validInstant(state.recurring.endDate) ??
-    validInstant(state.recurring.life.active.endDate) ??
-    authoredInstant(state, "end");
-  const horizonEnd =
-    authoredHorizonEnd && Date.parse(authoredHorizonEnd) > Date.parse(horizonStart)
-      ? authoredHorizonEnd
-      : new Date(Date.parse(horizonStart) + 90 * DAY_MS).toISOString();
+  const { start: horizonStart, end: horizonEnd } = buildSourceHorizon(state, now);
   const referenceTargets = plan.references.flatMap((value, index) => {
     const wireReference = value as { id: string; target?: number };
     const storeReference = state.plan.references[index];
@@ -604,23 +672,7 @@ export function buildQuickCreateSchedulePayload(
 
   return {
     source_client_local_id: sourceClientLocalId,
-    source_schedule: {
-      required_duration_ms: duration,
-      generation: sourceGeneration(state, now),
-      window: sourceWindow(state, duration, now),
-      source_window_include: INCLUDE_MAP[state.source.include] ?? 1,
-      anchor_mode: ANCHOR_MAP[state.source.anchorMode] ?? 0,
-      split_policy: {
-        kind: (SPLIT_KIND_MAP[state.source.splitPolicy.kind] ?? 0) as 0 | 1 | 2,
-        min_segment_ms: state.source.splitPolicy.minSegmentMs,
-        max_segment_ms: state.source.splitPolicy.maxSegmentMs,
-        max_segments: state.source.splitPolicy.maxSegments,
-      },
-      priority: state.source.priority,
-      schedule_kind: scheduleKindWire(state),
-      schedulable_window: schedulableWindowWire(state),
-      monthly_rule: monthlyRuleWire(state),
-    },
+    source_schedule: buildSourceScheduleDefinition(state, now),
     source_horizon: { start: horizonStart, end: horizonEnd },
     tile: {
       title: state.identity.title.trim(),
@@ -691,12 +743,26 @@ export function buildQuickCreateSchedulePayload(
         kind: "existing" as const,
         source_tile_id: relation.referencedSourceTileId,
       };
+      // Core `SourceRelationDurationExpression` is internally tagged and has
+      // only `fixed` / `reference_span`. The UI's "subject" duration means
+      // "follow the subject Source's span", expressed as a ReferenceSpan
+      // pointing back at the local subject ref.
       const duration_expression =
         relation.durationKind === "fixed"
-          ? { Fixed: { duration_ms: relation.fixedDurationMs ?? duration } }
-          : relation.durationKind === "reference"
-            ? { ReferenceSpan: { referenced_source_ref: referenced } }
-            : ("SubjectSpan" as const);
+          ? {
+              kind: "fixed" as const,
+              duration_ms: relation.fixedDurationMs ?? duration,
+            }
+          : {
+              kind: "reference_span" as const,
+              referenced_source_ref:
+                relation.durationKind === "reference"
+                  ? referenced
+                  : {
+                      kind: "local" as const,
+                      client_local_id: sourceClientLocalId,
+                    },
+            };
       const split_policy =
         relation.splitPolicy.kind === "split"
           ? {

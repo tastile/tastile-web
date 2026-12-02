@@ -16,7 +16,7 @@ This repository is a thin frontend client for the Tastile execution-control syst
 - Next.js 16 App Router
 - React 19
 - TypeScript
-- AWS (Cognito Hosted UI + tastile-core API)
+- Better Auth (account auth) + tastile-core API (root `architecture/` が platform の正本)
 - Vitest
 - Playwright
 - Tailwind CSS v4
@@ -33,7 +33,6 @@ src/
     hooks/      Execution engine integration
     storage/    tastile-core API persistence
 scripts/        Repository automation
-docs/plans/     Implementation and hardening plans
 e2e/            Playwright coverage
 ```
 
@@ -120,14 +119,20 @@ bun run test:e2e
 
 ## Current Constraints
 
-- Some architecture alignment work is still in progress; see `docs/plans/` for active hardening plans
+- Some architecture alignment work is still in progress; active hardening items are tracked as GitHub Issues (durable work state, ADR-0009)
 - The web app uses tastile-core API for execution
 
 ## Deployment
 
-This project is intended to deploy on AWS (Web 汎用サーバー).
+Cloud deployment is currently **stopped** — the project runs local-first
+per the root HARNESS §6 decision (2026-11-14). The formal-release target
+is **not AWS**: ADR-0025 adopts a self-hosted Ubuntu VM + Docker Compose
+stack behind Caddy + Cloudflare Tunnel (zero additional cloud cost),
+which supersedes the earlier Cloud Run direction (ADR-0014 lives only on
+a stale release line). See `AGENTS.md` and the root ADRs for the
+canonical platform decision.
 
-Minimum pre-deploy checklist:
+When cloud deployment resumes, the minimum pre-deploy checklist is:
 
 ```bash
 bun run check:release

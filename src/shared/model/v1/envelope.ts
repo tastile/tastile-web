@@ -28,26 +28,38 @@ function byteAt(buf: Uint8Array, index: number): number {
  *   - 62 bits: rand_b (random)
  *
  * Monotonicity: a per-process 12-bit counter guarantees that two consecutive
- * calls within the same millisecond produce strictly increasing UUIDs.
- * `crypto.getRandomValues` provides all randomness — the counter is only
- * used as an ordering field and reseeded from `crypto` when the timestamp
- * advances.
+ * calls produce strictly increasing UUIDs. `crypto.getRandomValues` provides
+ * all randomness — the counter is only used as an ordering field and reseeded
+ * from `crypto` when the timestamp advances. When the clock does not advance
+ * (same millisecond or a backward step, e.g. WSL2 clock resync), the last
+ * timestamp is held so the timestamp field never decreases; the counter is
+ * incremented instead, and the timestamp is stepped forward only if the
+ * 12-bit counter is exhausted.
  */
 let lastTs = -1;
 let counter = 0;
 
-export function uuidv7(): string {
-  const tsMs = Date.now();
+function randomCounter(): number {
+  const seed = new Uint8Array(2);
+  crypto.getRandomValues(seed);
+  // Indices 0 and 1 are guaranteed by the fixed-size allocation above.
+  return ((byteAt(seed, 0) << 4) | (byteAt(seed, 1) >>> 4)) & 0x0fff;
+}
 
-  if (tsMs === lastTs) {
-    counter = (counter + 1) & 0x0fff;
-  } else {
+export function uuidv7(): string {
+  let tsMs = Date.now();
+
+  if (tsMs > lastTs) {
     lastTs = tsMs;
-    // Reseed counter from crypto to mix a fresh random low bits across ms.
-    const seed = new Uint8Array(2);
-    crypto.getRandomValues(seed);
-    // Indices 0 and 1 are guaranteed by the fixed-size allocation above.
-    counter = ((byteAt(seed, 0) << 4) | (byteAt(seed, 1) >>> 4)) & 0x0fff;
+    counter = randomCounter();
+  } else {
+    tsMs = lastTs;
+    counter = (counter + 1) & 0x0fff;
+    if (counter === 0) {
+      lastTs += 1;
+      tsMs = lastTs;
+      counter = randomCounter();
+    }
   }
 
   // 8 random bytes (64 bits) for the trailing rand_b (62 bits used).
@@ -108,6 +120,20 @@ interface PendingWork {
   notBefore: string | null;
 }
 
+/**
+ * One Source occurrence the placement algorithm could not place
+ * (`UnplacedInfo`, v1/14 §4). `reason` is a `SourceBlockedReason`
+ * numeric constant — never branch on a message string.
+ */
+export interface UnplacedOccurrenceInfo {
+  occurrenceId: string | null;
+  reason: number;
+  requiredDurationMs: number | null;
+  availableDurationMs: number | null;
+  blockedAt: string | null;
+  conflictingSourceTileId: string | null;
+}
+
 interface AggregateMeta {
   tileId: string | null;
   planId: string | null;
@@ -125,6 +151,12 @@ interface AggregateMeta {
   sourceTileId?: string | null;
   occurrenceIds?: string[];
   placementIds?: string[];
+  /**
+   * Occurrences that could not be placed by this command (reflow /
+   * materialize). `occurrenceIds` only carries the placed ones, so this
+   * list is where callers learn *why* something is missing (v1/14 §4).
+   */
+  unplacedOccurrences?: UnplacedOccurrenceInfo[];
 }
 
 export interface CommandResponse {

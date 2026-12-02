@@ -24,7 +24,7 @@
  *   - recurring-weekday-row
  *   - recurring-weekday-{bit}     (bit 0 = Sunday)
  *   - recurring-end-switch
- *   - recurring-condition-affordance  (E1b — disabled, tooltip-only)
+ *   - recurring-condition-affordance
  */
 
 import { translations } from "@/shared/i18n/translations";
@@ -32,19 +32,12 @@ import type { ConditionNode } from "@/shared/model/v1/condition";
 import { ConditionKind, TileKind } from "@/shared/model/v1/constants";
 import { FormRow } from "@/shared/ui/form";
 import { SEGMENT_STYLES } from "@/shared/ui/panel-styles";
-import { Button, Chip, NumberInput, SegmentedControl, Switch, Tooltip } from "@mantine/core";
+import { Button, Chip, NumberInput, SegmentedControl, Select, Switch } from "@mantine/core";
 import { DatePickerInput } from "@mantine/dates";
-import { Calendar, CalendarDays, Filter, Repeat, Timer } from "lucide-react";
+import { Calendar, CalendarDays, Filter, Info, Repeat, Timer } from "lucide-react";
 import { ConditionEditor } from "./ConditionEditor";
 import type { EditorLocale } from "./date-utils";
 import { defaultTerm } from "./default-term";
-
-/**
- * E1b — exact tooltip text shown on the disabled recurring.condition
- * affordance. Kept as a constant so the test can match it without relying
- * on translations (which the panel renders via the `t` prop).
- */
-export const RECURRING_CONDITION_DISABLED_TOOLTIP = "Condition editor ships in Phase 4";
 
 // Bit 0 = Sunday … bit 6 = Saturday (matches WindowEditor.weekdayMask
 // convention). Locale-specific labels live in translations.ts so no JA
@@ -72,6 +65,18 @@ const REPEAT_MODE_OPTIONS = [
 
 type RepeatMode = (typeof REPEAT_MODE_OPTIONS)[number]["id"];
 
+/**
+ * Picker-ready scope window option (web#274 / core#645 `GET /v1/windows`).
+ * `kind` is the numeric WindowKind (1 LABEL_SPAN, 2 PARENT_SPAN); bounds
+ * are RFC 3339 instants or null when the window is unbounded.
+ */
+export interface ScopeWindowOption {
+  id: string;
+  kind: number;
+  boundsStart: string | null;
+  boundsEnd: string | null;
+}
+
 function BuilderLabel({ title, hint }: { title: string; hint?: string }) {
   return (
     <FormRow icon={null} className="items-start">
@@ -81,6 +86,21 @@ function BuilderLabel({ title, hint }: { title: string; hint?: string }) {
       </div>
     </FormRow>
   );
+}
+
+function scopeWindowOptionLabel(
+  w: ScopeWindowOption,
+  t: (key: string) => string,
+): string {
+  const kindLabel =
+    w.kind === 2
+      ? t("quickCreate.panel.sourceGeneration.scopeWindowKindParent")
+      : t("quickCreate.panel.sourceGeneration.scopeWindowKindLabel");
+  const bounds =
+    w.boundsStart && w.boundsEnd
+      ? `${w.boundsStart.slice(0, 10)} – ${w.boundsEnd.slice(0, 10)}`
+      : w.id.slice(0, 8);
+  return `${kindLabel} · ${bounds}`;
 }
 
 function WeekdayRow({
@@ -180,6 +200,24 @@ export interface SourceGenerationPanelProps {
     condition: ConditionNode | null;
   };
   /**
+   * web#277/core#607: persisted scope window / active condition
+   * references hydrated from `GET /v1/source-tiles/{id}`.  `scope_window`
+   * is not authored here and round-trips verbatim; `active_condition`
+   * additionally surfaces the persisted id until the user authors a
+   * `recurring.condition` (which the wire serializes as an inline AST,
+   * v1/14 §18-1) or clears the link explicitly.
+   */
+  scopeWindowId?: string | null;
+  activeConditionId?: string | null;
+  /**
+   * Scope-eligible windows fetched via `GET /v1/windows?kind=1,2`
+   * (core#645). When provided — even as an empty array — the panel
+   * renders a picker that authors `source.scopeWindowId`; when omitted
+   * (catalog unavailable or not yet fetched) the persisted id keeps the
+   * legacy read-only display.
+   */
+  scopeWindows?: ScopeWindowOption[];
+  /**
    * Patched-through store setter. The orchestrator binds this to
    * `useQuickCreateStore((s) => s.setField)`; the panel itself is
    * store-agnostic.
@@ -201,6 +239,9 @@ export function SourceGenerationPanel({
   t,
   timeOfDayStart,
   timeOfDayEnd,
+  scopeWindowId,
+  activeConditionId,
+  scopeWindows,
 }: SourceGenerationPanelProps) {
   const weekdayEnabled = recurring.repeatMode === "weekly";
   const intervalEnabled = recurring.repeatMode === "interval";
@@ -314,72 +355,85 @@ export function SourceGenerationPanel({
         <FormRow icon={<Filter className="size-4" aria-hidden />} className="items-start">
           <div className="flex flex-col gap-2">
             <span className="text-xs font-medium">{t("quickCreate.panel.sourceGeneration.conditionModeLabel")}</span>
-          {/* E1b — recurring.condition affordance is kept (not removed) so users
-              see the slot exists, but every interaction is disabled while
-              ConditionEditor (Phase 4) is not yet wired. The wrapper span
-              ensures the Mantine Tooltip fires even though the inner Button
-              is disabled (native disabled buttons swallow mouse events). */}
-          <Tooltip label={RECURRING_CONDITION_DISABLED_TOOLTIP} withArrow position="top">
-            {recurring.condition ? (
-              <div
-                className="space-y-2"
-                data-testid="recurring-condition-affordance"
-                data-condition-disabled="true"
-                aria-disabled="true"
-                aria-describedby="recurring-condition-disabled-reason"
+          {recurring.condition ? (
+            <div className="space-y-2" data-testid="recurring-condition-affordance">
+              <Button
+                size="compact-xs"
+                variant="outline"
+                color="red"
+                onClick={() => {
+                  setField("recurring.condition", null);
+                  // A persisted active_condition id would resurface on
+                  // the next schedule rebuild — clear it so removing the
+                  // authored condition actually removes the gate.
+                  setField("source.activeConditionId", null);
+                }}
               >
+                {t("quickCreate.panel.sourceGeneration.removeCondition")}
+              </Button>
+              <ConditionEditor
+                node={recurring.condition}
+                onChange={(next) => setField("recurring.condition", next)}
+                t={t}
+              />
+            </div>
+          ) : (
+            <Button
+              size="xs"
+              variant="outline"
+              data-testid="recurring-condition-affordance"
+              onClick={() =>
+                setField("recurring.condition", {
+                  kind: ConditionKind.TERM,
+                  children: [],
+                  term: defaultTerm("calendar"),
+                })
+              }
+            >
+              {t("quickCreate.panel.sourceGeneration.addRecurrenceCondition")}
+            </Button>
+          )}
+          </div>
+        </FormRow>
+      )}
+      {(scopeWindows !== undefined || scopeWindowId || (activeConditionId && !recurring.condition)) && (
+        <FormRow icon={<Info className="size-4" aria-hidden />} className="items-start">
+          <div className="flex flex-col gap-1">
+            {scopeWindows !== undefined ? (
+              <Select
+                size="xs"
+                label={t("quickCreate.panel.sourceGeneration.scopeWindowLabel")}
+                placeholder={t("quickCreate.panel.sourceGeneration.scopeWindowPlaceholder")}
+                data={scopeWindows.map((w) => ({
+                  value: w.id,
+                  label: scopeWindowOptionLabel(w, t),
+                }))}
+                value={scopeWindowId ?? null}
+                onChange={(value) => setField("source.scopeWindowId", value)}
+                clearable
+                searchable
+                data-testid="scope-window-picker"
+              />
+            ) : scopeWindowId ? (
+              <span className="text-xs text-foreground-muted">
+                {t("quickCreate.panel.sourceGeneration.scopeWindowLinked")}
+              </span>
+            ) : null}
+            {activeConditionId && !recurring.condition ? (
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-foreground-muted">
+                  {t("quickCreate.panel.sourceGeneration.activeConditionLinked")}
+                </span>
                 <Button
                   size="compact-xs"
-                  variant="outline"
+                  variant="subtle"
                   color="red"
-                  disabled
-                  aria-disabled="true"
-                  tabIndex={-1}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    // No-op — E1b reserved (Phase 4). Submit path is unaffected.
-                  }}
+                  onClick={() => setField("source.activeConditionId", null)}
                 >
                   {t("quickCreate.panel.sourceGeneration.removeCondition")}
                 </Button>
-                <div aria-disabled="true" className="pointer-events-none opacity-60">
-                  <ConditionEditor
-                    node={recurring.condition}
-                    onChange={(next) => setField("recurring.condition", next)}
-                    t={t}
-                  />
-                </div>
-                <span id="recurring-condition-disabled-reason" className="sr-only">
-                  {RECURRING_CONDITION_DISABLED_TOOLTIP}
-                </span>
               </div>
-            ) : (
-              <Button
-                size="xs"
-                variant="outline"
-                disabled
-                aria-disabled="true"
-                tabIndex={-1}
-                data-testid="recurring-condition-affordance"
-                data-condition-disabled="true"
-                aria-describedby="recurring-condition-disabled-reason"
-                onClick={(event) => {
-                  // E1b reserved — affordance is disabled. Mantine's
-                  // disabled Button already suppresses click, but we
-                  // guard explicitly so test runners that simulate
-                  // pointer events still cannot mutate the store.
-                  event.preventDefault();
-                  event.stopPropagation();
-                }}
-                className="cursor-not-allowed"
-              >
-                {t("quickCreate.panel.sourceGeneration.addRecurrenceCondition")}
-                <span id="recurring-condition-disabled-reason" className="sr-only">
-                  {RECURRING_CONDITION_DISABLED_TOOLTIP}
-                </span>
-              </Button>
-            )}
-          </Tooltip>
+            ) : null}
           </div>
         </FormRow>
       )}

@@ -3,6 +3,7 @@
 import { PreferencesSidePanel } from "@/features/manage-settings/ui/PreferencesSidePanel";
 import { useSidePanel } from "@/shared/context/side-panel-context";
 import { useTranslation } from "@/shared/i18n/use-translation";
+import { AccountDataSection } from "@/shared/ui/AccountDataSection";
 import { AccessTokenSection } from "@/shared/ui/AccessTokenSection";
 import { SubscriptionSection } from "@/shared/ui/SubscriptionSection";
 import { Alert, Button, Modal, TextInput } from "@mantine/core";
@@ -18,7 +19,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 
-type TabId = "profile" | "subscription" | "tokens";
+type TabId = "profile" | "subscription" | "tokens" | "data";
 
 type Profile = {
   username: string;
@@ -366,6 +367,18 @@ function AccountPageInner() {
         )}
 
         {activeTab === "tokens" && <AccessTokenSection />}
+
+        {activeTab === "data" && (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-xl font-semibold text-foreground">
+                {t("account.data.heading")}
+              </h2>
+              <p className="mt-1 text-foreground-muted">{t("account.data.guide")}</p>
+            </div>
+            <AccountDataSection />
+          </div>
+        )}
       </div>
     </div>
   );

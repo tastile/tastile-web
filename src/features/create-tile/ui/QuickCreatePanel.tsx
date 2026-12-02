@@ -162,7 +162,13 @@ export function QuickCreatePanel() {
     } else {
       setSubmitBlockedReason(null);
     }
-  }, [titleOk, submitBlocked, t, setCanSubmit, setSubmitBlockedReason]);
+  }, [
+    titleOk,
+    submitBlocked,
+    t,
+    setCanSubmit,
+    setSubmitBlockedReason,
+  ]);
 
   const handleSubmit = useCallback(async () => {
     if (!titleOk) {

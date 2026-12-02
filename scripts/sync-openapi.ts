@@ -8,10 +8,12 @@
  * tooling reads.
  *
  * Output paths:
- *   src/lib/api/v1/openapi-generated.d.ts — TS types (via openapi-typescript)
- *   openapi.json                           — JSON copy (legacy tooling)
- *   public/openapi.yaml                    — YAML copy served by Next.js
- *                                            at /openapi.yaml
+ *   src/lib/api/v1/openapi-generated.d.ts    — TS types (via openapi-typescript)
+ *   src/shared/api/v1/openapi-generated.d.ts — same TS types; consumed by
+ *                                              openapi-contract.ts (v1 wire aliases)
+ *   openapi.json                             — JSON copy (legacy tooling)
+ *   public/openapi.yaml                      — YAML copy served by Next.js
+ *                                              at /openapi.yaml
  *
  * Usage:
  *   bun run sync:openapi
@@ -51,6 +53,10 @@ const SUBMODULE_YAML = resolve(ROOT, "openapi/openapi.yaml");
 const CI_YAML = resolve(ROOT, "openapi-spec/openapi.yaml");
 
 const OUTPUT_TYPES = resolve(ROOT, "src/lib/api/v1/openapi-generated.d.ts");
+// `openapi-contract.ts` imports `./openapi-generated` from this directory.
+// Both copies must be regenerated together or the shared aliases silently
+// drift against the canonical submodule spec.
+const OUTPUT_TYPES_SHARED = resolve(ROOT, "src/shared/api/v1/openapi-generated.d.ts");
 const OUTPUT_JSON = resolve(ROOT, "openapi.json");
 const OUTPUT_PUBLIC_YAML = resolve(ROOT, "public/openapi.yaml");
 
@@ -137,7 +143,13 @@ function generateTypes(): void {
 	// openapi-typescript accepts both JSON and YAML; we pass the JSON
 	// copy so the tool can resolve a file URL (it does not accept
 	// arbitrary Blob/ArrayBuffer input on the CLI).
-	execSync(`npx openapi-typescript ${OUTPUT_JSON} -o ${OUTPUT_TYPES}`, {
+	//
+	// `bunx` (not `npx`): the image build stage runs on oven/bun, which ships
+	// bun only — there is no npm/npx in that image, so `npx` aborts the
+	// container build. Bun is this repository's package manager, and
+	// openapi-typescript is a devDependency, so bunx resolves it from
+	// node_modules/.bin without a network fetch (web#270).
+	execSync(`bunx openapi-typescript ${OUTPUT_JSON} -o ${OUTPUT_TYPES}`, {
 		cwd: ROOT,
 		stdio: "inherit",
 		env: { ...process.env },
@@ -153,10 +165,12 @@ function generateTypes(): void {
 		"",
 	].join("\n");
 
-	const content = readFileSync(OUTPUT_TYPES, "utf-8");
-	writeFileSync(OUTPUT_TYPES, header + content, "utf-8");
+	const content = header + readFileSync(OUTPUT_TYPES, "utf-8");
+	writeFileSync(OUTPUT_TYPES, content, "utf-8");
+	writeFileSync(OUTPUT_TYPES_SHARED, content, "utf-8");
 
 	console.log(`[openapi] Done → ${OUTPUT_TYPES}`);
+	console.log(`[openapi] Done → ${OUTPUT_TYPES_SHARED}`);
 }
 
 // --------------- main ---------------

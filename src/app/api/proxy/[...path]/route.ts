@@ -2,6 +2,11 @@ import {
   injectTimelineTodayDefaults,
   toV1Path as toV1PathAbsolute,
 } from "@/shared/api/v1/path-map";
+import {
+  ensureDefaultApiTokenForUser,
+  setApiTokenCookie,
+} from "@/lib/account/api-token-session";
+import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import { getCloudApiBase as getConfiguredCloudApiBase } from "@/lib/upstream/cloud-api-base";
 import { COOKIE_API_TOKEN, COOKIE_USER_SUB } from "@/shared/auth/cookies";
 import { isE2EBypassEnabled } from "@/shared/config/runtime-env";
@@ -16,7 +21,9 @@ export function toV1Path(path: string): string {
 }
 
 function getCloudApiBase(): string {
-  if (isE2EBypassEnabled()) return "http://localhost:31400";
+  if (isE2EBypassEnabled()) {
+    return process.env.TASTILE_RUST_API_URL?.trim() || "http://localhost:31400";
+  }
   return getConfiguredCloudApiBase({ assert: true });
 }
 
@@ -54,13 +61,7 @@ async function proxyRequest(request: NextRequest, pathSegments: string[]): Promi
     const apiToken = request.cookies.get(COOKIE_API_TOKEN)?.value;
     const userSub = request.cookies.get(COOKIE_USER_SUB)?.value;
     if (!apiToken && !userSub) {
-      const accept = request.headers.get("accept") ?? "";
-      if (accept.includes("text/html")) {
-        const loginUrl = new URL("/login", request.url);
-        loginUrl.searchParams.set("error", "session_expired");
-        return NextResponse.redirect(loginUrl);
-      }
-      return NextResponse.json({ error: "no authenticated session for proxy" }, { status: 401 });
+      return reAuthResponse(request, "no authenticated session for proxy");
     }
     if (apiToken) {
       headers.set("authorization", `Bearer ${apiToken}`);
@@ -96,7 +97,24 @@ async function proxyRequest(request: NextRequest, pathSegments: string[]): Promi
   }
 
   try {
-    const upstreamResponse = await fetch(url.toString(), init);
+    let upstreamResponse = await fetch(url.toString(), init);
+    let renewedToken: string | null = null;
+
+    // The session api-token carries a core-side `expires_at` (~30 days) while
+    // its cookie lives ~365 days, so an expired token used to surface as a
+    // silent upstream 401. On 401, verify the BetterAuth session and mint a
+    // fresh token once, then retry; when renewal is impossible, return an
+    // explicit re-auth signal instead of the bare upstream 401.
+    if (upstreamResponse.status === 401 && !getIsE2EBypass()) {
+      const renewal = await renewSessionToken(request, headers);
+      if (renewal.response) return renewal.response;
+      if (renewal.token) {
+        renewedToken = renewal.token;
+        await upstreamResponse.body?.cancel();
+        upstreamResponse = await fetch(url.toString(), init);
+      }
+    }
+
     if (!upstreamResponse.ok) {
       console.warn(
         `[proxy] upstream ${request.method} ${url.pathname} returned ${upstreamResponse.status}`,
@@ -106,14 +124,55 @@ async function proxyRequest(request: NextRequest, pathSegments: string[]): Promi
     for (const [name, value] of upstreamResponse.headers) {
       if (isSafeResponseHeader(name)) responseHeaders.set(name, value);
     }
-    return new NextResponse(upstreamResponse.body, {
+    const response = new NextResponse(upstreamResponse.body, {
       status: upstreamResponse.status,
       headers: responseHeaders,
     });
+    if (renewedToken) setApiTokenCookie(renewedToken, response);
+    return response;
   } catch (error) {
     console.error(`[proxy] fetch failed for ${path} → ${url.toString()}:`, error);
     return NextResponse.json({ error: "Proxy request failed", path }, { status: 502 });
   }
+}
+
+function reAuthResponse(request: NextRequest, error: string): NextResponse {
+  const accept = request.headers.get("accept") ?? "";
+  if (accept.includes("text/html")) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("error", "session_expired");
+    return NextResponse.redirect(loginUrl);
+  }
+  return NextResponse.json({ error }, { status: 401 });
+}
+
+// Mints a replacement session api-token after an upstream 401. The
+// BetterAuth session is re-verified here — the `tastile_uid` cookie alone is
+// not proof of identity — before the bridge mints a new core token. Returns
+// either the fresh token (with `authorization` already updated on `headers`)
+// or a ready-made re-auth / failure response.
+async function renewSessionToken(
+  request: NextRequest,
+  headers: Headers,
+): Promise<{ token: string | null; response: NextResponse | null }> {
+  const sessionUserSub = await resolveAuthenticatedUserSub({
+    requestHeaders: request.headers,
+  });
+  if (!sessionUserSub) {
+    return {
+      token: null,
+      response: reAuthResponse(request, "session expired; sign in again"),
+    };
+  }
+  const token = await ensureDefaultApiTokenForUser(sessionUserSub);
+  if (!token) {
+    return {
+      token: null,
+      response: NextResponse.json({ error: "session renewal failed" }, { status: 502 }),
+    };
+  }
+  headers.set("authorization", `Bearer ${token}`);
+  return { token, response: null };
 }
 
 function isSafeResponseHeader(name: string): boolean {

@@ -27,6 +27,7 @@ import type { Stamp } from "@/shared/model/v1/actor";
 import type { ChangeRule } from "@/shared/model/v1/change-set";
 import type { TaskDefinition, TimeRequirement } from "@/shared/model/v1/completion";
 import {
+  ApiErrorKind,
   ConditionKind,
   PlanRole,
   RecurringState,
@@ -96,8 +97,9 @@ type TimeSplitPolicy = "unsplit" | "split";
 
 /**
  * Three-pattern time model that drives the Recurring form's time row
- * (and the v1 wire's `schedule_kind`). Each variant maps to a distinct
- * authoring shape:
+ * (expressed on the wire through `window` offsets — the `schedule_kind`
+ * echo field was removed in web#288 because the daemon ignored it). Each
+ * variant maps to a distinct authoring shape:
  *
  *   - `"duration_only"`       — only a per-instance duration, no fixed time
  *   - `"fixed_window"`        — start + end time-of-day, no duration requirement
@@ -114,7 +116,7 @@ type TimeModel =
   | "window_with_duration";
 
 export interface TimeSlice {
-  /** Primary switch that drives the Recurring form's time row + wire schedule_kind. */
+  /** Primary switch that drives the Recurring form's time row + wire window shape. */
   timeModel: TimeModel;
   /**
    * Schedulable window for `"window_with_duration"` — the time-of-day
@@ -158,8 +160,6 @@ export interface RecurringSlice {
   intervalUnit: "min" | "hour" | "day";
   /** Condition tree evaluated when repeatMode === "condition". */
   condition: import("@/shared/model/v1/condition").ConditionNode | null;
-  /** Set to true when recurring.condition was non-null but silently dropped by wire */
-  conditionIgnored: boolean;
   /**
    * Monthly pattern switch. The user picks ONE pattern per form
    * submission (not both) — the other is dropped to `null` so the
@@ -174,7 +174,7 @@ export interface RecurringSlice {
   monthlyDayOfMonth: number | null;
   /** 1-5 (5 is the alias for "last" week of the month). Only meaningful when `monthlyKind === "by_weekday"`. */
   monthlyWeekOfMonth: number | null;
-  /** 0-6 (Mon..Sun). Stored as a single-bit mirror on `weekdayMask` for weekly reuse. */
+  /** 0-6 in the selector's Sunday-first order; the wire maps this to ISO weekday. */
   monthlyWeekday: number | null;
 }
 
@@ -216,8 +216,20 @@ export interface SourceAuthoringSlice {
     maxSegments: number | null;
   };
   priority: number;
-  include: "INCLUDED" | "EXCLUDED";
-  anchorMode: "FIXED" | "FLOATING";
+  /**
+   * Persisted scope window id (`SourceScheduleDefinition.scope_window`,
+   * v1/02 §Source scope window).  `null` = unbounded generation.  The
+   * recurring editor does not author this reference — it is hydrated
+   * from `GET /v1/source-tiles/{id}` and carried verbatim so edits never
+   * drop it.
+   */
+  scopeWindowId: string | null;
+  /**
+   * Persisted active condition id (`SourceScheduleDefinition.active_condition`).
+   * `null` = no generation-time gate.  Same hydrate/verbatim contract as
+   * `scopeWindowId`.
+   */
+  activeConditionId: string | null;
   relations: SourceRelationDraft[];
   flowSequences: Array<{
     id: string;
@@ -288,6 +300,15 @@ export interface QuickCreateState {
    */
   editingTileId: string | null;
   /**
+   * Server-side SourceTile edit context captured by
+   * `loadFromRecurringTile` via `GET /v1/source-tiles/{id}`: the
+   * `expected_revision` for the update command plus the write-shaped
+   * `definition` (plan / flows / relations) that the recurring editor
+   * does not author and must carry verbatim on `PUT` (v1/14 §17).
+   * `null` for every non-source-tile edit path.
+   */
+  sourceEdit: import("@/shared/api/v1/source-tile-edit").SourceTileEditContext | null;
+  /**
    * Non-null when `loadFromRecurringTile` could not fetch the tile (e.g.
    * the recurring-tile GET returned 404 because the template does not
    * exist in the backing store). The panel surfaces this as a banner so
@@ -302,7 +323,7 @@ export interface QuickCreateState {
    * `loadFromRecurringTile` when `/v1/tiles/{id}` returns a non-OK
    * response, because we may be looking at a stale or phantom tile
    * and Submit must not silently PATCH a record that does not exist
-   * (see plan docs/plans/2026-07-04-tile-panel-create-flow.md §B
+   * (see plan docs/archive/2026-07-08-doc-cleanup/2026-07-04-tile-panel-create-flow.md §B
    * refinement). Cleared on the next successful load or by `reset`.
    */
   submitBlocked: boolean;
@@ -473,7 +494,8 @@ export function selectIsDirty(state: QuickCreateState): boolean {
  * ones (`frameRules`, `recurring.condition`, `source.relations`,
  * `source.flowSequences`, `plan.planning.flows`, `plan.metrics`,
  * `plan.decisions`, `advanced.changeSets`, `advanced.rules`) — see
- * `docs/plans/2026-08-15-quickcreate-edit-gate.md` for the rationale.
+ * `docs/plans/2026-08-15-quickcreate-edit-gate.md` (archived in git history; see
+ * `git log --follow -- docs/plans/2026-08-15-quickcreate-edit-gate.md`) for the rationale.
  * Excludes only transient UI flags (mode, isOpen, panel state, etc.).
  */
 function normalizeForCompare(state: QuickCreateState): Record<string, unknown> {
@@ -548,8 +570,8 @@ function normalizeForCompare(state: QuickCreateState): Record<string, unknown> {
         maxSegments: state.source.splitPolicy.maxSegments,
       },
       priority: state.source.priority,
-      include: state.source.include,
-      anchorMode: state.source.anchorMode,
+      scopeWindowId: state.source.scopeWindowId,
+      activeConditionId: state.source.activeConditionId,
       relations: state.source.relations,
       flowSequences: state.source.flowSequences,
     },
@@ -573,7 +595,6 @@ function normalizeForCompare(state: QuickCreateState): Record<string, unknown> {
       intervalValue: state.recurring.intervalValue,
       intervalUnit: state.recurring.intervalUnit,
       condition: state.recurring.condition,
-      conditionIgnored: state.recurring.conditionIgnored,
       monthlyKind: state.recurring.monthlyKind,
       monthlyDayOfMonth: state.recurring.monthlyDayOfMonth,
       monthlyWeekOfMonth: state.recurring.monthlyWeekOfMonth,
@@ -750,11 +771,10 @@ function defaultRecurring(): RecurringSlice {
     intervalValue: 30,
     intervalUnit: "min",
     condition: null,
-    conditionIgnored: false,
     monthlyKind: null,
     monthlyDayOfMonth: 1,
     monthlyWeekOfMonth: 1,
-    monthlyWeekday: 0, // bit 0 (Monday) — matches the weekdayMask convention
+    monthlyWeekday: 0, // Sunday — matches weekdayLabelsFor's display order
   };
 }
 
@@ -774,8 +794,8 @@ function defaultSourceAuthoring(): SourceAuthoringSlice {
       maxSegments: null,
     },
     priority: 0,
-    include: "INCLUDED",
-    anchorMode: "FIXED",
+    scopeWindowId: null,
+    activeConditionId: null,
     relations: [],
     flowSequences: [],
   };
@@ -979,7 +999,6 @@ function defaultsForWorkflow(
         intervalValue: 30,
         intervalUnit: "min",
         condition: null,
-        conditionIgnored: false,
         // Default Monthly authoring to By day with today's day-of-month
         // so the user lands on a meaningful value instead of an empty
         // field. The user can switch to By weekday from the segmented
@@ -987,7 +1006,7 @@ function defaultsForWorkflow(
         monthlyKind: "by_day",
         monthlyDayOfMonth: now.getDate(),
         monthlyWeekOfMonth: 1,
-        monthlyWeekday: 0,
+        monthlyWeekday: 0, // Sunday — matches weekdayLabelsFor's display order
       },
       identity: {
         ...defaultIdentity(),
@@ -1027,6 +1046,7 @@ export function buildDefaultQuickCreateState(): Pick<
   | "mode"
   | "editingId"
   | "editingTileId"
+  | "sourceEdit"
   | "loadError"
   | "submitBlocked"
   | "initialAllDay"
@@ -1053,6 +1073,7 @@ export function buildDefaultQuickCreateState(): Pick<
     mode: "create",
     editingId: null,
     editingTileId: null,
+    sourceEdit: null,
     loadError: null,
     submitBlocked: false,
     initialAllDay: false,
@@ -1145,6 +1166,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
         mode: "create" as const,
         editingId: null,
         editingTileId: null,
+        sourceEdit: null,
         loadError: null,
         submitBlocked: false,
         initialAllDay,
@@ -1169,6 +1191,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit",
       editingId: eventId,
       editingTileId: tileId ?? null,
+      sourceEdit: null,
       workflowKind: workflow ?? null,
     }),
   close: () =>
@@ -1177,6 +1200,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "create",
       editingId: null,
       editingTileId: null,
+      sourceEdit: null,
       loadError: null,
       workflowKind: null,
       activePanel: "base",
@@ -1206,13 +1230,6 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
   setField: (path, value) =>
     set((state) => {
       const next = setDeepPath(state, path, value);
-      // E1a: sync conditionIgnored when recurring.condition changes
-      if (path === "recurring.condition") {
-        const ignored = value !== null;
-        if (next.recurring.conditionIgnored !== ignored) {
-          return { ...next, recurring: { ...next.recurring, conditionIgnored: ignored } };
-        }
-      }
       const updatesRequired = path.startsWith("time.durationMinMax.");
       const updatesPreferred = path.startsWith("source.preferredDurationMinMax.");
       if (!updatesRequired && !updatesPreferred) return next;
@@ -1375,6 +1392,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit" as const,
       editingId: event.id,
       editingTileId: event.tileId ?? null,
+      sourceEdit: null,
       workflowKind: "event" as WorkflowKind,
       identity: {
         kind: TileKind.PLACEMENT,
@@ -1448,6 +1466,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit" as const,
       editingId: placementId,
       editingTileId: event.tileId ?? null,
+      sourceEdit: null,
       workflowKind: "event" as WorkflowKind,
       loadError: null,
       submitBlocked: false,
@@ -1535,6 +1554,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "edit" as const,
       editingId: tileId,
       editingTileId: tileId,
+      sourceEdit: null,
       workflowKind: "recurring" as WorkflowKind,
       loadError: null,
       submitBlocked: false,
@@ -1550,16 +1570,100 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
 
     try {
       const { getCoreClient } = await import("@/shared/api/endpoints");
+      const { getSourceTile } = await import("@/shared/api/v1/source-tiles");
+      const { scheduleInputSnapshot, scheduleToStorePatch } = await import(
+        "@/shared/api/v1/source-tile-edit"
+      );
+      const { makeClient } = await import("@/shared/api/v1/submit");
+
+      // Source tiles are the recurring edit target (v1/14 §17): the detail
+      // read carries the write-shaped definition plus the persisted
+      // schedule, which `scheduleToStorePatch` maps back onto the store
+      // slices the recurring editor owns.  plan / flows / relations are
+      // not hydrated into the store — the editor does not author them, so
+      // `sourceEdit.definition` carries them verbatim into the PUT payload.
+      const detail = await getSourceTile(makeClient(), tileId);
+      if (!detail.ok && detail.error.kind !== ApiErrorKind.NOT_FOUND) {
+        // Only a genuine NOT_FOUND means "not a SourceTile" and may fall
+        // back to the legacy /v1/tiles hydration below.  Any other failure
+        // (network, 5xx, auth) must surface as a load failure — silently
+        // degrading to the identity-only path would let the user submit a
+        // stale or wrong-shaped update against a SourceTile.
+        set({
+          submitBlocked: true,
+          loadError: `Failed to load source tile ${tileId} (kind=${detail.error.kind} ${detail.error.message}). Submit is blocked until the tile is re-fetchable; reload or close the panel.`,
+        });
+        return null;
+      }
+      if (detail.ok) {
+        const { definition, source } = detail.data;
+        const patch = scheduleToStorePatch(source.schedule);
+        set((state) => {
+          const recurring = { ...state.recurring, ...patch.recurring };
+          const time = { ...state.time, ...patch.time };
+          const sourceSlice = { ...state.source, ...patch.source };
+          // Snapshot the schedule-authoring slices post-hydrate so submit
+          // can detect "schedule untouched" and reuse the persisted
+          // schedule verbatim instead of a lossy store rebuild.
+          let scheduleSnapshot: string | null = null;
+          try {
+            scheduleSnapshot = scheduleInputSnapshot({
+              time,
+              recurring,
+              source: sourceSlice,
+              plan: state.plan,
+            });
+          } catch {
+            scheduleSnapshot = null;
+          }
+          return {
+            submitBlocked: false,
+            sourceEdit: {
+              sourceTileId: tileId,
+              revision: source.revision,
+              definition,
+              schedule: source.schedule,
+              scheduleSnapshot,
+              occurrences: detail.data.occurrences,
+              placements: detail.data.placements,
+            },
+            identity: {
+              ...state.identity,
+              title: definition.tile.title,
+              description: definition.tile.description ?? null,
+              externalId: definition.tile.external_id ?? null,
+              visual: {
+                color: definition.tile.color ?? "#5e6ad2",
+                icon: definition.tile.icon ?? "Repeat",
+              },
+            },
+            recurring,
+            time,
+            source: sourceSlice,
+            meta: {
+              ...state.meta,
+              isLabelOnly: definition.plan.role === 1,
+              memo: "",
+            },
+          };
+        });
+        get().captureBaseline();
+        return detail.data;
+      }
+
+      // Non-source recurring ids (legacy `/v1/tiles` rows whose
+      // `/v1/source-tiles/{id}` read returned NOT_FOUND) fall back to
+      // the identity-only hydration below.
       const res = await getCoreClient().call<unknown>("getTile", {
         pathParams: { id: tileId },
       });
       if (!res.ok || !res.data) {
-        const detail = !res.ok
+        const reason = !res.ok
           ? `status=${res.error.kind} ${res.error.message ?? ""}`.trim()
           : "empty response";
         set({
           submitBlocked: true,
-          loadError: `Failed to load recurring tile ${tileId} (${detail}). Submit is blocked until the tile is re-fetchable; reload or close the panel.`,
+          loadError: `Failed to load recurring tile ${tileId} (${reason}). Submit is blocked until the tile is re-fetchable; reload or close the panel.`,
         });
         return null;
       }
@@ -1616,6 +1720,7 @@ export const useQuickCreateStore = create<QuickCreateState>()((set, get) => ({
       mode: "create" as const,
       editingId: null,
       editingTileId: null,
+      sourceEdit: null,
       workflowKind: "recurring" as WorkflowKind,
       loadError: null,
       submitBlocked: false,

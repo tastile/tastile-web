@@ -1,5 +1,11 @@
-import { type ApiClient, type Result, getRead, sendCommand } from "@/shared/api/v1/endpoints";
+import {
+  type ApiClient,
+  type Result,
+  getAllPages,
+  sendCommand,
+} from "@/shared/api/v1/endpoints";
 import { type CommandRequest, nowIso, uuidv7 } from "@/shared/model/v1/envelope";
+import type { SourceChangeRuleWire } from "./source-tiles";
 
 export const ScheduleReferenceUsage = {
   LABEL_SPAN: 1,
@@ -17,20 +23,9 @@ const WindowKind = {
 } as const;
 type WindowKindCode = (typeof WindowKind)[keyof typeof WindowKind];
 
-/** v1 SourceWindowInclude — included (1) / excluded (0) per wire spec. */
-export const SourceWindowInclude = {
-  INCLUDED: 1,
-  EXCLUDED: 0,
-} as const;
-export type SourceWindowIncludeCode =
-  (typeof SourceWindowInclude)[keyof typeof SourceWindowInclude];
-
-/** v1 AnchorMode — fixed (0) / floating (1). */
-export const AnchorMode = {
-  FIXED: 0,
-  FLOATING: 1,
-} as const;
-export type AnchorModeCode = (typeof AnchorMode)[keyof typeof AnchorMode];
+type MonthlyRuleWire =
+  | { kind: 0; day_of_month: number }
+  | { kind: 1; week_of_month: number; weekday: number };
 
 export type Condition =
   | { All: Condition[] }
@@ -79,6 +74,8 @@ export interface PublishScheduleDefinitionPayload {
       starts_at?: string | null;
       interval_ms?: number | null;
       ends_at?: string | null;
+      /** Required only for kind=3. Core applies skip-on-missing-date semantics. */
+      monthly_rule?: MonthlyRuleWire | null;
       weekday_mask: number | null;
       date_range_start: string | null;
       date_range_end: string | null;
@@ -86,8 +83,6 @@ export interface PublishScheduleDefinitionPayload {
       offset_min: number | null;
     };
     window: { start_offset_ms: number; end_offset_ms: number };
-    source_window_include: SourceWindowIncludeCode;
-    anchor_mode: AnchorModeCode;
     split_policy: {
       kind: 0 | 1 | 2;
       min_segment_ms: number | null;
@@ -96,32 +91,18 @@ export interface PublishScheduleDefinitionPayload {
     };
     priority: number;
     /**
-     * Optional. The time model the user picked in the Recurring form.
-     *  - "duration_only"        : no fixed time, only a required duration
-     *  - "fixed_window"         : explicit start/end, no required duration
-     *  - "window_with_duration" : schedulable window + a required duration
-     * Best-effort until the v1 daemon adopts it; unknown fields are
-     * ignored by the current daemon.
+     * core#607 persisted references (v1/02 §Source scope window).
+     * Optional on the wire (`skip_serializing_if = "Option::is_none"`);
+     * `null` means unbounded generation / no generation-time gate.
      */
-    schedule_kind?: "duration_only" | "fixed_window" | "window_with_duration" | null;
+    scope_window?: string | null;
     /**
-     * Optional. The HH:MM schedulable window bounds used when
-     * `schedule_kind === "window_with_duration"`. `null` for the other
-     * shapes (the legacy wire does not need a window the user did not set).
+     * Write accepts a persisted ConditionId or an inline Condition AST
+     * (v1/14 §18-1 `ActiveConditionRef`); reads return the persisted id
+     * only. core resolves an inline AST to a plan-owned condition before
+     * validation (core#617).
      */
-    schedulable_window?: { start: string; end: string } | null;
-    /**
-     * Optional. Tagged-union describing the Monthly pattern the user
-     * picked. `null` when the rule is not Monthly.
-     *  - by_day:     { by_day: { day_of_month: 1..31 } }
-     *  - by_weekday: { by_weekday: { week: 1..4 | "last", weekday: 0..6 } }
-     * Until the v1 daemon adopts `monthly_rule`, the existing
-     * `generation.interval_ms: DAY_MS` fallback is sent alongside.
-     */
-    monthly_rule?:
-      | null
-      | { by_day: { day_of_month: number } }
-      | { by_weekday: { week: number | "last"; weekday: number } };
+    active_condition?: string | Condition | null;
   } | null;
   source_horizon?: { start: string; end: string } | null;
   tile: {
@@ -193,6 +174,19 @@ export interface PublishScheduleDefinitionPayload {
               sequence_steps: Array<{
                 wait_before_ms: number;
                 emit_duration_ms: number;
+                target_plan_id?: string | null;
+              }>;
+            };
+          }
+        | {
+            ProposeChangeWithCompanions: {
+              change: SourceChangeRuleWire;
+              change_layer?: number;
+              companions?: Array<{
+                proposal_key: string;
+                target_plan_id: string;
+                span: { start: string; end: string };
+                relation_kind: number;
               }>;
             };
           }
@@ -212,15 +206,13 @@ export interface PublishScheduleDefinitionPayload {
     offset_ms: number;
     ordering: { primary: number; point: number; direction: number };
     duration_expression:
-      | "SubjectSpan"
+      | { kind: "fixed"; duration_ms: number }
       | {
-          ReferenceSpan: {
-            referenced_source_ref:
-              | { kind: "local"; client_local_id: string }
-              | { kind: "existing"; source_tile_id: string };
-          };
-        }
-      | { Fixed: { duration_ms: number } };
+          kind: "reference_span";
+          referenced_source_ref:
+            | { kind: "local"; client_local_id: string }
+            | { kind: "existing"; source_tile_id: string };
+        };
     split_policy:
       | { Unsplit: { required_total_duration_ms: number } }
       | {
@@ -329,10 +321,17 @@ export interface ReferenceCatalogItem {
   role: number;
 }
 
+/**
+ * `GET /v1/schedule-reference-catalog` follows the §15 list contract
+ * (`{items, count, next_cursor}`); every page is followed so callers
+ * receive the complete catalog.
+ */
 export function listReferenceCatalog(
   client: ApiClient,
   _ownerSubjectId: string,
   usage: ScheduleReferenceUsageCode,
 ): Promise<Result<ReferenceCatalogItem[]>> {
-  return getRead<ReferenceCatalogItem[]>(client, `/v1/schedule-reference-catalog?usage=${usage}`);
+  return getAllPages<ReferenceCatalogItem>(client, "/v1/schedule-reference-catalog", {
+    params: { usage },
+  });
 }

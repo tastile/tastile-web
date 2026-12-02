@@ -7,6 +7,7 @@ import {
   Select,
   Stack,
   Switch,
+  Text,
 } from "@mantine/core";
 import { DateInput } from "@mantine/dates";
 import {
@@ -27,7 +28,9 @@ import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
 import { FormDivider, FormRow, RowSegmented } from "@/shared/ui/form";
 import { QuickCreateHeader } from "./QuickCreateHeader";
 import { RecurringDetailsSubPanel } from "./RecurringDetailsSubPanel";
+import { ScheduleDivergenceNotice } from "./ScheduleDivergenceNotice";
 import { TimeSuggestionInput } from "./TimeSuggestionInput";
+import { V2ScheduleEval } from "./V2ScheduleEval";
 import { WorkflowBatch } from "./WorkflowBatch";
 import { weekdayLabelsFor } from "./quick-create-utils";
 import { DetailsAffordanceButton } from "./sections/DetailsAffordanceButton";
@@ -283,8 +286,10 @@ export function QuickCreateRecurring() {
 
   // ---------- time model radio ----------
   //
-  // The user picks one of three authoring shapes. The wire mirrors this
-  // to `schedule_kind` and only reads the legacy `timeOfDayStart/End` /
+  // The user picks one of three authoring shapes. The wire expresses this
+  // through `window` offsets (the `schedule_kind` echo was removed in
+  // web#288 — the daemon never read it) and only reads the legacy
+  // `timeOfDayStart/End` /
   // `durationMinMax` fields when the legacy shape is active. Switching
   // modes does NOT clear the legacy fields — it would lose user input.
   const setTimeModel = useCallback(
@@ -394,13 +399,8 @@ export function QuickCreateRecurring() {
       const n = Number(next);
       if (!Number.isFinite(n)) return;
       setField("recurring.monthlyWeekday", n);
-      // Mirror to weekdayMask so the wire builder's monthly→weekdayMask
-      // shortcut can fall back on the same single-bit convention.
-      if (repeatMode === "monthly") {
-        setField("recurring.weekdayMask", 1 << n);
-      }
     },
-    [setField, repeatMode],
+    [setField],
   );
 
   // ---------- repeat until ----------
@@ -563,7 +563,7 @@ export function QuickCreateRecurring() {
   );
 
   return (
-    <Stack gap={0} className="h-full">
+    <Stack gap={0} className="min-h-0 flex-1">
       <Stack gap={0} className="flex-1 overflow-y-auto">
         <QuickCreateHeader
           value={title}
@@ -684,15 +684,20 @@ export function QuickCreateRecurring() {
                   data-testid="recurring-monthly-kind"
                 />
                 {monthlyKind === "by_day" ? (
-                  <NumberInput
-                    label={t("quickCreate.monthlyDayOfMonthLabel")}
-                    value={monthlyDayOfMonth ?? 1}
-                    onChange={updateMonthlyDayOfMonth}
-                    min={1}
-                    max={31}
-                    size="sm"
-                    data-testid="recurring-monthly-day-of-month"
-                  />
+                  <Stack gap={4}>
+                    <NumberInput
+                      label={t("quickCreate.monthlyDayOfMonthLabel")}
+                      value={monthlyDayOfMonth ?? 1}
+                      onChange={updateMonthlyDayOfMonth}
+                      min={1}
+                      max={31}
+                      size="sm"
+                      data-testid="recurring-monthly-day-of-month"
+                    />
+                    <Text size="xs" c="dimmed">
+                      {t("quickCreate.monthlyDayOfMonthHint")}
+                    </Text>
+                  </Stack>
                 ) : null}
                 {monthlyKind === "by_weekday" ? (
                   <Group
@@ -988,6 +993,15 @@ export function QuickCreateRecurring() {
             </div>
           </FormRow>
         </div>
+
+        {/* Authored vs. materialized divergence for the persisted schedule
+            (edit mode only — sourceEdit is null on create). Advisory
+            display of Core read-model data; no schedule logic (web#219 A). */}
+        <ScheduleDivergenceNotice />
+
+        {/* Opt-in v2 scheduler evaluation — advisory preview only; the
+            v1 recurring definition remains the source of truth (web#215). */}
+        <V2ScheduleEval />
 
         {/* "Recurring details" affordance — opens the recurring-details sub-panel */}
         <DetailsAffordanceButton
