@@ -813,6 +813,14 @@ conditionMoveDown: "下へ移動",
   v2EvalAdoptNoteMonthly:
     "月次予定は入力した月次ルールがそのまま使われます。v2 の月次候補は日次刻みの近似です",
   v2EvalDiagnostics: "v2 診断情報",
+  scheduleDivergenceTitle: "予定と実際の配置のずれ",
+  scheduleDivergenceShift:
+    "次回の予定は {nominal} の予定に対して {actual} に配置されています（{delta} のずれ）",
+  scheduleDivergenceBlocked: "今後 {count} 件の回が未配置です",
+  scheduleDivergenceReasonCapacity: "空き時間不足",
+  scheduleDivergenceReasonLimit: "制限スパン競合",
+  scheduleDivergenceReasonPriority: "優先度競合",
+  scheduleDivergenceReasonOther: "その他",
   v2EvalExpired: "繰り返し終了日を過ぎているため v2 評価を利用できません",
   v2EvalAdoptUnavailable:
     "この候補は日付をまたぐため v1 の予定項目に反映できません",
@@ -1646,6 +1654,14 @@ export const quickCreateZhCn = {
   v2EvalAdoptNoteMonthly:
     "月度日程沿用所填的月度规则；v2 的月度候选是按日步进的近似",
   v2EvalDiagnostics: "v2 诊断信息",
+  scheduleDivergenceTitle: "计划与实际排期的差异",
+  scheduleDivergenceShift:
+    "下一次日程实际排在 {actual}，而非计划的 {nominal}（偏差 {delta}）",
+  scheduleDivergenceBlocked: "未来 {count} 次日程未能排期",
+  scheduleDivergenceReasonCapacity: "可用时间不足",
+  scheduleDivergenceReasonLimit: "限时区间冲突",
+  scheduleDivergenceReasonPriority: "优先级冲突",
+  scheduleDivergenceReasonOther: "其他",
   v2EvalExpired: "重复结束日期已过，无法使用 v2 评估",
   v2EvalAdoptUnavailable: "该候选跨越午夜，无法映射到 v1 日程字段",
   v2EvalStale: "日程条件已更改，请重新评估",
@@ -2474,6 +2490,14 @@ export const quickCreateKo = {
   v2EvalAdoptNoteMonthly:
     "월간 일정은 입력한 월간 규칙이 그대로 사용됩니다. v2 월간 후보는 일 단위 근사입니다",
   v2EvalDiagnostics: "v2 진단 정보",
+  scheduleDivergenceTitle: "예정과 실제 배치의 차이",
+  scheduleDivergenceShift:
+    "다음 일정은 예정 {nominal} 대신 {actual}에 배치되었습니다({delta} 차이)",
+  scheduleDivergenceBlocked: "앞으로 {count}회의 일정이 배치되지 않았습니다",
+  scheduleDivergenceReasonCapacity: "가능 시간 부족",
+  scheduleDivergenceReasonLimit: "제한 구간 충돌",
+  scheduleDivergenceReasonPriority: "우선순위 충돌",
+  scheduleDivergenceReasonOther: "기타",
   v2EvalExpired: "반복 종료일이 지났으므로 v2 평가를 사용할 수 없습니다",
   v2EvalAdoptUnavailable:
     "이 후보는 자정을 넘어서 v1 일정 필드로 반영할 수 없습니다",
@@ -3306,6 +3330,14 @@ export const quickCreateEs = {
   v2EvalAdoptNoteMonthly:
     "Los horarios mensuales conservan la regla mensual indicada; los candidatos mensuales de v2 son una aproximación por pasos diarios",
   v2EvalDiagnostics: "Diagnósticos v2",
+  scheduleDivergenceTitle: "Planificado vs. ubicación real",
+  scheduleDivergenceShift:
+    "La próxima ocurrencia se ubica a las {actual} en lugar de las {nominal} previstas (diferencia de {delta})",
+  scheduleDivergenceBlocked: "{count} ocurrencias futuras no se pudieron ubicar",
+  scheduleDivergenceReasonCapacity: "capacidad insuficiente",
+  scheduleDivergenceReasonLimit: "conflicto de intervalo límite",
+  scheduleDivergenceReasonPriority: "conflicto de prioridad",
+  scheduleDivergenceReasonOther: "otro",
   v2EvalExpired:
     "La fecha de fin de repetición ya pasó; no se puede usar la evaluación v2",
   v2EvalAdoptUnavailable:
@@ -4146,6 +4178,14 @@ conditionMoveDown: "Move down",
   v2EvalAdoptNoteMonthly:
     "Monthly schedules keep the authored monthly rule; v2 monthly candidates are a daily-step approximation",
   v2EvalDiagnostics: "v2 diagnostics",
+  scheduleDivergenceTitle: "Planned vs. actual placement",
+  scheduleDivergenceShift:
+    "The next occurrence is placed at {actual} instead of the planned {nominal} ({delta} off)",
+  scheduleDivergenceBlocked: "{count} upcoming occurrences could not be placed",
+  scheduleDivergenceReasonCapacity: "insufficient capacity",
+  scheduleDivergenceReasonLimit: "limit-span conflict",
+  scheduleDivergenceReasonPriority: "priority conflict",
+  scheduleDivergenceReasonOther: "other",
   v2EvalExpired:
     "The recurrence end date has passed, so v2 evaluation is unavailable",
   v2EvalAdoptUnavailable:
