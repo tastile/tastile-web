@@ -173,6 +173,13 @@ describe("V2ScheduleEval", () => {
     await screen.findByTestId("v2-eval-adopt");
     fireEvent.click(screen.getByTestId("v2-eval-adopt"));
 
+    // web#219 item D: adoption now requires an explicit confirm step that
+    // lists what the v2→v1 mapping cannot carry.
+    const notes = await screen.findByTestId("v2-eval-adopt-notes");
+    expect(notes).toHaveTextContent(/Only the first candidate/);
+    expect(notes).toHaveTextContent(/recurrence rule itself/);
+    fireEvent.click(screen.getByTestId("v2-eval-adopt-confirm"));
+
     const time = useQuickCreateStore.getState().time;
     const s = new Date(start);
     const e = new Date(end);
