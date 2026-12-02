@@ -155,7 +155,7 @@ CI 側の gating:
 
 ## Skill list（`.agents/skills/`、`../AGENTS.md` 経由で activate）
 
-- project-init Skills（`rebuildup/project-init`、floating source）は `.agents/skills/` に
+- project-init Skills（`rebuildup/aude-skills`、旧称 `rebuildup/project-init` は redirect）は `.agents/skills/` に
   materialize 済みで `skills-lock.json` が source / hash の正本。`.claude/skills/` は symlink adapter。
   bootstrap / update は `mise run skills-bootstrap` / `mise run skills-update`（= `bunx skills`）。
   導入済み skill の trigger と使い分けは各 `SKILL.md` frontmatter が正本。
