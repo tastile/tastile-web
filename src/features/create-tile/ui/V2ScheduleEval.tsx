@@ -98,16 +98,30 @@ function applyV2Adoption(ctx: AdoptionContext, first: number[]): void {
   }
 }
 
+/** A translated adopt-time caveat shown before the candidate is applied. */
+interface AdoptNote {
+  key: string;
+  params?: Record<string, string | number>;
+}
+
 interface V2EvalResultViewProps {
   result: V2SchedulerResult;
+  adoptConfirm: boolean;
+  adoptNotes: AdoptNote[];
   onAdopt: () => void;
+  onConfirmAdopt: () => void;
+  onCancelAdopt: () => void;
   onDiscard: () => void;
   t: (key: string, params?: Record<string, string | number>) => string;
 }
 
 function V2EvalResultView({
   result,
+  adoptConfirm,
+  adoptNotes,
   onAdopt,
+  onConfirmAdopt,
+  onCancelAdopt,
   onDiscard,
   t,
 }: V2EvalResultViewProps) {
@@ -162,8 +176,21 @@ function V2EvalResultView({
               })}
             </p>
           ) : null}
+          {Object.keys(result.diagnostics).length > 0 ? (
+            <details
+              className="rounded-md border border-border bg-surface-1 p-2"
+              data-testid="v2-eval-diagnostics"
+            >
+              <summary className="cursor-pointer text-caption font-medium text-foreground">
+                {t("quickCreate.v2EvalDiagnostics")}
+              </summary>
+              <pre className="mt-1 max-h-40 overflow-auto font-mono text-caption text-foreground-muted">
+                {JSON.stringify(result.diagnostics, null, 2)}
+              </pre>
+            </details>
+          ) : null}
           <div className="flex gap-2">
-            {result.occurrences.length > 0 ? (
+            {result.occurrences.length > 0 && !adoptConfirm ? (
               <Button
                 type="button"
                 size="xs"
@@ -172,6 +199,17 @@ function V2EvalResultView({
                 data-testid="v2-eval-adopt"
               >
                 {t("quickCreate.v2EvalAdopt")}
+              </Button>
+            ) : null}
+            {adoptConfirm ? (
+              <Button
+                type="button"
+                size="xs"
+                variant="filled"
+                onClick={onConfirmAdopt}
+                data-testid="v2-eval-adopt-confirm"
+              >
+                {t("quickCreate.v2EvalAdoptConfirm")}
               </Button>
             ) : null}
             <Button
@@ -184,6 +222,32 @@ function V2EvalResultView({
               {t("quickCreate.v2EvalDiscard")}
             </Button>
           </div>
+          {adoptConfirm ? (
+            <div
+              className="space-y-1 rounded-md border border-border bg-surface-1 p-2"
+              data-testid="v2-eval-adopt-notes"
+            >
+              <p className="text-caption font-medium text-foreground">
+                {t("quickCreate.v2EvalAdoptNotesTitle")}
+              </p>
+              <ul className="list-disc space-y-1 pl-4">
+                {adoptNotes.map((note) => (
+                  <li key={note.key} className="text-caption text-foreground-muted">
+                    {t(note.key, note.params)}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                type="button"
+                size="xs"
+                variant="subtle"
+                onClick={onCancelAdopt}
+                data-testid="v2-eval-adopt-cancel"
+              >
+                {t("quickCreate.v2EvalAdoptCancel")}
+              </Button>
+            </div>
+          ) : null}
         </>
       ) : null}
     </div>
@@ -254,8 +318,12 @@ interface V2EvalPanelProps {
   stale: boolean;
   adopted: boolean;
   adoptBlocked: boolean;
+  adoptConfirm: boolean;
+  adoptNotes: AdoptNote[];
   onRun: () => void;
   onAdopt: () => void;
+  onConfirmAdopt: () => void;
+  onCancelAdopt: () => void;
   onDiscard: () => void;
   t: (key: string, params?: Record<string, string | number>) => string;
 }
@@ -266,8 +334,12 @@ function V2EvalPanel({
   stale,
   adopted,
   adoptBlocked,
+  adoptConfirm,
+  adoptNotes,
   onRun,
   onAdopt,
+  onConfirmAdopt,
+  onCancelAdopt,
   onDiscard,
   t,
 }: V2EvalPanelProps) {
@@ -302,7 +374,11 @@ function V2EvalPanel({
       {result ? (
         <V2EvalResultView
           result={result}
+          adoptConfirm={adoptConfirm}
+          adoptNotes={adoptNotes}
           onAdopt={onAdopt}
+          onConfirmAdopt={onConfirmAdopt}
+          onCancelAdopt={onCancelAdopt}
           onDiscard={onDiscard}
           t={t}
         />
@@ -324,6 +400,7 @@ export function V2ScheduleEval() {
   const [state, setState] = useState<EvalState>({ phase: "idle" });
   const [adopted, setAdopted] = useState(false);
   const [adoptBlocked, setAdoptBlocked] = useState(false);
+  const [adoptConfirm, setAdoptConfirm] = useState(false);
   // Generation counter: opt-in toggles and new runs invalidate in-flight
   // requests so a stale response cannot overwrite a newer evaluation.
   const genRef = useRef(0);
@@ -406,6 +483,7 @@ export function V2ScheduleEval() {
     genRef.current += 1;
     setAdopted(false);
     setAdoptBlocked(false);
+    setAdoptConfirm(false);
     setState({ phase: "idle" });
   }
 
@@ -418,6 +496,7 @@ export function V2ScheduleEval() {
     const gen = (genRef.current += 1);
     setAdopted(false);
     setAdoptBlocked(false);
+    setAdoptConfirm(false);
     setState({ phase: "running" });
     try {
       const res = await fetch("/api/v2/scheduler/evaluate", {
@@ -447,7 +526,29 @@ export function V2ScheduleEval() {
     }
   }
 
-  function adoptFirstOccurrence() {
+  // Adopt-time caveats (web#219 item D): adoption only mirrors the first
+  // candidate's time-of-day into v1 fields, so the preview must state
+  // what the v2→v1 mapping cannot carry before the user confirms.
+  const adoptableResult =
+    state.phase === "done" && !stale && state.result.engine === "v2" && state.result.ok
+      ? state.result
+      : null;
+  const adoptNotes: AdoptNote[] = [];
+  if (adoptableResult) {
+    adoptNotes.push({ key: "quickCreate.v2EvalAdoptNoteFirstOnly" });
+    if (adoptableResult.count > 1) {
+      adoptNotes.push({
+        key: "quickCreate.v2EvalAdoptNoteRest",
+        params: { count: adoptableResult.count - 1 },
+      });
+    }
+    adoptNotes.push({ key: "quickCreate.v2EvalAdoptNoteRule" });
+    if (repeatMode === "monthly") {
+      adoptNotes.push({ key: "quickCreate.v2EvalAdoptNoteMonthly" });
+    }
+  }
+
+  function requestAdopt() {
     if (state.phase !== "done" || state.result.engine !== "v2") return;
     if (!state.result.ok) return;
     if (state.inputKey !== inputKey) return;
@@ -459,12 +560,26 @@ export function V2ScheduleEval() {
       setAdoptBlocked(true);
       return;
     }
+    setAdoptConfirm(true);
+  }
+
+  function confirmAdopt() {
+    if (state.phase !== "done" || state.result.engine !== "v2") return;
+    if (!state.result.ok) return;
+    if (state.inputKey !== inputKey) return;
+    const first = state.result.occurrences[0];
+    if (!first || first.length < 2) return;
     applyV2Adoption(
       { setField, timeModel, whenMode, spanStart: spanStart || null },
       first,
     );
     setAdopted(true);
+    setAdoptConfirm(false);
     setState({ phase: "idle" });
+  }
+
+  function cancelAdopt() {
+    setAdoptConfirm(false);
   }
 
   function discardResult() {
@@ -502,8 +617,12 @@ export function V2ScheduleEval() {
           stale={stale}
           adopted={adopted}
           adoptBlocked={adoptBlocked}
+          adoptConfirm={adoptConfirm}
+          adoptNotes={adoptNotes}
           onRun={runEvaluation}
-          onAdopt={adoptFirstOccurrence}
+          onAdopt={requestAdopt}
+          onConfirmAdopt={confirmAdopt}
+          onCancelAdopt={cancelAdopt}
           onDiscard={discardResult}
           t={t}
         />

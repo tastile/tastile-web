@@ -150,6 +150,25 @@ describe("V2ScheduleEval", () => {
     expect(screen.getByTestId("v2-eval-discard")).toBeInTheDocument();
   });
 
+  it("surfaces v2 diagnostics in the preview when present", async () => {
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse(200, {
+        engine: "v2",
+        ok: true,
+        occurrences: [[1, 2]],
+        count: 1,
+        diagnostics: { conflicts: 2, skipped: ["rest"], note: "probe" },
+      }),
+    );
+    renderWithMantine(<V2ScheduleEval />);
+    await enableOptIn();
+    fireEvent.click(screen.getByTestId("v2-eval-run"));
+
+    const block = await screen.findByTestId("v2-eval-diagnostics");
+    expect(block).toHaveTextContent("conflicts");
+    expect(block).toHaveTextContent("skipped");
+  });
+
   it("adopt mirrors the first candidate time-of-day into v1 fields", async () => {
     // Pin the candidate to local noon: adoption is refused for candidates
     // crossing local midnight (v1 same-day windows cannot represent them),
@@ -172,6 +191,13 @@ describe("V2ScheduleEval", () => {
     fireEvent.click(screen.getByTestId("v2-eval-run"));
     await screen.findByTestId("v2-eval-adopt");
     fireEvent.click(screen.getByTestId("v2-eval-adopt"));
+
+    // web#219 item D: adoption now requires an explicit confirm step that
+    // lists what the v2→v1 mapping cannot carry.
+    const notes = await screen.findByTestId("v2-eval-adopt-notes");
+    expect(notes).toHaveTextContent(/Only the first candidate/);
+    expect(notes).toHaveTextContent(/recurrence rule itself/);
+    fireEvent.click(screen.getByTestId("v2-eval-adopt-confirm"));
 
     const time = useQuickCreateStore.getState().time;
     const s = new Date(start);
