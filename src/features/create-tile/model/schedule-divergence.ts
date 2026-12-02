@@ -16,7 +16,7 @@ import type {
 /** Minimum |placement.start - nominal_at| that counts as divergence. */
 export const DIVERGENCE_THRESHOLD_MS = 60_000;
 
-export interface ScheduleShift {
+interface ScheduleShift {
   /** Earliest upcoming placed occurrence's authored time (ISO). */
   nominalAt: string;
   /** That occurrence's actual placement start (ISO). */
