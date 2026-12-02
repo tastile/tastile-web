@@ -114,10 +114,11 @@ Web status (web#274 audit update, OpenAPI v4.2.0 + core `release-2-1-0`):
   `SourceGenerationPanel` enables the ConditionEditor affordance; term
   kinds the store cannot serialize still throw inside `convertTerm`
   (web#275) — an explicit submit error, never a silent drop.
-- **`scope_window` authoring is wired (web#274 slice, pending core
-  deploy).** core#645 adds `GET /v1/windows?kind=1,2` (contract v4.3.0,
-  PR tastile-core#647); `src/shared/api/v1/windows.ts` hand-declares the
-  §15-4 bare-array read until generated types include the route.
+- **`scope_window` authoring is wired (web#274 slice).** core#645 adds
+  `GET /v1/windows?kind=1,2` (contract v4.3.0, PR tastile-core#647) and
+  contract v4.4.0 (core#657) types the 200 body as `WindowReadSchema[]`,
+  so `src/shared/api/v1/windows.ts` reads through the generated types
+  (`WindowReadWire = components["schemas"]["WindowReadSchema"]`).
   `QuickCreate` fetches the catalog lazily on first open of the
   recurring panel and `SourceGenerationPanel` renders a `Select` that
   authors `source.scopeWindowId` (clear emits `null`). Until the core

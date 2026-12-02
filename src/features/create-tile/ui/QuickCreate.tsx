@@ -303,8 +303,8 @@ export function QuickCreate() {
           result.data.map((w) => ({
             id: w.id,
             kind: w.kind,
-            boundsStart: w.bounds_start,
-            boundsEnd: w.bounds_end,
+            boundsStart: w.bounds_start ?? null,
+            boundsEnd: w.bounds_end ?? null,
           })),
         );
       }
