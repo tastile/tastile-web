@@ -358,6 +358,57 @@ export async function getRead<T>(client: ApiClient, path: string): Promise<Resul
   return { ok: true, data: raw as T, status: res.status };
 }
 
+/**
+ * Send a plain JSON body for endpoints outside the `CommandRequest`
+ * envelope (e.g. `/v1/schedule-drafts*`, `/v1/sessions/{id}/feedback`).
+ * Domain failures still surface as structured `ApiError`; a 2xx body is
+ * returned verbatim as `TRes`.
+ */
+export async function sendJson<TReq, TRes>(
+  client: ApiClient,
+  method: "POST" | "PUT" | "DELETE",
+  path: string,
+  body?: TReq,
+): Promise<Result<TRes>> {
+  const token = client.useProxyBridge ? null : await client.getIdToken();
+  if (!client.useProxyBridge && !token) {
+    return { ok: false, error: FORBIDDEN_NO_TOKEN };
+  }
+
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res: Response;
+  try {
+    res = await fetch(`${client.baseUrl}${path}`, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (err) {
+    return {
+      ok: false,
+      error: networkError(err instanceof Error ? err.message : "fetch failed"),
+    };
+  }
+
+  if (!res.ok) {
+    const errBody = await parseJson(res);
+    return {
+      ok: false,
+      error: toApiError(errBody, `HTTP ${res.status}`),
+    };
+  }
+
+  const raw = await parseJson(res);
+  if (raw === null || typeof raw !== "object") {
+    return { ok: false, error: networkError("response body is not an object") };
+  }
+  return { ok: true, data: raw as TRes, status: res.status };
+}
+
 /** @deprecated Use `postCommand` instead. */
 export async function sendCommand<TReq>(
   client: ApiClient,
