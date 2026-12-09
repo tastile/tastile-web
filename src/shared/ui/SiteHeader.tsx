@@ -9,6 +9,7 @@ export function SiteHeader({
   hideAuth?: boolean;
   translations: {
     features: string;
+    docs: string;
     pricing: string;
     download: string;
     login: string;
@@ -23,6 +24,12 @@ export function SiteHeader({
           <span className="text-xl font-semibold tracking-tight text-foreground">tastile</span>
         </Link>
         <nav className="flex items-center gap-1">
+          <Link
+            href="/docs"
+            className="hidden rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground sm:block"
+          >
+            {translations.docs}
+          </Link>
           <Link
             href="/pricing"
             className="hidden rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground sm:block"
