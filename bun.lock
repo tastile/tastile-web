@@ -51,6 +51,7 @@
         "openapi-typescript": "^7.13.0",
         "postcss-preset-mantine": "^1.18.0",
         "postcss-simple-vars": "^7.0.1",
+        "sharp": "^0.35.5",
         "tailwind-merge": "^3.6.0",
         "tailwindcss": "^4.3.3",
         "typescript": "6.0.3",
