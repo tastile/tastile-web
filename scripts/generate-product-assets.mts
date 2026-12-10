@@ -115,9 +115,9 @@ function style(locale: Locale): string {
   const jpFontFace = locale === "ja" ? `@font-face{font-family:"Tastile Visual JP";src:url(data:font/woff2;base64,${JP_FONT_BASE64}) format("woff2");font-weight:100 900;font-style:normal}` : "";
   return `<style>${jpFontFace}
 text{font-family:${locale === "ja" ? "'Tastile Visual JP', " + FONT : FONT}}.mono{font-family:${MONO}}
-.bg{fill:#f4f5f7}.surface{fill:#ffffff}.surface2{fill:#e8ebef}.grid{stroke:#d8dde5}.muted{fill:#4f5562}.subtle{fill:#6e7581}.primary{fill:#5e6ad2}.success{fill:#0b7f66}.warning{fill:#f59e0b}.fixedShape{fill:#1f232c}.fixedHole{fill:#f4f5f7}.danger{stroke:#ef4444;fill:#ef4444}text.warningText{fill:#b45309}text.dangerText{fill:#dc2626}text.onFixed{fill:#fff}
+.bg{fill:#f4f5f7}.surface{fill:#ffffff}.surface2{fill:#e8ebef}.grid{stroke:#d8dde5}.muted{fill:#4f5562}.subtle{fill:#6e7581}.primary{fill:#5e6ad2}.success{fill:#0b7f66}.warning{fill:#f59e0b}.fixedShape{fill:#1f232c}.fixedHole{fill:#f4f5f7}.danger{stroke:#ef4444;fill:#ef4444}.ghostHalo{stroke:#ffffff}text.warningText{fill:#b45309}text.dangerText{fill:#dc2626}text.onFixed{fill:#fff}
 @media (prefers-color-scheme: dark){
-text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.grid{stroke:#303642}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.primary{fill:#8c95ff}.success{fill:#55c786}.warning{fill:#f0a23c}.fixedShape{fill:#d0d6e0}.fixedHole{fill:#111318}text.warningText{fill:#fbbf24}text.dangerText{fill:#f87171}text.onFixed{fill:#111318}
+text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.grid{stroke:#303642}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.primary{fill:#8c95ff}.success{fill:#55c786}.warning{fill:#f0a23c}.fixedShape{fill:#d0d6e0}.fixedHole{fill:#111318}.ghostHalo{stroke:#111318}text.warningText{fill:#fbbf24}text.dangerText{fill:#f87171}text.onFixed{fill:#111318}
 }
 </style>`;
 }
@@ -174,7 +174,9 @@ function movableGhost(pos: Rect, y: number, height: number, opacity = 0.5): stri
 }
 
 function movableGhostOutline(pos: Rect, y: number, height: number, opacity = 0.72): string {
-  return rect(pos.x, y, pos.width, height, 10, `fill="none" stroke="#4f5ed7" stroke-width="3.5" stroke-dasharray="8 7" opacity="${opacity}"`);
+  const halo = rect(pos.x, y, pos.width, height, 10, `class="ghostHalo" fill="none" stroke-width="7" stroke-dasharray="8 7" opacity="${Math.min(0.95, opacity + 0.16)}"`);
+  const outline = rect(pos.x, y, pos.width, height, 10, `fill="none" stroke="#4f5ed7" stroke-width="3.5" stroke-dasharray="8 7" opacity="${opacity}"`);
+  return halo + outline;
 }
 
 function arrowHeadRight(x: number, y: number, color: string): string {
@@ -364,7 +366,7 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   const sourceX = insetX + 22;
   const copyX = insetX + (compact ? 240 : 330);
   const copyYs = [sy + 2, sy + 48, sy + 94];
-  parts.push(rect(insetX, insetY, compact ? 390 : 520, 150, 18, 'class="surface2" opacity=".82"'));
+  parts.push(rect(insetX, insetY, compact ? 390 : 520, 150, 18, 'class="surface2"'));
   parts.push(rect(sourceX, sy + 42, 54, 54, 10, 'fill="none" stroke="#0b7f66" stroke-width="4" stroke-dasharray="8 7"'));
   copyYs.forEach((cy, index) => {
     parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0b7f66" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
@@ -376,7 +378,7 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   parts.push(deadlineWall(dx, gy - 22, gy + gh + 8));
   parts.push(verbal([
     text(movable.x + 8, gy + (compact ? 28 : 18), t.release, 'font-size="16" class="primary"'),
-    text(fixed.x + 10, gy + (compact ? 194 : 164), t.fixed, 'font-size="15" class="muted"'),
+    text(compact ? fixed.x + fixed.width : fixed.x + 10, gy + (compact ? 194 : 164), t.fixed, `${compact ? 'text-anchor="end" ' : ''}font-size="15" class="muted"`),
     text(insetX + 22, insetY + 24, t.week, 'font-size="15" class="success"'),
     text(dx - 12, gy + gh + 34, t.deadline, 'text-anchor="end" font-size="16" class="dangerText"'),
   ].join("")));
