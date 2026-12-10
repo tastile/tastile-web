@@ -12,24 +12,6 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
 
   return (
     <section className="layout-shell relative overflow-hidden pt-20 pb-24 lg:pt-32 lg:pb-40">
-      {/* Background giant numeral. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-12 left-[-1rem] z-0 select-none lg:left-[-2rem]"
-      >
-        <p className={`mkt-giant-numeral ${mono}`}>06</p>
-      </div>
-
-      {/* Piercing type. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-[10%] z-0 mkt-bleed-in select-none overflow-hidden sm:top-[18%]"
-      >
-        <p className={`mkt-pierce-stroke mkt-pierce-accent text-center ${display}`}>
-          {t.pierceText}
-        </p>
-      </div>
-
       <div className="relative z-10">
         <div className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
@@ -59,14 +41,14 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
         {/* CTAs. */}
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <Link
-            href="/login"
+            href="/docs"
             className={`mkt-cta inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-sm font-medium text-background hover:bg-interactive-hover ${display}`}
           >
             {t.ctaPrimary}
             <ArrowUpRight className="size-4" strokeWidth={1.75} />
           </Link>
           <Link
-            href="/download"
+            href="/docs/availability"
             className={`mkt-cta inline-flex items-center gap-2 rounded-full bg-surface-0 px-6 py-3.5 text-sm font-medium text-foreground hover:bg-surface-2 ${display}`}
           >
             {t.ctaSecondary}

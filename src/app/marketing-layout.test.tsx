@@ -81,7 +81,7 @@ describe("marketing page layout consistency", () => {
 		expect(globalsCss).not.toContain("var(--font-inter)");
 		expect(globalsCss).not.toContain("var(--font-geist-mono)");
 		expect(globalsCss).toContain(
-			'--font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;',
+			'--font-sans: "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;',
 		);
 		expect(rootLayout).not.toContain("Mock font variables");
 		expect(rootLayout).toContain('from "next/font/google"');

@@ -5,20 +5,17 @@ import type { Locale } from "@/shared/stores/locale-store";
 // independently. Falls through to English for non en/ja locales via the
 // translations store.
 //
-// W06 (2026-09-19 free launch): the 9/19 release ships Web and Android
-// only. All download/pricing metadata references that surface so SEO /
-// social cards do not advertise Windows / Desktop / Mac / iOS.
 export const metadata = {
 	en: {
 		metadata: {
 			download: {
-				title: "Get Tastile — Free at the 9/19 launch",
+				title: "Tastile distribution routes",
 				description:
-					"Tastile is free on the web and Android at launch. No Windows or Desktop client ships with the 9/19 release.",
+					"Current distribution channels and usage conditions for Tastile. Unpublished channels are not presented as available.",
 			},
 			pricing: {
-				title: "Pricing — Tastile",
-				description: "Free at the 9/19 launch. Web and Android only; no paid plan.",
+				title: "Availability — Tastile",
+				description: "Public documentation, application access boundaries, distribution, and billing conditions.",
 			},
 			floatingSchedule: {
 				requiredMinutes: "Required time: {minutes} min",
@@ -29,14 +26,13 @@ export const metadata = {
 	ja: {
 		metadata: {
 			download: {
-				title: "Tastile を入手 — 9/19 無料公開",
+				title: "Tastileの配布経路",
 				description:
-					"9/19 リリースでは Web と Android のみ提供します。Windows / Desktop クライアントは同梱しません。",
+					"Tastileの現在の配布チャネルと利用条件。未公開の経路は提供済みとして案内しません。",
 			},
 			pricing: {
-				title: "料金 — Tastile",
-				description:
-					"9/19 リリースは無料のみ。Web と Android のみで、有料プランはありません。",
+				title: "提供条件 — Tastile",
+				description: "公開ドキュメント、アプリ利用の境界、配布、課金の条件。",
 			},
 			floatingSchedule: {
 				requiredMinutes: "所要時間: {minutes} 分",
@@ -47,13 +43,13 @@ export const metadata = {
 	"zh-CN": {
 		metadata: {
 			download: {
-				title: "获取 Tastile — 9/19 上线时免费",
+				title: "Tastile 分发渠道",
 				description:
-					"Tastile 在 9/19 上线时仅提供 Web 和 Android 版本，不包含 Windows 或桌面客户端。",
+					"Tastile 当前的分发渠道与使用条件。未公开的渠道不会显示为可用。",
 			},
 			pricing: {
-				title: "价格 — Tastile",
-				description: "9/19 上线时免费。仅支持 Web 和 Android；暂无付费方案。",
+				title: "使用条件 — Tastile",
+				description: "公开文档、应用访问边界、分发和付费条件。",
 			},
 			floatingSchedule: {
 				requiredMinutes: "所需时间：{minutes} 分钟",
@@ -64,13 +60,13 @@ export const metadata = {
 	ko: {
 		metadata: {
 			download: {
-				title: "Tastile 받기 — 9/19 출시 시 무료",
+				title: "Tastile 배포 경로",
 				description:
-					"Tastile은 9/19 출시 시 Web과 Android만 제공됩니다. Windows 또는 데스크톱 클라이언트는 포함되지 않습니다.",
+					"Tastile의 현재 배포 채널과 이용 조건입니다. 공개되지 않은 채널은 제공 중으로 안내하지 않습니다.",
 			},
 			pricing: {
-				title: "요금 — Tastile",
-				description: "9/19 출시 시 무료입니다. Web 및 Android만 제공되며 유료 요금제는 없습니다.",
+				title: "이용 조건 — Tastile",
+				description: "공개 문서, 앱 접근 경계, 배포 및 결제 조건입니다.",
 			},
 			floatingSchedule: {
 				requiredMinutes: "필요 시간: {minutes}분",
@@ -81,13 +77,13 @@ export const metadata = {
 	es: {
 		metadata: {
 			download: {
-				title: "Obtener Tastile — Gratis en el lanzamiento del 19/9",
+				title: "Rutas de distribución de Tastile",
 				description:
-					"Tastile se lanza el 19/9 solo para Web y Android. No incluye cliente para Windows ni escritorio.",
+					"Canales de distribución y condiciones de uso actuales de Tastile. Los canales no publicados no se muestran como disponibles.",
 			},
 			pricing: {
-				title: "Precios — Tastile",
-				description: "Gratis en el lanzamiento del 19/9. Solo Web y Android; sin plan de pago.",
+				title: "Disponibilidad — Tastile",
+				description: "Documentación pública, límites de acceso, distribución y condiciones de facturación.",
 			},
 			floatingSchedule: {
 				requiredMinutes: "Tiempo necesario: {minutes} min",

@@ -38,6 +38,13 @@ export type Dict = {
     previewNextAt: string;
     previewNextAction: string;
     previewTodayLabel: string;
+    visualDeclare: string;
+    visualObserve: string;
+    visualExecute: string;
+    visualSpecification: string;
+    visualMoved: string;
+    visualRecurring: string;
+    visualPlanned: string;
     previewAxisLabels: string[];
   };
   bento: {
@@ -76,6 +83,8 @@ export type Dict = {
     timelineLiveTitle: string;
     liveAtPrefix: string;
     liveAtDuration: string;
+    shiftBefore: string;
+    shiftAfter: string;
     timeline: Array<{
       time: string;
       title: string;
@@ -305,14 +314,21 @@ function reshape(flat: FlatMarketingLanding): Dict {
       ctaSecondary: pickString(hero, "ctaSecondary"),
       // The CTA hrefs are routing targets, not copy. They are stable across
       // locales and live in the codebase rather than translations.
-      ctaPrimaryHref: "/login",
-      ctaSecondaryHref: "/download",
+      ctaPrimaryHref: "/docs",
+      ctaSecondaryHref: "/docs/availability",
       previewActiveLabel: pickString(hero, "previewActiveLabel"),
       previewTiles,
       previewNextLabel: pickString(hero, "previewNextLabel"),
       previewNextAt: pickString(hero, "previewNextAt"),
       previewNextAction: pickString(hero, "previewNextAction"),
       previewTodayLabel: pickString(hero, "previewTodayLabel"),
+      visualDeclare: pickString(hero, "visualDeclare"),
+      visualObserve: pickString(hero, "visualObserve"),
+      visualExecute: pickString(hero, "visualExecute"),
+      visualSpecification: pickString(hero, "visualSpecification"),
+      visualMoved: pickString(hero, "visualMoved"),
+      visualRecurring: pickString(hero, "visualRecurring"),
+      visualPlanned: pickString(hero, "visualPlanned"),
       previewAxisLabels: [
         pickString(hero, "previewAxis0"),
         pickString(hero, "previewAxis1"),
@@ -358,6 +374,8 @@ function reshape(flat: FlatMarketingLanding): Dict {
       timelineLiveTitle: pickString(manifesto, "timelineLiveTitle"),
       liveAtPrefix: pickString(manifesto, "liveAtPrefix"),
       liveAtDuration: pickString(manifesto, "liveAtDuration"),
+      shiftBefore: pickString(manifesto, "shiftBefore"),
+      shiftAfter: pickString(manifesto, "shiftAfter"),
       timeline,
     },
     pricing: {

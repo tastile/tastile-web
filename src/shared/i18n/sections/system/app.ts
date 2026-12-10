@@ -8,7 +8,7 @@ export const app = {
     app: {
       metadata: {
         title: "Tastile — Execution Control",
-        description: "Stop managing tasks. Start controlling execution.",
+        description: "Connect task constraints, executable time placement, execution evidence, and future reflow.",
       },
       error: {
         heading: "Something went wrong",
@@ -23,7 +23,7 @@ export const app = {
     app: {
       metadata: {
         title: "Tastile — 実行制御",
-        description: "タスクを管理するのはやめ、実行を制御しよう。",
+        description: "タスクの条件、実行可能な時間配置、実行記録、将来の再配置をつなげます。",
       },
       error: {
         heading: "問題が発生しました",

@@ -3,7 +3,6 @@ import "@mantine/dates/styles.css";
 import "yakuhanjp/dist/css/yakuhanjp.css";
 import "./globals.css";
 
-import { DemoSiteBanner } from "@/features/marketing/ui/DemoSiteBanner";
 import { themeScript } from "@/lib/theme-script";
 import { getPublicOrigin } from "@/shared/auth/public-origin";
 import { getTranslation } from "@/shared/i18n/get-translation";
@@ -40,6 +39,20 @@ export const metadata: Metadata = {
     title: ROOT_TITLE,
     description: ROOT_DESCRIPTION,
     type: "website",
+    images: [
+      {
+        url: "/assets/product/product-overview-og.png",
+        width: 1200,
+        height: 675,
+        alt: "Specification model of Tastile turning declared work into inspectable time placement and reflow.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: ROOT_TITLE,
+    description: ROOT_DESCRIPTION,
+    images: ["/assets/product/product-overview-og.png"],
   },
 };
 
@@ -56,7 +69,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
-  const isE2E = process.env.NEXT_PUBLIC_E2E_BYPASS_AUTH === "1";
 
   return (
     <html lang="en" {...mantineHtmlProps}>
@@ -67,7 +79,6 @@ export default function RootLayout({
       <body className={`${zenKaku.className} font-sans antialiased`}>
         <GoogleAnalytics measurementId={gaMeasurementId} />
         <AppProviders>
-          {isE2E ? null : <DemoSiteBanner />}
           {children}
         </AppProviders>
       </body>

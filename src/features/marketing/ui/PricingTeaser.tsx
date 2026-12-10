@@ -1,12 +1,8 @@
-"use client";
-
 import { Check } from "lucide-react";
 import Link from "next/link";
 import type { Dict, Lang } from "./LandingPage";
 
 export function PricingTeaser({ t, lang }: { t: Dict["pricing"]; lang: Lang }) {
-	// W06 (2026-09-19 free launch): a single Free band, no interval toggle,
-	// no upgrade CTA.
 	const isJa = lang === "ja";
 	const display = isJa
 		? "font-[family-name:var(--font-zen-kaku)]"
@@ -16,14 +12,6 @@ export function PricingTeaser({ t, lang }: { t: Dict["pricing"]; lang: Lang }) {
 
 	return (
 		<section className="relative overflow-hidden py-20 lg:py-32">
-			{/* Background giant numeral. */}
-			<div
-				aria-hidden
-				className="pointer-events-none absolute top-12 right-[-1rem] z-0 select-none lg:right-[-2rem]"
-			>
-				<p className={`mkt-giant-numeral ${mono}`}>04</p>
-			</div>
-
 			<div className="layout-shell relative z-10">
 				<header className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:items-end">
 					<div>
@@ -86,7 +74,7 @@ export function PricingTeaser({ t, lang }: { t: Dict["pricing"]; lang: Lang }) {
 						</ul>
 						<div className="flex flex-col items-start gap-2 sm:col-span-2 lg:col-span-1 lg:items-end">
 							<Link
-								href="/login"
+								href="/docs/availability"
 								className={`mkt-cta inline-flex items-center gap-2 rounded-full bg-surface-0 px-5 py-3 text-sm font-medium text-foreground hover:bg-surface-2 ${display}`}
 							>
 								{t.free.cta}

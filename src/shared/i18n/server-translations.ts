@@ -29,6 +29,9 @@ export function getHeaderTranslations(locale: Locale) {
     download: get(locale, "marketing.nav.download"),
     login: get(locale, "marketing.nav.login"),
     getStarted: get(locale, "marketing.nav.getStarted"),
+    menuTitle: get(locale, "nav.menuTitle"),
+    openMenuAria: get(locale, "nav.openMenuAria"),
+    closeMenuAria: get(locale, "nav.closeMenuAria"),
   };
 }
 

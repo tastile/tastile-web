@@ -347,6 +347,15 @@ function rewriteHrefs(html: string, spec: PageSpec, locale: SiteLocale): string 
 	let out = html.replace(/href="(\/[^"?#]*)"/g, (_m, path: string) => {
 		const normalized = path.replace(/\/+$/, "") || "/";
 
+		if (
+			normalized.startsWith("/assets/") ||
+			normalized === "/favicon.ico" ||
+			normalized === "/icon-192.png" ||
+			normalized === "/icon-512.png"
+		) {
+			return `href="${normalized}"`;
+		}
+
 		if (APP_PREFIXES.some((p) => normalized === p || normalized.startsWith(`${p}/`))) {
 			return `href="${APP_ORIGIN}${normalized}"`;
 		}
@@ -418,6 +427,7 @@ function documentShell(opts: {
 }): string {
 	const { spec, locale, title, description, bodyHtml } = opts;
 	const langAttr = locale;
+	const ogImage = locale === "ja" ? "product-usecase-og-ja.png" : "product-usecase-og.png";
 	return (
 		`<!doctype html>\n` +
 		`<html lang="${escapeHtml(langAttr)}">\n<head>\n` +
@@ -425,6 +435,11 @@ function documentShell(opts: {
 		`<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
 		`<title>${escapeHtml(title)}</title>\n` +
 		`<meta name="description" content="${escapeHtml(description)}">\n` +
+		`<meta property="og:title" content="${escapeHtml(title)}">\n` +
+		`<meta property="og:description" content="${escapeHtml(description)}">\n` +
+		`<meta property="og:type" content="website">\n` +
+		`<meta property="og:image" content="https://tastile.app/assets/product/${ogImage}">\n` +
+		`<meta name="twitter:card" content="summary_large_image">\n` +
 		`<link rel="icon" href="/favicon.ico" sizes="any">\n` +
 		`<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">\n` +
 		`<link rel="apple-touch-icon" href="/icon-192.png">\n` +
