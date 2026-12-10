@@ -8,7 +8,7 @@ Tastile is not explained as a list of feature cards. Its public visuals use spat
 
 - Horizontal position means proportional clock time when a continuous time axis is shown. Intervals keep the stated scale.
 - The same movable object keeps the same width, silhouette, and end caps when it changes position. Its earlier position remains as a faint dashed footprint, so movement is visible as displacement rather than replacement.
-- Solid filled masses are occupied or observed time. Dashed outlines are planned, previous, or not-yet-materialized positions. The orange trace is observed reality; a pale dashed break inside it is a pause.
+- Filled color carries material role: blue is placed movable work, orange is observed reality, dark is fixed occupancy, and green is recurring output. Dashed outlines are planned, previous, or not-yet-materialized positions. A pale dashed break inside the orange trace is a pause.
 - Fixed time is an anchored mass. The anchor is part of the object, so immovability does not depend on a legend.
 - A deadline is a hard red wall crossing the time field.
 - Recurrence is a one-to-many spatial branch: one dashed source produces repeated green occurrences. Categorical weekday grids are not continuous elapsed-time axes.
