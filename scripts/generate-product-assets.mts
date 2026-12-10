@@ -1,7 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { SHARED_SAMPLE } from "../src/features/product-docs/model";
+import { UseCaseVisual } from "../src/features/marketing/ui/UseCaseVisual";
 
 const OUT_DIR = join(import.meta.dir, "..", "public", "assets", "product");
 const JP_FONT_BASE64 = readFileSync(join(OUT_DIR, "product-visual-jp-subset.woff2")).toString("base64");
@@ -653,11 +656,22 @@ if (siteBuild.exitCode !== 0) {
 }
 
 const DIST_DIR = join(import.meta.dir, "..", "site", "dist");
+const useCaseMarkup = {
+  en: renderToStaticMarkup(createElement(UseCaseVisual, { lang: "en" })),
+  ja: renderToStaticMarkup(createElement(UseCaseVisual, { lang: "ja" })),
+} as const;
+function useCasePreviewHtml(locale: Locale): string {
+  return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/site.css"></head><body class="font-sans antialiased" style="margin:0;background:var(--background)"><div style="width:min(1152px,100%);margin:0 auto">${useCaseMarkup[locale]}</div></body></html>`;
+}
 const staticServer = Bun.serve({
   port: 0,
   fetch(request) {
     const url = new URL(request.url);
     let pathname = decodeURIComponent(url.pathname);
+    if (pathname === "/usecase-preview/en" || pathname === "/usecase-preview/ja") {
+      const locale = pathname.endsWith("/ja") ? "ja" : "en";
+      return new Response(useCasePreviewHtml(locale), { headers: { "content-type": "text/html; charset=utf-8" } });
+    }
     if (pathname.endsWith("/")) pathname += "index.html";
     else if (!pathname.includes(".")) pathname += "/index.html";
     const filePath = join(DIST_DIR, pathname);
@@ -673,12 +687,14 @@ try {
     const page = await captureBrowser.newPage({ viewport: { width: 1440, height: 1000 } });
     await page.goto(`http://127.0.0.1:${staticServer.port}${locale === "ja" ? "/ja/" : "/"}`, { waitUntil: "networkidle" });
     await page.screenshot({ path: join(OUT_DIR, `product-first-view${suffix}.png`) });
+    await page.goto(`http://127.0.0.1:${staticServer.port}/usecase-preview/${locale}`, { waitUntil: "networkidle" });
     await page.locator("figure").first().screenshot({ path: join(OUT_DIR, `product-usecase${suffix}.png`) });
     await page.close();
 
     const mobilePage = await captureBrowser.newPage({ viewport: { width: 390, height: 844 } });
     await mobilePage.goto(`http://127.0.0.1:${staticServer.port}${locale === "ja" ? "/ja/" : "/"}`, { waitUntil: "networkidle" });
     await mobilePage.screenshot({ path: join(OUT_DIR, `product-first-view-mobile${suffix}.png`) });
+    await mobilePage.goto(`http://127.0.0.1:${staticServer.port}/usecase-preview/${locale}`, { waitUntil: "networkidle" });
     await mobilePage.locator("figure").first().screenshot({ path: join(OUT_DIR, `product-usecase-mobile${suffix}.png`) });
     await mobilePage.close();
 
