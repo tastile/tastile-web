@@ -214,7 +214,7 @@ function sequenceConnector(x: number, y: number, vertical = false): string {
   return `<path d="M ${x} ${y} L ${x + 12} ${y} M ${x + 6} ${y - 6} L ${x + 13} ${y} L ${x + 6} ${y + 6}" fill="none" stroke="#5e6ad2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/>`;
 }
 
-function miniContext(x: number, y: number, width: number, phase: Phase): string {
+function miniContext(x: number, y: number, width: number, phase: Phase, labelSize = 10): string {
   const plannedPos = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, x, width);
   const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, x, width);
   const after = spanX(SAMPLE.movableAfter.start, SAMPLE.movableAfter.end, x, width);
@@ -235,7 +235,7 @@ function miniContext(x: number, y: number, width: number, phase: Phase): string 
   parts.push(rect(fixed.x, y + 4, fixed.width, 8, 4, 'class="fixedShape"'));
   const deadlineX = scaleX(SAMPLE.deadline, x, width);
   parts.push(line(deadlineX, y - 4, deadlineX, y + 20, 'stroke="#ef4444" stroke-width="4" stroke-linecap="round"'));
-  parts.push(verbal(text(deadlineX - 4, y - 7, SAMPLE.deadline, 'text-anchor="end" font-size="10" class="dangerText" font-weight="700"')));
+  parts.push(verbal(text(deadlineX - 4, y - 7, SAMPLE.deadline, `text-anchor="end" font-size="${labelSize}" class="dangerText" font-weight="700"`)));
   return parts.join("");
 }
 
@@ -251,7 +251,7 @@ function sequencePanel(x: number, y: number, width: number, height: number, phas
   const parts = [rect(x, y, width, height, 28, 'class="surface" filter="url(#soft)"')];
   parts.push(grid(ix, y + 92, iw, height - 174, ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], rangeStart, rangeEnd, false));
   if (showContext) {
-    parts.push(miniContext(ix + iw * 0.12, y + 18, iw * 0.76, phase));
+    parts.push(miniContext(ix + iw * 0.12, y + 18, iw * 0.76, phase, 15));
   }
   const review = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, ix, iw, rangeStart, rangeEnd);
   const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, ix, iw, rangeStart, rangeEnd);
@@ -368,10 +368,10 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   const copyYs = [sy + 2, sy + 48, sy + 94];
   parts.push(rect(insetX, insetY, compact ? 390 : 520, 150, 18, 'class="surface2"'));
   parts.push(rect(sourceX, sy + 42, 54, 54, 10, 'fill="none" stroke="#0b7f66" stroke-width="4" stroke-dasharray="8 7"'));
-  copyYs.forEach((cy, index) => {
-    parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0b7f66" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
+  copyYs.forEach((cy) => {
+    parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0b7f66" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".75"/>`);
     parts.push(arrowHeadRight(copyX - 3, cy + 16, "#0b7f66"));
-    parts.push(rect(copyX, cy, 54, 32, 9, `class="success" opacity="${0.9 - index * 0.08}"`));
+    parts.push(rect(copyX, cy, 54, 32, 9, 'class="success" opacity=".9"'));
   });
   // Deadline is a hard vertical wall crossing the field.
   const dx = scaleX("17:00", x, w);
@@ -451,8 +451,8 @@ function recurringSource(locale: Locale, compact = false): string {
     parts.push(line(cx, sy, cx, sy + sh, 'class="grid" stroke-width="1.5" opacity=".65"'));
     if (i === 1 || i === 3) {
       parts.push(rect(cx + 10, sy + 85, colW - 20, 54, 10, 'class="success" filter="url(#lift)"'));
-      parts.push(rect(cx + 10, sy + 205, colW - 20, 54, 10, 'class="success" opacity=".72"'));
-      parts.push(rect(cx + 10, sy + 325, colW - 20, 54, 10, 'class="success" opacity=".72"'));
+      parts.push(rect(cx + 10, sy + 205, colW - 20, 54, 10, 'class="success" opacity=".9"'));
+      parts.push(rect(cx + 10, sy + 325, colW - 20, 54, 10, 'class="success" opacity=".9"'));
     }
   }
   parts.push(line(sx + sw, sy, sx + sw, sy + sh, 'class="grid" stroke-width="1.5" opacity=".65"'));
@@ -464,11 +464,11 @@ function recurringSource(locale: Locale, compact = false): string {
     const cx = sx + col * colW + colW / 2;
     const trunkX = cx - colW / 2 + 4;
     const copyLeft = cx - colW / 2 + 10;
-    parts.push(`<path d="M ${sourceX + (compact ? 96 : 128)} ${sourceY + 27} C ${targetX} ${sourceY + 40}, ${trunkX} ${sy + sh + 34}, ${trunkX} ${sy + 385}" fill="none" stroke="#0b7f66" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10" opacity=".58"/>`);
+    parts.push(`<path d="M ${sourceX + (compact ? 96 : 128)} ${sourceY + 27} C ${targetX} ${sourceY + 40}, ${trunkX} ${sy + sh + 34}, ${trunkX} ${sy + 385}" fill="none" stroke="#0b7f66" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10" opacity=".75"/>`);
     parts.push(arrowHeadUp(trunkX, sy + 385, "#0b7f66"));
-    parts.push(line(trunkX, sy + 112, trunkX, sy + 352, 'stroke="#0b7f66" stroke-width="2.5" stroke-dasharray="2 8" opacity=".52"'));
+    parts.push(line(trunkX, sy + 112, trunkX, sy + 352, 'stroke="#0b7f66" stroke-width="2.5" stroke-dasharray="2 8" opacity=".7"'));
     for (const copyCenterY of [sy + 112, sy + 232, sy + 352]) {
-      parts.push(line(trunkX, copyCenterY, copyLeft - 3, copyCenterY, 'stroke="#0b7f66" stroke-width="2.5" stroke-dasharray="2 6" opacity=".58"'));
+      parts.push(line(trunkX, copyCenterY, copyLeft - 3, copyCenterY, 'stroke="#0b7f66" stroke-width="2.5" stroke-dasharray="2 6" opacity=".75"'));
       parts.push(arrowHeadRight(copyLeft - 2, copyCenterY, "#0b7f66"));
     }
   }
