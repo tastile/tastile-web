@@ -28,7 +28,7 @@ const TEXT = {
     overviewSubtitle: "One shared sample on one proportional time scale.",
     declare: "DECLARE",
     observe: "OBSERVE",
-    execute: "EXECUTE",
+    execute: "EXECUTABLE",
     recurring: "repeat source · 30m",
     plannedReview: "planned review",
     movableBefore: "release note · 90m",
