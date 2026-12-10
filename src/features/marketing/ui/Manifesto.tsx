@@ -1,91 +1,78 @@
 import type { Dict, Lang } from "./LandingPage";
 
-const RANGE_START = 10 * 60;
-const RANGE_END = 14 * 60;
-
 function minutes(time: string): number {
   const [hour, minute] = time.split(":").map(Number);
   return hour * 60 + minute;
 }
 
+const RANGE_START = minutes("19:00");
+const RANGE_END = minutes("20:45");
+
 function pct(time: string): number {
   return ((minutes(time) - RANGE_START) / (RANGE_END - RANGE_START)) * 100;
 }
 
-function spanStyle(start: string, end: string) {
+function spanStyle(start: string, end: string): React.CSSProperties {
   return { left: `${pct(start)}%`, width: `${pct(end) - pct(start)}%` };
 }
 
-function TickLabels() {
-  const ticks = ["10:00", "11:00", "12:00", "13:00", "14:00"];
+function MiniBar({ children }: { children: React.ReactNode }) {
+  return <div className="relative mt-4 h-10 overflow-hidden rounded-xl bg-surface-2/70">{children}</div>;
+}
+
+function Segment({ start, end, className, style }: { start: string; end: string; className: string; style?: React.CSSProperties }) {
+  return <span className={`absolute top-1/2 h-7 -translate-y-1/2 rounded-md ${className}`} style={{ ...spanStyle(start, end), ...style }} />;
+}
+
+function ScenarioCard({ label, title, note, children }: { label: string; title: string; note: string; children: React.ReactNode }) {
   return (
-    <div className="relative h-4 font-[family-name:var(--font-geist-mono)] text-xs text-foreground-subtle">
-      {ticks.map((tick) => (
-        <span
-          key={tick}
-          className="absolute -translate-x-1/2"
-          style={{ left: `${pct(tick)}%` }}
-        >
-          {tick}
-        </span>
-      ))}
-    </div>
+    <article className="rounded-2xl bg-surface-0 p-4 ring-1 ring-foreground/5">
+      <p className="text-caption font-medium uppercase tracking-[0.16em] text-foreground-subtle">{label}</p>
+      <h3 className="mt-2 text-base font-semibold tracking-[-0.02em] text-foreground">{title}</h3>
+      {children}
+      <p className="mt-3 text-sm leading-relaxed text-foreground-muted">{note}</p>
+    </article>
   );
 }
 
-function GridLines() {
-  return (
-    <>
-      {["10:00", "11:00", "12:00", "13:00", "14:00"].map((tick) => (
-        <span
-          aria-hidden
-          key={tick}
-          className="absolute bottom-0 top-0 w-px bg-foreground/10"
-          style={{ left: `${pct(tick)}%` }}
-        />
-      ))}
-    </>
-  );
-}
+function ExecutionScenarioStrip({ t }: { t: Dict["manifesto"] }) {
+  const planned = t.timeline[0];
+  const finished = t.timeline[4];
+  const adjusted = t.timeline[5];
+  const blocked = t.timeline[6];
 
-function ShiftStrip({ beforeLabel, afterLabel }: { beforeLabel: string; afterLabel: string }) {
   return (
-    <div className="rounded-2xl bg-surface-2 p-4 sm:p-5">
-      <TickLabels />
-      <div className="mt-5 space-y-5">
-        <div>
-          <p className="mb-2 text-caption font-medium uppercase tracking-[0.16em] text-foreground-subtle">{beforeLabel}</p>
-          <div className="relative h-14 overflow-hidden rounded-xl bg-surface-0">
-            <GridLines />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-lg" style={{ ...spanStyle("10:00", "11:00"), border: "2px dashed color-mix(in srgb, var(--foreground) 45%, transparent)" }} />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-lg" style={{ ...spanStyle("11:00", "12:30"), border: "2px dashed var(--primary)", background: "color-mix(in srgb, var(--primary) 15%, transparent)" }} />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-lg bg-foreground" style={spanStyle("13:00", "14:00")}/>
-          </div>
+    <div className="grid gap-3 lg:grid-cols-3">
+      <ScenarioCard label={t.shiftBefore} title={planned?.title ?? ""} note={planned?.note ?? ""}>
+        <MiniBar>
+          <Segment start="19:00" end="20:15" className="bg-primary/8" style={{ border: "2px dashed color-mix(in srgb, var(--primary) 60%, transparent)" }} />
+          <Segment start="20:30" end="20:45" className="bg-surface-3" />
+        </MiniBar>
+        <div className="mt-2 flex justify-between font-[family-name:var(--font-geist-mono)] text-[11px] text-foreground-subtle"><span>19:00</span><span>20:15</span></div>
+      </ScenarioCard>
+
+      <ScenarioCard label={t.shiftAfter} title={finished?.title ?? ""} note={finished?.note ?? ""}>
+        <MiniBar>
+          <Segment start="19:00" end="20:15" className="" style={{ border: "1px dashed color-mix(in srgb, var(--foreground) 25%, transparent)" }} />
+          <Segment start="19:12" end="19:35" className="bg-warning" />
+          <Segment start="19:35" end="19:45" className="bg-warning/20" style={{ border: "1px dashed var(--warning)" }} />
+          <Segment start="19:45" end="20:32" className="bg-warning" />
+        </MiniBar>
+        <div className="mt-2 flex justify-between font-[family-name:var(--font-geist-mono)] text-[11px] text-foreground-subtle"><span>19:12</span><span>19:35–19:45</span><span>20:32</span></div>
+      </ScenarioCard>
+
+      <ScenarioCard label={blocked?.time ?? ""} title={blocked?.title ?? ""} note={blocked?.note ?? adjusted?.note ?? ""}>
+        <div className="mt-4 grid gap-2">
+          <div className="rounded-xl bg-primary/12 px-3 py-2.5 text-sm font-semibold text-primary">{adjusted?.time ?? "Fri 19:00"} · {adjusted?.title ?? ""}</div>
+          <div className="rounded-xl px-3 py-2.5 text-sm font-semibold text-danger" style={{ border: "1px dashed color-mix(in srgb, var(--danger) 50%, transparent)" }}>{blocked?.time ?? "Sat 12:00"} · capacity</div>
         </div>
-        <div>
-          <p className="mb-2 text-caption font-medium uppercase tracking-[0.16em] text-foreground-subtle">{afterLabel}</p>
-          <div className="relative h-14 overflow-hidden rounded-xl bg-surface-0">
-            <GridLines />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-lg" style={{ ...spanStyle("11:00", "12:30"), border: "2px dashed color-mix(in srgb, var(--primary) 70%, transparent)" }} />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-l-lg bg-warning" style={spanStyle("10:20", "10:35")} />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2" style={{ ...spanStyle("10:35", "10:45"), border: "2px dashed var(--warning)", background: "color-mix(in srgb, var(--warning) 25%, transparent)" }} />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-r-lg bg-warning" style={spanStyle("10:45", "11:10")} />
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-lg bg-primary" style={spanStyle("11:10", "12:40")}/>
-            <span className="absolute top-1/2 h-8 -translate-y-1/2 rounded-lg bg-foreground" style={spanStyle("13:00", "14:00")}/>
-          </div>
-        </div>
-      </div>
+      </ScenarioCard>
     </div>
   );
 }
 
 export function Manifesto({ t, lang }: { t: Dict["manifesto"]; lang: Lang }) {
-  const moments = [
-    { time: t.timeline[1]?.time ?? "10:00", title: t.timeline[1]?.title ?? "", note: t.timeline[1]?.note ?? "" },
-    { time: t.timeline[3]?.time ?? "11:10", title: t.timeline[3]?.title ?? "", note: t.timeline[3]?.note ?? "" },
-    { time: t.timeline[4]?.time ?? "11:10", title: t.timeline[4]?.title ?? "", note: t.timeline[4]?.note ?? "" },
-    { time: t.timeline[5]?.time ?? "13:00", title: t.timeline[5]?.title ?? "", note: t.timeline[5]?.note ?? "" },
-  ];
+  const moments = t.timeline.slice(1, 5);
 
   return (
     <section className="layout-shell py-16 lg:py-24">
@@ -99,7 +86,7 @@ export function Manifesto({ t, lang }: { t: Dict["manifesto"]; lang: Lang }) {
       </div>
 
       <div className="mt-10">
-        <ShiftStrip beforeLabel={t.shiftBefore} afterLabel={t.shiftAfter} />
+        <ExecutionScenarioStrip t={t} />
         <p className="mt-3 text-sm text-foreground-subtle">{t.rightSubtext}</p>
       </div>
 

@@ -41,10 +41,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/product/product-overview-og.png",
+        url: "/assets/product/product-usecase-og.png",
         width: 1200,
         height: 675,
-        alt: "Specification model of Tastile turning declared work into inspectable time placement and reflow.",
+        alt: "Synthetic life fixture of Tastile resolving requirements, protected time, observed execution, future adjustment, and capacity trade-offs into executable structure.",
       },
     ],
   },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: ROOT_TITLE,
     description: ROOT_DESCRIPTION,
-    images: ["/assets/product/product-overview-og.png"],
+    images: ["/assets/product/product-usecase-og.png"],
   },
 };
 

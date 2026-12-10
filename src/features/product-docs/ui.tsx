@@ -112,12 +112,20 @@ export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale:
       </div>
 
       <div className="mt-10">
-        <AssetFigure
-          src="/assets/product/product-overview.svg"
-          alt={t.title}
-          caption={t.sampleTitle}
-          locale={locale}
-        />
+        <figure className="rounded-2xl bg-surface-0">
+          <picture>
+            <source
+              media="(max-width: 640px)"
+              srcSet={locale === "ja" ? "/assets/product/product-usecase-mobile-ja.png" : "/assets/product/product-usecase-mobile.png"}
+            />
+            <img
+              src={locale === "ja" ? "/assets/product/product-usecase-ja.png" : "/assets/product/product-usecase.png"}
+              alt={t.title}
+              className="block h-auto w-full"
+            />
+          </picture>
+          <figcaption className="px-5 py-3 text-sm text-foreground-muted">{t.sampleTitle}</figcaption>
+        </figure>
       </div>
 
       <section className="mt-14 grid gap-8 lg:grid-cols-[0.45fr_0.55fr] lg:gap-14">
