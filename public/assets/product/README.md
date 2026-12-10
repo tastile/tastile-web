@@ -4,36 +4,38 @@ This directory contains the canonical public visual language for explaining Tast
 
 ## Adopted visual language
 
-Tastile is not explained as a list of feature cards. Its public diagrams use one shared spatial language:
+Tastile is not explained as a list of feature cards. Its public visuals use spatial phenomena before prose:
 
-- Horizontal position means actual clock time when a time axis is shown. Intervals are proportional inside the stated scale.
-- Vertical position means clock time only in compact mobile compositions. Columns in those compositions are categorical roles: declared, observed, executable.
-- Solid filled blocks are committed or observed time. Dashed outlines are planned or previous placement. Hatching marks pre-change movable work. A pause is shown as a recessed, dashed-interval gap inside the observed execution block. A red dashed boundary is a deadline.
-- A change is shown by movement of the same block across time, with alignment or measurement marks for the actual time difference, while length, fixed time, deadline, and recorded facts remain visibly intact.
-- Weekday recurrence diagrams use categorical columns rather than a continuous time axis because weekday order, not elapsed duration, is the relevant relation.
+- Horizontal position means proportional clock time when a continuous time axis is shown. Intervals keep the stated scale.
+- The same movable object keeps the same width, silhouette, and end caps when it changes position. Its earlier position remains as a faint dashed footprint, so movement is visible as displacement rather than replacement.
+- Solid filled masses are occupied or observed time. Dashed outlines are planned, previous, or not-yet-materialized positions. The orange trace is observed reality; a pale dashed break inside it is a pause.
+- Fixed time is an anchored mass. The anchor is part of the object, so immovability does not depend on a legend.
+- A deadline is a hard red wall crossing the time field.
+- Recurrence is a one-to-many spatial branch: one dashed source produces repeated green occurrences. Categorical weekday grids are not continuous elapsed-time axes.
+- A change is caused spatially where possible: the observed trace intrudes into the movable block's former footprint, and the block reseats after that intrusion.
 - Every asset is a specification model. It is not a production screenshot, measured solver output, customer data, or telemetry.
+
+Text is still used for object names, exact times, exact durations, accessibility alternatives, and the specification-model boundary. It is not the carrier of the primary relationship. Visible labels are grouped in the generated SVGs under `g.verbal`; diagnostic renders can hide that group without changing the spatial model.
 
 The shared sample remains the causal anchor: the release-note draft keeps 90 minutes while moving from 11:00–12:30 to 11:10–12:40; the customer call remains fixed at 13:00–14:00; the design review actually ran 10:20–11:10 with a 10:35–10:45 pause; review practice recurs Tuesday/Thursday at 07:00 for 30 minutes.
 
 ## Candidate comparison and adoption rationale
 
-Three implementation candidates were produced as real renders before the final language was selected:
+Three materially different nonverbal candidates were produced as real renders before the final language was selected:
 
-| Candidate | Representation principle | Result |
-| --- | --- | --- |
-| A — Time-structure transformation | Direct proportional timeline: the movable block changes position while invariants remain spatially unchanged | Strongest causal reading; adopted as the base language |
-| B — Constraint field | Constraints and negative space dominate, with placement emerging from occupied/available regions | Useful for explaining inputs, but weaker at showing what changes after execution |
-| C — Control surface | Product-like controls and explicit human/system role separation dominate | Useful role separation, but too close to UI furniture and weaker as an external explanation |
+| Candidate | Representation principle | First-encounter result | Use in the final system |
+| --- | --- | --- | --- |
+| A — Layered causality | Three aligned planes separate intended, observed, and resolved states | Fixed objects and displacement were visible, but the planes could be misread as unrelated lanes | Not adopted as the main grammar |
+| B — Physical constraint field | One shared channel makes occupancy, intrusion, fixed mass, and deadline spatially collide | Strongest key-visual appeal; causality was visible at the contact point but direction could be ambiguous in a still frame | Adopted for the social/hero key visual and motion-capable web composition |
+| C — Sequential material transformation | Repeated frames preserve object positions while the same object changes state across time | Strongest immediate comprehension of what changed, what remained fixed, and what caused the change; weaker as a single key visual | Adopted for the README overview and explanatory replanning diagrams |
 
-The final assets adopt A as the primary representation. B informs the constraint-specific diagrams through occupied time, deadline boundaries, and open-space interpretation. C informs only the explicit distinction between what is declared, what is observed, and what becomes executable; the final assets do not imitate application chrome.
+The adopted system is therefore not one mechanically repeated timeline. Explanatory diagrams use sequential comparison when state transformation is the question. Recognition-oriented media use the physical constraint field. Feature diagrams use the same object grammar but answer their own question.
 
 ## Media-specific compositions
 
-The same visual language is preserved, but assets are not mechanically reused across media:
-
-- `product-overview.svg` is the README/desktop explanatory composition.
-- `product-overview-compact.svg` reflows the same roles into a vertical clock-time composition for narrow screens.
-- `product-overview-og.png` is a separately composed 1200×630 social preview, not a shrink of the README image.
+- `product-overview.svg` is the README/desktop explanatory composition: full-day context plus three zoomed transformation frames.
+- `product-overview-compact.svg` stacks the same transformation frames for narrow screens.
+- `product-overview-og.png` is a separately composed 1200×630 social preview using the physical constraint field, not a shrink of the README image.
 - Feature diagrams are independent answers to feature-specific questions rather than cropped copies of the overview.
 - Files ending `-ja.svg` carry localized Japanese visual labels. Japanese public pages must use these rather than unconditional English diagrams.
 - Files ending `-compact.svg` / `-compact-ja.svg` are narrow-screen recompositions, not scaled-down desktop SVGs.
@@ -42,12 +44,12 @@ The same visual language is preserved, but assets are not mechanically reused ac
 
 | File family | Primary use | Question answered |
 | --- | --- | --- |
-| `product-overview*` | README representative image, public introduction hero | How do declared facts and observed reality become executable time? |
+| `product-overview*` | README representative image, public introduction hero | How does one morning change shape when reality diverges? |
 | `constraints-declared*` | Constraint declarations | What facts must exist before work can be placed? |
-| `constraints-to-placement*` | Placement | How do constraints shape placement while preserving duration? |
+| `constraints-to-placement*` | Placement | How do occupied time, fixed time, and deadline shape an executable gap? |
 | `recurring-source*` | Recurrence | How does one source definition generate repeated occurrences? |
-| `execution-lifecycle*` | Execution | What actually happened, in proportional clock time? |
-| `replanning-before-after*` | Replanning | What may move after a slip, and what stays protected? |
+| `execution-lifecycle*` | Execution | What actually happened, including interruption, in proportional clock time? |
+| `replanning-before-after*` | Replanning | What moves after a slip, and what stays protected? |
 | `product-overview-og*.png` | Open Graph / social preview | Can the product premise be recognized at feed size? |
 
 ## Source and regeneration
@@ -72,9 +74,10 @@ Implementation status, verification status, client exposure, and product availab
 
 Review rendered final candidates, not only SVG source:
 
-1. A first-time reader can identify what changes and what remains invariant without a prior specification briefing.
-2. Time is proportional inside the stated scale; categorical views are explicitly categorical.
-3. Text and blocks do not overlap at README width, mobile width, and social-preview size.
-4. English and Japanese variants preserve the same sample, numbers, causal relations, and specification-model boundary.
-5. Light and dark presentation preserve the semantic distinction between planned, observed, movable, fixed, and deadline elements.
-6. Diagram text is limited to labels needed to read the visual model; paragraphs belong in surrounding prose.
+1. With `g.verbal` hidden, a first-time viewer can identify repeated identity, movement or transformation, fixed obstacles or boundaries, and the visible cause of change.
+2. If the hidden-text diagnostic does not communicate an essential relationship, change the spatial structure rather than rescuing it with a caption.
+3. Time is proportional inside the stated scale; categorical views are spatially separated from continuous time.
+4. The completed version preserves exact object names, times, durations, recurrence cadence, pause interval, deadline, and specification-model honesty.
+5. English and Japanese variants preserve the same sample, numbers, causal relations, and specification-model boundary.
+6. Light and dark presentation preserve the semantic distinction between planned, observed, movable, fixed, recurring, and deadline elements.
+7. Diagram text is limited to names, numbers, precise boundaries, and accessibility support; explanatory paragraphs belong in surrounding documentation.
