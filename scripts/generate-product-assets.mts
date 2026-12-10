@@ -149,7 +149,8 @@ function grid(x: number, y: number, width: number, height: number, ticks: string
     const tx = scaleX(tick, x, width, rangeStart, rangeEnd);
     parts.push(line(tx, y, tx, y + height, 'class="grid" stroke-width="1.3" opacity=".72"'));
     if (labels) {
-      words.push(text(tx, y - 12, tick, 'class="subtle mono" text-anchor="middle" font-size="15"'));
+      const atEnd = tick === rangeEnd;
+      words.push(text(tx - (atEnd ? 8 : 0), y - 12, tick, `class="subtle mono" text-anchor="${atEnd ? "end" : "middle"}" font-size="15"`));
     }
   }
   return parts.join("") + verbal(words.join(""));
@@ -305,8 +306,8 @@ function overviewDesktop(locale: Locale): string {
   parts.push(sequenceConnector(70 + (panelW + gap) + panelW + 3, panelY + 235));
   const labels = [
     text(112, 805, `${t.review} 10:00–11:00`, 'font-size="15" fill="#6e7581"'),
-    text(536, 805, `${t.actual} · ${t.review}`, 'font-size="15" fill="#b45309"'),
-    text(982, 805, `${t.release} · 11:10–12:40`, 'font-size="15" fill="#5e6ad2"'),
+    text(536, 805, `${t.actual} · ${t.review}`, 'font-size="15" class="warningText"'),
+    text(982, 805, `${t.release} · 11:10–12:40`, 'font-size="15" class="primary"'),
     text(1110, 838, t.fixed, 'font-size="14" class="muted"'),
   ];
   parts.push(verbal(labels.join("")));
@@ -371,7 +372,7 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   const dx = scaleX("17:00", x, w);
   parts.push(deadlineWall(dx, gy - 22, gy + gh + 8));
   parts.push(verbal([
-    text(movable.x + 8, gy + (compact ? 28 : 18), t.release, 'font-size="16" fill="#5e6ad2"'),
+    text(movable.x + 8, gy + (compact ? 28 : 18), t.release, 'font-size="16" class="primary"'),
     text(fixed.x + 10, gy + (compact ? 194 : 164), t.fixed, 'font-size="15" class="muted"'),
     text(insetX + 22, insetY + 24, t.week, 'font-size="15" class="success"'),
     text(dx - 12, gy + gh + 34, t.deadline, 'text-anchor="end" font-size="16" fill="#ef4444"'),
