@@ -524,7 +524,7 @@ function replanning(locale: Locale, compact = false): string {
     const rangeEnd = "14:00";
     const out = [rect(px, py, pw, ph, 28, 'class="surface" filter="url(#soft)"')];
     out.push(grid(ix, py + 68, iw, ph - 132, ["10:00", "11:00", "12:00", "13:00", "14:00"], rangeStart, rangeEnd));
-    out.push(miniContext(ix, py + 18, iw, phase));
+    out.push(miniContext(ix + iw * 0.12, py + 18, iw * 0.76, phase));
     const review = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, ix, iw, rangeStart, rangeEnd);
     const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, ix, iw, rangeStart, rangeEnd);
     const after = spanX(SAMPLE.movableAfter.start, SAMPLE.movableAfter.end, ix, iw, rangeStart, rangeEnd);
