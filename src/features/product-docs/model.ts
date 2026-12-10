@@ -95,6 +95,48 @@ export const FEATURE_BY_ID = Object.fromEntries(FEATURES.map((feature) => [featu
   FeatureDefinition
 >;
 
+export const LIFE_SCENARIO = {
+  horizon: "Wednesday–Saturday",
+  report: {
+    title: "Course report",
+    total: "4h total",
+    session: "45–90m per session",
+    due: "Fri 23:59",
+    priority: "high",
+  },
+  errands: {
+    title: "Bank and city errands",
+    duration: "45m",
+    due: "Sat 12:00",
+    priority: "low",
+  },
+  practice: {
+    title: "Language review",
+    cadence: "Tue / Thu 07:10",
+    duration: "30m",
+  },
+  constraints: {
+    evenings: "weekdays 19:00–22:00",
+    commute: "weekdays 08:10–08:50",
+    work: "weekdays 09:00–17:00",
+    sleep: "23:30–07:00 protected",
+  },
+  execution: {
+    planned: "Thu 19:00–20:15",
+    started: "19:12",
+    paused: "19:35",
+    resumed: "19:45",
+    finished: "20:32",
+    elapsed: "80m elapsed",
+    active: "65m active",
+  },
+  adjustment: {
+    resolved: "remaining report sessions move inside evening windows",
+    blocked: "errands exceed capacity before Sat 12:00",
+    humanChoice: "defer errands or change the report plan",
+  },
+} as const;
+
 export const SHARED_SAMPLE = {
   deadlineTask: {
     title: "Release note draft",

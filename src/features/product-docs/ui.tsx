@@ -376,10 +376,12 @@ function minutes(time: string): number {
   return hour * 60 + minute;
 }
 
+const DAY_START = minutes("06:00");
+const DAY_END = minutes("24:00");
+const DAYS = ["Wed", "Thu", "Fri", "Sat"] as const;
+
 function percentInDay(time: string): number {
-  const start = minutes("07:00");
-  const end = minutes("17:00");
-  return ((minutes(time) - start) / (end - start)) * 100;
+  return ((minutes(time) - DAY_START) / (DAY_END - DAY_START)) * 100;
 }
 
 function spanStyle(start: string, end: string): React.CSSProperties {
@@ -389,74 +391,106 @@ function spanStyle(start: string, end: string): React.CSSProperties {
   };
 }
 
-function TimeStripRow({
+function VerticalBlock({
+  start,
+  end,
+  className,
+  label,
+  outline = false,
+  inset = "inset-x-2",
+}: {
+  start: string;
+  end: string;
+  className: string;
+  label?: string;
+  outline?: boolean;
+  inset?: string;
+}) {
+  return (
+    <span
+      className={`absolute ${inset} flex items-start justify-center overflow-hidden rounded-lg px-1 pt-1 text-[10px] font-semibold leading-none ${className}`}
+      style={{
+        top: `${percentInDay(start)}%`,
+        height: `${percentInDay(end) - percentInDay(start)}%`,
+        ...(outline ? { border: "1.5px dashed currentColor", background: "transparent" } : null),
+      }}
+    >
+      {label ? <span className="truncate">{label}</span> : null}
+    </span>
+  );
+}
+
+function ScenarioDay({
   label,
   children,
+  caption,
+  highlight = false,
 }: {
   label: string;
   children: React.ReactNode;
+  caption: string;
+  highlight?: boolean;
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-[8rem_1fr] sm:items-center">
-      <p className="text-xs font-medium text-foreground-muted">{label}</p>
-      <div className="relative h-8 rounded-full bg-surface-2/70">{children}</div>
+    <div className="min-w-0">
+      <p className={`mb-2 text-center text-xs font-semibold uppercase tracking-[0.14em] ${highlight ? "text-primary" : "text-foreground-subtle"}`}>{label}</p>
+      <div className={`relative h-96 overflow-hidden rounded-2xl ${highlight ? "bg-primary/6 ring-1 ring-primary/20" : "bg-surface-1 ring-1 ring-foreground/5"}`}>
+        {children}
+      </div>
+      <p className="mt-2 min-h-10 text-center text-xs leading-relaxed text-foreground-muted">{caption}</p>
     </div>
   );
 }
 
-function SampleTimeStrip({ copy }: { copy: ProductDocsCopy }) {
+function LifeStructureDiagram({ copy }: { copy: ProductDocsCopy }) {
   const t = copy.sample;
-  const label = {
-    recurring: t.facts[2]?.label ?? "Recurring",
-    design: t.facts[3]?.label ?? "Design review",
-    release: t.facts[0]?.label ?? "Release note",
-    fixed: t.facts[1]?.label ?? "Fixed event",
-  };
+  const report = t.facts[0]?.label ?? "Course report";
+  const errands = t.facts[1]?.label ?? "Errands";
+  const practice = t.facts[2]?.label ?? "Language review";
+  const protectedLabel = copy.sample.timeLegend.fixed;
+  const movableLabel = copy.sample.timeLegend.movable;
+  const actualLabel = copy.sample.timeLegend.actual;
+
   return (
-    <figure className="rounded-2xl bg-surface-0 p-5">
-      <div className="space-y-4" role="img" aria-label={t.imageAlt}>
-        <TimeStripRow label={label.recurring}>
-          <span className="absolute top-2 h-4 rounded-full bg-success/70" style={spanStyle("07:00", "07:30")} />
-        </TimeStripRow>
-        <TimeStripRow label={`${label.design} · ${t.timeLegend.planned}`}>
-          <span
-            className="absolute top-2 h-4 rounded-full"
-            style={{ ...spanStyle("10:00", "11:00"), border: "2px dashed var(--foreground-subtle)" }}
-          />
-        </TimeStripRow>
-        <TimeStripRow label={`${label.design} · ${t.timeLegend.actual}`}>
-          <span className="absolute top-2 h-4 rounded-l-full bg-warning" style={spanStyle("10:20", "10:35")} />
-          <span
-            className="absolute top-2 h-4 bg-warning/45"
-            style={{
-              ...spanStyle("10:35", "10:45"),
-              backgroundImage: "repeating-linear-gradient(135deg, var(--warning) 0 2px, transparent 2px 7px)",
-            }}
-          />
-          <span className="absolute top-2 h-4 rounded-r-full bg-warning" style={spanStyle("10:45", "11:10")} />
-        </TimeStripRow>
-        <TimeStripRow label={`${label.release} · ${t.timeLegend.movable}`}>
-          <span
-            className="absolute top-2 h-4 rounded-full"
-            style={{ ...spanStyle("11:00", "12:30"), border: "2px dashed var(--primary)" }}
-          />
-          <span className="absolute top-2 h-4 rounded-full bg-primary/85" style={spanStyle("11:10", "12:40")} />
-        </TimeStripRow>
-        <TimeStripRow label={`${label.fixed} · ${t.timeLegend.fixed}`}>
-          <span className="absolute top-2 h-4 rounded-full bg-foreground" style={spanStyle("13:00", "14:00")} />
-        </TimeStripRow>
-        <div className="relative h-6 sm:ml-32">
-          {["07:00", "09:00", "11:00", "13:00", "15:00", "17:00"].map((tick) => (
-            <span
-              key={tick}
-              className="absolute -translate-x-1/2 font-mono text-[11px] text-foreground-subtle"
-              style={{ left: `${percentInDay(tick)}%` }}
-            >
-              {tick}
-            </span>
-          ))}
-          <span className="absolute inset-y-0 right-0 w-0.5 bg-danger" aria-hidden="true" />
-        </div>
+    <figure className="rounded-2xl bg-surface-0 p-4 sm:p-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="img" aria-label={t.imageAlt}>
+        <ScenarioDay label="Wed" caption={`${report} · 19:00–20:00 inside the evening window`}>
+          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
+          <VerticalBlock start="08:10" end="08:50" className="bg-foreground/65 text-background" />
+          <VerticalBlock start="09:00" end="17:00" className="bg-foreground/14 text-foreground" label="work" />
+          <VerticalBlock start="19:00" end="22:00" className="text-primary" outline />
+          <VerticalBlock start="19:00" end="20:00" className="bg-primary text-white" label="report" inset="inset-x-5" />
+          <VerticalBlock start="23:30" end="24:00" className="bg-surface-3/80 text-foreground-muted" />
+        </ScenarioDay>
+        <ScenarioDay label="Thu" caption={`${practice} 07:10–07:40 · ${report} planned 19:00–20:15, observed 19:12–20:32`} highlight>
+          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
+          <VerticalBlock start="07:10" end="07:40" className="bg-success text-white" />
+          <VerticalBlock start="08:10" end="08:50" className="bg-foreground/65 text-background" />
+          <VerticalBlock start="09:00" end="17:00" className="bg-foreground/14 text-foreground" label="work" />
+          <VerticalBlock start="19:00" end="22:00" className="text-primary" outline />
+          <VerticalBlock start="19:00" end="20:15" className="text-primary" label="planned" outline inset="inset-x-4" />
+          <VerticalBlock start="19:12" end="19:35" className="bg-warning text-black" inset="inset-x-7" />
+          <VerticalBlock start="19:35" end="19:45" className="text-warning" outline inset="inset-x-7" />
+          <VerticalBlock start="19:45" end="20:32" className="bg-warning text-black" label="actual" inset="inset-x-7" />
+          <VerticalBlock start="23:30" end="24:00" className="bg-surface-3/80 text-foreground-muted" />
+        </ScenarioDay>
+        <ScenarioDay label="Fri" caption={`${report} · adjusted to 19:00–20:30 before the 23:59 deadline`}>
+          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
+          <VerticalBlock start="08:10" end="08:50" className="bg-foreground/65 text-background" />
+          <VerticalBlock start="09:00" end="17:00" className="bg-foreground/14 text-foreground" label="work" />
+          <VerticalBlock start="19:00" end="22:00" className="text-primary" outline />
+          <VerticalBlock start="19:00" end="20:30" className="bg-primary text-white" label="report" inset="inset-x-5" />
+          <VerticalBlock start="23:30" end="24:00" className="bg-surface-3/80 text-foreground-muted" />
+        </ScenarioDay>
+        <ScenarioDay label="Sat" caption={`${errands} · blocked before 12:00; the trade-off remains human`}>
+          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
+          <VerticalBlock start="10:00" end="10:45" className="text-danger" label="blocked" outline />
+        </ScenarioDay>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground-muted">
+        <span><strong className="text-foreground">{protectedLabel}:</strong> work, commute, sleep</span>
+        <span><strong className="text-foreground">{movableLabel}:</strong> report sessions, language review, evening windows</span>
+        <span><strong className="text-foreground">{actualLabel}:</strong> start, pause, resume, finish remain distinct</span>
       </div>
       <figcaption className="mt-4 text-sm text-foreground-muted">{t.diagramCaption}</figcaption>
     </figure>
@@ -486,7 +520,7 @@ export function DocsSamplePage({ copy }: { copy: ProductDocsCopy }) {
       </section>
 
       <div className="mt-10">
-        <SampleTimeStrip copy={copy} />
+        <LifeStructureDiagram copy={copy} />
       </div>
 
       <section className="mt-12">

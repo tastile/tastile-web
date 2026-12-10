@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getProductDocsCopy, productDocsCopy } from "./copy";
-import { FEATURES, SHARED_SAMPLE } from "./model";
+import { FEATURES, LIFE_SCENARIO } from "./model";
 
 describe("product docs public content", () => {
   it("provides every public feature in English and Japanese", () => {
@@ -16,11 +16,12 @@ describe("product docs public content", () => {
     }
   });
 
-  it("uses one shared sample across the public explanation", () => {
-    expect(SHARED_SAMPLE.deadlineTask.title).toBe("Release note draft");
-    expect(SHARED_SAMPLE.fixedEvent.title).toBe("Customer call");
-    expect(SHARED_SAMPLE.recurring.title).toBe("Review practice");
-    expect(SHARED_SAMPLE.disruption.title).toBe("Design review");
+  it("uses a realistic life scenario across the public explanation", () => {
+    expect(LIFE_SCENARIO.report.title).toBe("Course report");
+    expect(LIFE_SCENARIO.report.total).toBe("4h total");
+    expect(LIFE_SCENARIO.practice.cadence).toBe("Tue / Thu 07:10");
+    expect(LIFE_SCENARIO.execution.started).toBe("19:12");
+    expect(LIFE_SCENARIO.adjustment.blocked).toContain("capacity");
   });
 
   it("keeps API evidence tied to the public contract or public repository paths", () => {
