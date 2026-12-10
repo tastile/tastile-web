@@ -389,6 +389,8 @@ function overviewCompact(locale: Locale): string {
   const beforeY = yFor("11:00", y, h);
   parts.push(`<line x1="540" x2="540" y1="${beforeY}" y2="${shiftY}" stroke="#5e6ad2" stroke-width="2.5"/><line x1="534" x2="540" y1="${beforeY}" y2="${beforeY}" stroke="#5e6ad2" stroke-width="2.5"/><line x1="534" x2="540" y1="${shiftY}" y2="${shiftY}" stroke="#5e6ad2" stroke-width="2.5"/>`);
   const compactBlockLabels = [
+    { x: 138, time: "07:45", text: locale === "ja" ? "繰り返し" : "recurring", fill: "#0f9f7a" },
+    { x: 138, time: "10:30", text: locale === "ja" ? "予定" : "plan", fill: "#6e7581" },
     { x: 138, time: "11:42", text: locale === "ja" ? "ノート 90分" : "draft · 90m", fill: "#5e6ad2" },
     { x: 308, time: "10:28", text: locale === "ja" ? "実績" : "actual", fill: "#92400e" },
     { x: 478, time: "11:55", text: locale === "ja" ? "ノート 90分" : "draft · 90m", fill: "#ffffff" },
