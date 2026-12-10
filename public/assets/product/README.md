@@ -8,8 +8,8 @@ Tastile is not explained as a list of feature cards. Its public diagrams use one
 
 - Horizontal position means actual clock time when a time axis is shown. Intervals are proportional inside the stated scale.
 - Vertical position means clock time only in compact mobile compositions. Columns in those compositions are categorical roles: declared, observed, executable.
-- Solid filled blocks are committed or observed time. Dashed outlines are planned or previous placement. Hatching marks either pre-change movable work or a pause interval. A red dashed boundary is a deadline.
-- A change is shown by movement of the same block across time while length, fixed time, deadline, and recorded facts remain visibly intact.
+- Solid filled blocks are committed or observed time. Dashed outlines are planned or previous placement. Hatching marks pre-change movable work. A pause is shown as a recessed, dashed-interval gap inside the observed execution block. A red dashed boundary is a deadline.
+- A change is shown by movement of the same block across time, with alignment or measurement marks for the actual time difference, while length, fixed time, deadline, and recorded facts remain visibly intact.
 - Weekday recurrence diagrams use categorical columns rather than a continuous time axis because weekday order, not elapsed duration, is the relevant relation.
 - Every asset is a specification model. It is not a production screenshot, measured solver output, customer data, or telemetry.
 
