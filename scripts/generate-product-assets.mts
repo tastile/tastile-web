@@ -150,7 +150,6 @@ function grid(x: number, y: number, width: number, height: number, ticks: string
     parts.push(line(tx, y, tx, y + height, 'class="grid" stroke-width="1.3" opacity=".72"'));
     if (labels) {
       words.push(text(tx, y - 12, tick, 'class="subtle mono" text-anchor="middle" font-size="15"'));
-      words.push(text(tx, y + height + 25, tick, 'class="subtle mono" text-anchor="middle" font-size="15"'));
     }
   }
   return parts.join("") + verbal(words.join(""));
