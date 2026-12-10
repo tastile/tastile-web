@@ -2,7 +2,7 @@
 
 Tastile turns declared work into inspectable time. Instead of treating a task list and a calendar as separate copies of intent, it keeps duration, deadlines, recurrence, fixed events, execution events, and future re-placement connected.
 
-![Specification diagram: declared facts and observed reality become executable time; the movable block shifts while duration, fixed time, deadline, and recorded past remain intact.](public/assets/product/product-overview.svg)
+![Specification model showing one morning in three states: planned positions, observed reality intruding into a movable block, and the reseated block while fixed time and the deadline remain.](public/assets/product/product-overview.svg)
 
 The diagram is a specification model using the public sample; it is not a production screenshot or measured telemetry.
 

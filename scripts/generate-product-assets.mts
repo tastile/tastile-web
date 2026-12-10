@@ -451,10 +451,10 @@ function replanning(locale: Locale, compact = false): string {
     const iw = pw - 68;
     const laneY = py + Math.round(ph * 0.46);
     const blockH = compact ? 54 : 68;
-    const rangeStart = "09:30";
-    const rangeEnd = "17:00";
+    const rangeStart = "10:00";
+    const rangeEnd = "14:00";
     const out = [rect(px, py, pw, ph, 28, 'class="surface" filter="url(#soft)"')];
-    out.push(grid(ix, py + 68, iw, ph - 132, ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00"], rangeStart, rangeEnd, false));
+    out.push(grid(ix, py + 68, iw, ph - 132, ["10:00", "11:00", "12:00", "13:00", "14:00"], rangeStart, rangeEnd, false));
     const review = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, ix, iw, rangeStart, rangeEnd);
     const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, ix, iw, rangeStart, rangeEnd);
     const after = spanX(SAMPLE.movableAfter.start, SAMPLE.movableAfter.end, ix, iw, rangeStart, rangeEnd);
@@ -473,7 +473,6 @@ function replanning(locale: Locale, compact = false): string {
       out.push(movableSolid(after, laneY, blockH));
     }
     out.push(anchored(fixed, laneY, blockH));
-    out.push(deadlineWall(scaleX("17:00", ix, iw, rangeStart, rangeEnd), py + 82, py + ph - 48));
     return out.join("");
   }
   if (compact) {
