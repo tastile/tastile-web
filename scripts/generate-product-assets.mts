@@ -44,7 +44,7 @@ const TEXT = {
     constraintsDeclaredSubtitle: "Duration, deadline, fixed time, and recurrence are placement input.",
     duration: "90 minutes — length is part of the work",
     fixedOccupied: "fixed time is occupied, not empty",
-    recurrenceInput: "repetition is declared once",
+    recurrenceInput: "recurrence source · not occupied time",
     deadlineConstraint: "deadline is a boundary to evaluate",
     placementTitle: "How constraints become placement",
     placementSubtitle: "Occupied time shapes the open space; movable work keeps its full duration.",
@@ -100,7 +100,7 @@ const TEXT = {
     constraintsDeclaredSubtitle: "所要時間、期限、固定時間、繰り返しは配置の入力。",
     duration: "90分という長さも仕事の一部",
     fixedOccupied: "固定時間は空きではなく占有",
-    recurrenceInput: "繰り返しは一度だけ宣言する",
+    recurrenceInput: "繰り返し元。占有ではない",
     deadlineConstraint: "期限は評価する境界",
     placementTitle: "制約はどう配置へ変わるか",
     placementSubtitle: "占有時間が空きの形を作り、可動な仕事は長さを保つ。",
@@ -243,6 +243,9 @@ function hBlock(span: TimeSpan, x: number, y: number, width: number, height: num
   const pos = xSpan(span.start, span.end, x, width);
   if (span.outline) {
     return `<rect x="${pos.x}" y="${y}" width="${pos.width}" height="${height}" rx="9" fill="${span.hatch ? "url(#hatch-primary)" : "none"}" stroke="${span.cls === "primary" ? "#5e6ad2" : "#6e7581"}" stroke-width="3" stroke-dasharray="${span.hatch ? "0" : "8 7"}"/>`;
+  }
+  if (span.hatch && span.cls === "warning") {
+    return `<rect class="warningSoft" x="${pos.x}" y="${y}" width="${pos.width}" height="${height}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>`;
   }
   return `<rect class="${span.cls}" x="${pos.x}" y="${y}" width="${pos.width}" height="${height}" rx="9"/>`;
 }
@@ -422,7 +425,7 @@ function constraintsDeclaredCompact(locale: Locale): string {
     parts.push(`<line class="grid" x1="72" x2="552" y1="${ty}" y2="${ty}"/><text class="subtle mono" x="48" y="${ty + 5}" text-anchor="end" font-size="14">${tick}</text>`);
   }
   const items = [
-    { span: { start: "07:00", end: "07:30", cls: "success" }, label: locale === "ja" ? "繰り返し" : "recurrence", color: "#0f9f7a" },
+    { span: { start: "07:00", end: "07:30", cls: "success" }, label: locale === "ja" ? "繰り返し元" : "recurrence source", color: "#0f9f7a" },
     { span: { start: "11:00", end: "12:30", cls: "primary" }, label: locale === "ja" ? "90分" : "90 minutes", color: "#5e6ad2" },
     { span: { start: "13:00", end: "14:00", cls: "fixed" }, label: locale === "ja" ? "固定時間" : "fixed time", color: "#4f5562" },
   ];
@@ -495,7 +498,6 @@ function constraintsToPlacement(locale: Locale, compact = false): string {
   parts.push(hGrid(x, 250, w, 450));
   parts.push(laneLabel(t.constraintsLane, 82, y1 - 16));
   parts.push(laneLabel(t.placementLane, 82, y2 - 16));
-  parts.push(hBlock({ start: "07:00", end: "07:30", cls: "success" }, x, y1, w, 58));
   parts.push(hBlock({ start: "10:20", end: "10:35", cls: "warning" }, x, y1, w, 58));
   parts.push(hBlock({ start: "10:35", end: "10:45", cls: "warning", hatch: true }, x, y1, w, 58));
   parts.push(hBlock({ start: "10:45", end: "11:10", cls: "warning" }, x, y1, w, 58));
