@@ -49,7 +49,7 @@
     "lint:biome": "biome check .",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:unit": "node scripts/run-vitest.mts",
+    "test:unit": "bun scripts/run-vitest.mts",
     "test:e2e": "playwright test",
     "audit:responsive": "bash scripts/audit-responsive-breakpoints.sh",
     "knip": "knip --no-config-hints",
