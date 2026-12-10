@@ -1,10 +1,10 @@
 # Tastile
 
-Tastile turns declared work into inspectable time. Instead of treating a task list and a calendar as separate copies of intent, it keeps duration, deadlines, recurrence, fixed events, execution events, and future re-placement connected.
+Tastile is a task and schedule planner. You enter work with its duration, deadline, fixed events, and recurrence; Tastile places that work into available time and keeps future placement connected to what actually happens.
 
-![Specification model showing one morning in three states: planned positions, observed reality intruding into a movable block, and the reseated block while fixed time and the deadline remain.](public/assets/product/product-overview.svg)
+![Anonymous fixture based on the current Web UI: a 90-minute release note draft with a Friday 17:00 deadline is entered, design review runs until 11:10, the draft is placed at 11:10–12:40, and a fixed customer call remains at 13:00–14:00.](public/assets/product/product-usecase.png)
 
-The diagram is a specification model using the public sample; it is not a production screenshot or measured telemetry.
+The image is an anonymous static composite based on current Web UI surfaces. It uses the public sample; it is not a production account screenshot, customer data, or measured solver output.
 
 ## Main capabilities
 
