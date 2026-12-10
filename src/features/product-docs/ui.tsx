@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { FeatureDefinition, FeatureId, ProductDocsLocale } from "./model";
-import { FEATURES, FEATURE_BY_ID, SHARED_SAMPLE } from "./model";
+import { FEATURES, FEATURE_BY_ID } from "./model";
 import type { FeatureCopy, ProductDocsCopy } from "./copy";
 
 function hrefFor(locale: ProductDocsLocale, path: string): string {
@@ -11,6 +11,33 @@ function hrefFor(locale: ProductDocsLocale, path: string): string {
 
 function featureHref(featureId: FeatureId): string {
   return `/docs/features/${featureId}`;
+}
+
+const FEATURE_GROUPS: FeatureId[][] = [
+  ["task-constraints", "recurring-generation", "time-placement"],
+  ["execution-lifecycle", "replanning"],
+  ["api-clients"],
+];
+
+const FEATURE_ASSETS: Partial<Record<FeatureId, string>> = {
+  "task-constraints": "/assets/product/constraints-declared.svg",
+  "recurring-generation": "/assets/product/recurring-source.svg",
+  "time-placement": "/assets/product/constraints-to-placement.svg",
+  "execution-lifecycle": "/assets/product/execution-lifecycle.svg",
+  replanning: "/assets/product/replanning-before-after.svg",
+};
+
+function AssetFigure({ src, alt, caption }: { src: string; alt: string; caption: string }) {
+  const compactSrc = src.replace(".svg", "-compact.svg");
+  return (
+    <figure className="rounded-2xl bg-surface-0">
+      <picture>
+        <source media="(max-width: 640px)" srcSet={compactSrc} />
+        <img src={src} alt={alt} className="block h-auto w-full" />
+      </picture>
+      <figcaption className="px-5 py-3 text-sm text-foreground-muted">{caption}</figcaption>
+    </figure>
+  );
 }
 
 function StatusPill({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "boundary" }) {
@@ -73,43 +100,90 @@ export function ProductDocsShell({
 }
 
 export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale: ProductDocsLocale }) {
+  const t = copy.index;
   return (
     <article className="layout-shell max-w-6xl py-14 lg:py-20">
-      <p className="text-sm font-medium uppercase tracking-[0.22em] text-foreground-muted">{copy.index.eyebrow}</p>
-      <div className="mt-6 grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-        <div>
-          <h1 className="max-w-[15ch] text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-5xl lg:text-6xl">
-            {copy.index.title}
-          </h1>
-          <p className="mt-6 max-w-[62ch] text-lg leading-relaxed text-foreground-muted">{copy.index.lead}</p>
-        </div>
-        <div className="rounded-2xl bg-surface-0 p-5">
-          <p className="text-sm font-medium text-foreground">{copy.index.differenceTitle}</p>
-          <p className="mt-3 text-sm leading-relaxed text-foreground-muted">{copy.index.difference}</p>
-        </div>
+      <p className="text-sm font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
+      <div className="mt-6 max-w-4xl">
+        <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
+          {t.title}
+        </h1>
+        <p className="mt-6 max-w-[64ch] text-lg leading-relaxed text-foreground-muted">{t.lead}</p>
       </div>
 
-      <section className="mt-16 grid gap-8 lg:grid-cols-[0.7fr_1.3fr]">
-        <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{copy.index.flowTitle}</h2>
-        <ol className="grid gap-3">
-          {copy.index.flowSteps.map((step, index) => (
-            <li key={step} className="grid grid-cols-[2.5rem_1fr] items-baseline gap-3 pb-3">
-              <span className="font-mono text-sm text-foreground-subtle">{String(index + 1).padStart(2, "0")}</span>
-              <span className="text-base leading-relaxed text-foreground">{step}</span>
-            </li>
-          ))}
-        </ol>
+      <section className="mt-14 grid gap-8 lg:grid-cols-[0.45fr_0.55fr] lg:gap-14">
+        <div>
+          <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.sampleTitle}</h2>
+          <dl className="mt-6 space-y-4">
+            {t.sampleFacts.map((fact) => (
+              <div key={fact.label} className="flex gap-3">
+                <span className="w-0.5 shrink-0 rounded-full bg-primary/60" aria-hidden="true" />
+                <div className="grid gap-1">
+                  <dt className="text-sm font-semibold text-foreground">{fact.label}</dt>
+                  <dd className="text-sm leading-relaxed text-foreground-muted">{fact.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.causalityTitle}</h2>
+          <ol className="mt-6 space-y-5">
+            {t.causality.map((step, index) => (
+              <li key={step} className="grid grid-cols-[2rem_1fr] gap-4">
+                <span className="font-mono text-sm text-foreground-subtle">{String(index + 1).padStart(2, "0")}</span>
+                <p className="text-base leading-relaxed text-foreground">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
       <section className="mt-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{copy.index.featureIndexTitle}</h2>
-          <p className="max-w-[62ch] text-sm leading-relaxed text-foreground-subtle">{copy.index.evidenceNote}</p>
-        </div>
-        <div className="mt-8 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <FeatureCard key={feature.id} feature={feature} copy={copy.features[feature.id]} locale={locale} readLabel={copy.common.readFeature} />
+        <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.rolesTitle}</h2>
+        <div className="mt-7 grid gap-x-10 gap-y-7 md:grid-cols-2">
+          {t.roles.map((role) => (
+            <section key={role.label}>
+              <div className="mb-4 h-px bg-surface-3" aria-hidden="true" />
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground-subtle">{role.label}</p>
+              <h3 className="mt-2 text-lg font-semibold text-foreground">{role.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-foreground-muted">{role.body}</p>
+            </section>
           ))}
+        </div>
+      </section>
+
+      <section className="mt-16">
+        <div className="max-w-3xl">
+          <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.featureIndexTitle}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-foreground-subtle">{t.featureIndexLead}</p>
+        </div>
+        <div className="mt-9 space-y-12">
+          {FEATURE_GROUPS.map((featureIds, groupIndex) => {
+            const group = t.groups[groupIndex];
+            return (
+              <section key={group.title}>
+                <div className="grid gap-2 pb-4 lg:grid-cols-[0.35fr_0.65fr]">
+                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{group.title}</h3>
+                  <p className="text-base text-foreground-muted">{group.question}</p>
+                </div>
+                <div className="h-px bg-surface-3" aria-hidden="true" />
+                <div>
+                  {featureIds.map((featureId, featureIndex) => (
+                    <div key={featureId}>
+                      {featureIndex > 0 ? <div className="h-px bg-surface-2" aria-hidden="true" /> : null}
+                      <FeatureIndexRow
+                        feature={FEATURE_BY_ID[featureId]}
+                        copy={copy.features[featureId]}
+                        locale={locale}
+                        readLabel={copy.common.readFeature}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       </section>
 
@@ -118,26 +192,27 @@ export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale:
           href={hrefFor(locale, "/docs/sample")}
           className="rounded-2xl bg-foreground px-5 py-4 text-sm font-medium text-background hover:bg-interactive-hover"
         >
-          {copy.index.sampleCta}
+          {t.sampleCta}
         </Link>
         <Link
           href={hrefFor(locale, "/docs/availability")}
           className="rounded-2xl bg-surface-0 px-5 py-4 text-sm font-medium text-foreground hover:bg-surface-2"
         >
-          {copy.index.availabilityCta}
+          {t.availabilityCta}
         </Link>
         <Link
           href="/docs/api"
           className="rounded-2xl bg-surface-0 px-5 py-4 text-sm font-medium text-foreground hover:bg-surface-2"
         >
-          {copy.index.apiCta}
+          {t.apiCta}
         </Link>
       </section>
+      <p className="mt-6 max-w-[68ch] text-sm leading-relaxed text-foreground-subtle">{t.evidenceNote}</p>
     </article>
   );
 }
 
-function FeatureCard({
+function FeatureIndexRow({
   feature,
   copy,
   locale,
@@ -151,16 +226,34 @@ function FeatureCard({
   return (
     <Link
       href={`${featureHref(feature.id)}?lang=${locale}`}
-      className="group flex min-h-56 flex-col bg-surface-0 p-5 hover:bg-surface-2/60"
+      className="group grid gap-3 py-5 lg:grid-cols-[0.32fr_0.48fr_0.2fr] lg:items-baseline"
     >
-      <span className="font-mono text-xs text-foreground-subtle">{String(feature.order).padStart(2, "0")}</span>
-      <span className="mt-4 text-xl font-semibold tracking-[-0.02em] text-foreground">{copy.navTitle}</span>
-      <span className="mt-3 flex-1 text-sm leading-relaxed text-foreground-muted">{copy.summary}</span>
-      <span className="mt-5 inline-flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-primary">
+      <span>
+        <span className="block text-xs font-medium uppercase tracking-[0.16em] text-foreground-subtle">{copy.navTitle}</span>
+        <span className="mt-1 block text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
+          {copy.question}
+        </span>
+      </span>
+      <span className="text-sm leading-relaxed text-foreground-muted">{copy.summary}</span>
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-primary lg:justify-self-end">
         {readLabel}
         <ArrowUpRight className="size-4" aria-hidden="true" />
       </span>
     </Link>
+  );
+}
+
+function RoleList({ label, items }: { label: string; items: string[] }) {
+  return (
+    <section>
+      <div className="mb-4 h-px bg-surface-3" aria-hidden="true" />
+      <h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-foreground-subtle">{label}</h3>
+      <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-foreground-muted">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -175,140 +268,197 @@ export function FeaturePage({
 }) {
   const feature = FEATURE_BY_ID[featureId];
   const t = copy.features[featureId];
+  const asset = FEATURE_ASSETS[featureId];
   return (
     <article className="layout-shell max-w-5xl py-12 lg:py-16">
       <Link href={hrefFor(locale, "/docs")} className="text-sm text-foreground-muted hover:text-foreground">
         ← {copy.common.backToDocs}
       </Link>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_18rem]">
-        <div>
-          <p className="font-mono text-sm text-foreground-subtle">{String(feature.order).padStart(2, "0")}</p>
-          <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground sm:text-5xl">
-            {t.title}
-          </h1>
-          <p className="mt-5 max-w-[62ch] text-lg leading-relaxed text-foreground-muted">{t.summary}</p>
-        </div>
-        <aside className="rounded-2xl bg-surface-0 p-5">
-          <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground-subtle">{copy.common.webClient}</p>
-          <p className="mt-2 text-sm leading-relaxed text-foreground-muted">{t.webStatus}</p>
-          <p className="mt-5 text-xs font-medium uppercase tracking-[0.18em] text-foreground-subtle">{copy.common.apiClient}</p>
-          <p className="mt-2 text-sm leading-relaxed text-foreground-muted">{t.apiStatus}</p>
-        </aside>
+      <div className="mt-8 max-w-4xl">
+        <p className="text-sm font-medium uppercase tracking-[0.18em] text-foreground-subtle">{t.navTitle}</p>
+        <h1 className="mt-3 text-3xl font-semibold leading-[1.12] tracking-[-0.03em] text-foreground sm:text-5xl">
+          {t.question}
+        </h1>
+        <p className="mt-5 max-w-[64ch] text-xl font-medium leading-relaxed text-foreground">{t.title}</p>
+        <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-foreground-muted">{t.summary}</p>
       </div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        <section>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.inputTitle}</h2>
+      <section className="mt-10 flex gap-4">
+        <span className="w-0.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+        <div>
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground-subtle">{copy.common.sampleEpisode}</p>
+          <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-foreground">{t.sampleCue}</p>
+        </div>
+      </section>
+
+      {asset ? (
+        <div className="mt-10">
+          <AssetFigure src={asset} alt={t.imageAlt} caption={copy.common.specificationModel} />
+        </div>
+      ) : null}
+
+      <div className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-2">
+        <RoleList label={copy.common.declareLabel} items={t.declared} />
+        <RoleList label={copy.common.systemLabel} items={t.systemDoes} />
+        <RoleList label={copy.common.humanLabel} items={t.humanChooses} />
+        <RoleList label={copy.common.protectedLabel} items={t.protectedItems} />
+      </div>
+
+      <section className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.operationsTitle}</h2>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground-muted">
-            {t.inputs.map((item) => (
+            {t.operations.map((item) => (
               <li key={item} className="flex gap-3">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
-        </section>
-        <section>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.resultTitle}</h2>
-          <p className="mt-4 text-sm leading-relaxed text-foreground-muted">{t.result}</p>
-        </section>
-      </div>
-
-      <section className="mt-12">
-        <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.operationsTitle}</h2>
-        <div className="mt-4 grid gap-3">
-          {t.operations.map((item) => (
-            <p key={item} className="pl-4 text-sm leading-relaxed text-foreground-muted">
-              {item}
-            </p>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-12 rounded-2xl bg-surface-0 p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusPill tone="boundary">{copy.common.boundary}</StatusPill>
-          <StatusPill>{copy.common.specificationModel}</StatusPill>
-        </div>
-        <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-foreground">{t.limitsTitle}</h2>
-        <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground-muted">
-          {t.limits.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-12 grid gap-8 lg:grid-cols-[1fr_1fr]">
-        <div>
-          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{copy.common.evidence}</h2>
-          <p className="mt-4 text-sm leading-relaxed text-foreground-muted">{t.verification}</p>
         </div>
         <div className="rounded-2xl bg-surface-0 p-5">
-          <p className="text-sm font-medium text-foreground">API</p>
-          <ul className="mt-3 space-y-2 font-mono text-xs text-foreground-muted">
-            {feature.apiSurfaces.map((surface) => (
-              <li key={surface}>{surface}</li>
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusPill tone="boundary">{copy.common.boundary}</StatusPill>
+            <StatusPill>{copy.common.specificationModel}</StatusPill>
+          </div>
+          <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-foreground">{t.limitsTitle}</h2>
+          <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground-muted">
+            {t.limits.map((item) => (
+              <li key={item}>{item}</li>
             ))}
           </ul>
-          <ul className="mt-5 space-y-3">
-            {feature.evidence.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} className="inline-flex items-center gap-1 text-sm text-foreground hover:text-primary">
-                  {item.label}
-                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                </a>
-              </li>
-            ))}
-          </ul>
+        </div>
+      </section>
+
+      <section className="mt-12 pt-8">
+        <div className="mb-8 h-px bg-surface-3" aria-hidden="true" />
+        <div className="grid gap-8 lg:grid-cols-[0.42fr_0.58fr]">
+          <div>
+            <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{copy.common.evidence}</h2>
+            <p className="mt-4 text-sm leading-relaxed text-foreground-muted">{t.verification}</p>
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-1">
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground-subtle">{copy.common.webClient}</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground-muted">{t.webStatus}</p>
+              </div>
+              <div>
+                <p className="text-xs font-medium uppercase tracking-[0.18em] text-foreground-subtle">{copy.common.apiClient}</p>
+                <p className="mt-2 text-sm leading-relaxed text-foreground-muted">{t.apiStatus}</p>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-2xl bg-surface-0 p-5">
+            <p className="text-sm font-medium text-foreground">API</p>
+            <ul className="mt-3 space-y-2 font-mono text-xs text-foreground-muted">
+              {feature.apiSurfaces.map((surface) => (
+                <li key={surface}>{surface}</li>
+              ))}
+            </ul>
+            <ul className="mt-5 space-y-3">
+              {feature.evidence.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} className="inline-flex items-center gap-1 text-sm text-foreground hover:text-primary">
+                    {item.label}
+                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
     </article>
   );
 }
 
-function SampleDiagram({ caption }: { caption: string }) {
-  const rows = [
-    { time: "07:00", label: SHARED_SAMPLE.recurring.title, span: "07:00–07:30", x: 70, width: 34, tone: "var(--primary)" },
-    { time: "10:00", label: SHARED_SAMPLE.disruption.title, span: "10:20–11:10", x: 225, width: 58, tone: "var(--warning)" },
-    { time: "11:30", label: SHARED_SAMPLE.deadlineTask.title, span: "11:30–13:00", x: 315, width: 96, tone: "var(--success)" },
-    { time: "13:00", label: SHARED_SAMPLE.fixedEvent.title, span: "13:00–14:00", x: 420, width: 72, tone: "var(--foreground-subtle)" },
-  ];
+function minutes(time: string): number {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+}
+
+function percentInDay(time: string): number {
+  const start = minutes("07:00");
+  const end = minutes("17:00");
+  return ((minutes(time) - start) / (end - start)) * 100;
+}
+
+function spanStyle(start: string, end: string): React.CSSProperties {
+  return {
+    left: `${percentInDay(start)}%`,
+    width: `${percentInDay(end) - percentInDay(start)}%`,
+  };
+}
+
+function TimeStripRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
-    <figure className="overflow-hidden rounded-2xl bg-surface-0">
-      <svg viewBox="0 0 760 330" role="img" aria-label={caption} className="block h-auto w-full">
-        <rect width="760" height="330" fill="var(--surface-0)" />
-        <text x="32" y="42" fill="var(--foreground)" fontSize="18" fontWeight="650">Shared sample day</text>
-        <text x="32" y="66" fill="var(--foreground-subtle)" fontSize="12">Specification model · not production telemetry</text>
-        {["07:00", "09:00", "11:00", "13:00", "15:00", "17:00"].map((tick, index) => {
-          const x = 80 + index * 112;
-          return (
-            <g key={tick}>
-              <line x1={x} x2={x} y1="98" y2="278" stroke="var(--border)" strokeDasharray="3 5" />
-              <text x={x - 18} y="300" fill="var(--foreground-subtle)" fontSize="11" fontFamily="monospace">{tick}</text>
-            </g>
-          );
-        })}
-        {rows.map((row, index) => {
-          const y = 104 + index * 43;
-          return (
-            <g key={row.label}>
-              <text x="32" y={y + 19} fill="var(--foreground-muted)" fontSize="12">{row.time}</text>
-              <rect x={row.x} y={y} width={row.width} height="28" rx="8" fill={row.tone} opacity="0.16" />
-              <rect x={row.x} y={y} width="4" height="28" rx="2" fill={row.tone} />
-              <text x={row.x + 12} y={y + 18} fill="var(--foreground)" fontSize="12" fontWeight="600">{row.label}</text>
-              <text x={row.x + row.width + 8} y={y + 18} fill="var(--foreground-subtle)" fontSize="11" fontFamily="monospace">{row.span}</text>
-            </g>
-          );
-        })}
-        <path d="M 570 116 C 610 116, 600 166, 640 166" fill="none" stroke="var(--primary)" strokeWidth="1.5" markerEnd="url(#arrow)" />
-        <defs>
-          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-            <path d="M0,0 L8,4 L0,8 z" fill="var(--primary)" />
-          </marker>
-        </defs>
-        <text x="586" y="105" fill="var(--foreground-muted)" fontSize="12">slip / reflow</text>
-      </svg>
-      <figcaption className="px-5 py-3 text-sm text-foreground-muted">{caption}</figcaption>
+    <div className="grid gap-2 sm:grid-cols-[8rem_1fr] sm:items-center">
+      <p className="text-xs font-medium text-foreground-muted">{label}</p>
+      <div className="relative h-8 rounded-full bg-surface-2/70">{children}</div>
+    </div>
+  );
+}
+
+function SampleTimeStrip({ copy }: { copy: ProductDocsCopy }) {
+  const t = copy.sample;
+  const label = {
+    recurring: t.facts[2]?.label ?? "Recurring",
+    design: t.facts[3]?.label ?? "Design review",
+    release: t.facts[0]?.label ?? "Release note",
+    fixed: t.facts[1]?.label ?? "Fixed event",
+  };
+  return (
+    <figure className="rounded-2xl bg-surface-0 p-5">
+      <div className="space-y-4" role="img" aria-label={t.imageAlt}>
+        <TimeStripRow label={label.recurring}>
+          <span className="absolute top-2 h-4 rounded-full bg-success/70" style={spanStyle("07:00", "07:30")} />
+        </TimeStripRow>
+        <TimeStripRow label={`${label.design} · ${t.timeLegend.planned}`}>
+          <span
+            className="absolute top-2 h-4 rounded-full"
+            style={{ ...spanStyle("10:00", "11:00"), border: "2px dashed var(--foreground-subtle)" }}
+          />
+        </TimeStripRow>
+        <TimeStripRow label={`${label.design} · ${t.timeLegend.actual}`}>
+          <span className="absolute top-2 h-4 rounded-l-full bg-warning" style={spanStyle("10:20", "10:35")} />
+          <span
+            className="absolute top-2 h-4 bg-warning/45"
+            style={{
+              ...spanStyle("10:35", "10:45"),
+              backgroundImage: "repeating-linear-gradient(135deg, var(--warning) 0 2px, transparent 2px 7px)",
+            }}
+          />
+          <span className="absolute top-2 h-4 rounded-r-full bg-warning" style={spanStyle("10:45", "11:10")} />
+        </TimeStripRow>
+        <TimeStripRow label={`${label.release} · ${t.timeLegend.movable}`}>
+          <span
+            className="absolute top-2 h-4 rounded-full"
+            style={{ ...spanStyle("11:00", "12:30"), border: "2px dashed var(--primary)" }}
+          />
+          <span className="absolute top-2 h-4 rounded-full bg-primary/85" style={spanStyle("11:10", "12:40")} />
+        </TimeStripRow>
+        <TimeStripRow label={`${label.fixed} · ${t.timeLegend.fixed}`}>
+          <span className="absolute top-2 h-4 rounded-full bg-foreground" style={spanStyle("13:00", "14:00")} />
+        </TimeStripRow>
+        <div className="relative h-6 sm:ml-32">
+          {["07:00", "09:00", "11:00", "13:00", "15:00", "17:00"].map((tick) => (
+            <span
+              key={tick}
+              className="absolute -translate-x-1/2 font-mono text-[11px] text-foreground-subtle"
+              style={{ left: `${percentInDay(tick)}%` }}
+            >
+              {tick}
+            </span>
+          ))}
+          <span className="absolute inset-y-0 right-0 w-0.5 bg-danger" aria-hidden="true" />
+        </div>
+      </div>
+      <figcaption className="mt-4 text-sm text-foreground-muted">{t.diagramCaption}</figcaption>
     </figure>
   );
 }
@@ -319,37 +469,60 @@ export function DocsSamplePage({ copy }: { copy: ProductDocsCopy }) {
     <article className="layout-shell max-w-5xl py-12 lg:py-16">
       <h1 className="text-4xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">{t.title}</h1>
       <p className="mt-5 max-w-[66ch] text-lg leading-relaxed text-foreground-muted">{t.lead}</p>
+
+      <section className="mt-10">
+        <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.factsTitle}</h2>
+        <dl className="mt-5 grid gap-4 md:grid-cols-2">
+          {t.facts.map((fact) => (
+            <div key={fact.label} className="flex gap-3">
+              <span className="w-0.5 shrink-0 rounded-full bg-primary/60" aria-hidden="true" />
+              <div>
+                <dt className="text-sm font-semibold text-foreground">{fact.label}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-foreground-muted">{fact.value}</dd>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <div className="mt-10">
-        <SampleDiagram caption={t.diagramCaption} />
+        <SampleTimeStrip copy={copy} />
       </div>
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        <DocList title={t.inputTitle} items={t.inputs} />
-        <DocList title={t.interpretationTitle} items={t.interpretation} />
-      </div>
-      <div className="mt-10">
-        <DocList title={t.resultTitle} items={t.result} />
-      </div>
-      <section className="mt-10 rounded-2xl bg-surface-0 p-5">
-        <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.boundaryTitle}</h2>
-        <p className="mt-3 text-sm leading-relaxed text-foreground-muted">{t.boundary}</p>
+
+      <section className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.momentsTitle}</h2>
+        <ol className="mt-7 space-y-7">
+          {t.moments.map((moment) => (
+            <li key={`${moment.time}-${moment.title}`} className="relative grid gap-2 pl-5 sm:grid-cols-[7rem_1fr] sm:gap-6">
+              <span className="absolute inset-y-0 left-0 w-px bg-surface-3" aria-hidden="true" />
+              <p className="font-mono text-sm text-foreground-subtle">{moment.time}</p>
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">{moment.title}</h3>
+                <p className="mt-1 max-w-[64ch] text-sm leading-relaxed text-foreground-muted">{moment.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="mt-12 grid gap-10 lg:grid-cols-2">
+        <div>
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.invariantTitle}</h2>
+          <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground-muted">
+            {t.invariants.map((item) => (
+              <li key={item} className="flex gap-3">
+                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="rounded-2xl bg-surface-0 p-5">
+          <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.boundaryTitle}</h2>
+          <p className="mt-3 text-sm leading-relaxed text-foreground-muted">{t.boundary}</p>
+        </div>
       </section>
     </article>
-  );
-}
-
-function DocList({ title, items }: { title: string; items: string[] }) {
-  return (
-    <section>
-      <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{title}</h2>
-      <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground-muted">
-        {items.map((item) => (
-          <li key={item} className="flex gap-3">
-            <span className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-            <span>{item}</span>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

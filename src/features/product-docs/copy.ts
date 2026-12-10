@@ -2,12 +2,14 @@ import type { FeatureId, ProductDocsLocale } from "./model";
 
 export type FeatureCopy = {
   navTitle: string;
+  question: string;
   title: string;
   summary: string;
-  inputTitle: string;
-  inputs: string[];
-  resultTitle: string;
-  result: string;
+  sampleCue: string;
+  declared: string[];
+  systemDoes: string[];
+  humanChooses: string[];
+  protectedItems: string[];
   operationsTitle: string;
   operations: string[];
   limitsTitle: string;
@@ -33,11 +35,15 @@ export type ProductDocsCopy = {
     eyebrow: string;
     title: string;
     lead: string;
-    differenceTitle: string;
-    difference: string;
-    flowTitle: string;
-    flowSteps: string[];
+    sampleTitle: string;
+    sampleFacts: Array<{ label: string; value: string }>;
+    causalityTitle: string;
+    causality: string[];
+    rolesTitle: string;
+    roles: Array<{ label: string; title: string; body: string }>;
     featureIndexTitle: string;
+    featureIndexLead: string;
+    groups: Array<{ title: string; question: string }>;
     sampleCta: string;
     availabilityCta: string;
     apiCta: string;
@@ -46,14 +52,22 @@ export type ProductDocsCopy = {
   sample: {
     title: string;
     lead: string;
-    inputTitle: string;
-    inputs: string[];
-    interpretationTitle: string;
-    interpretation: string[];
-    resultTitle: string;
-    result: string[];
+    factsTitle: string;
+    facts: Array<{ label: string; value: string }>;
+    momentsTitle: string;
+    moments: Array<{ time: string; title: string; body: string }>;
+    invariantTitle: string;
+    invariants: string[];
+    timeLegend: {
+      planned: string;
+      actual: string;
+      movable: string;
+      fixed: string;
+      deadline: string;
+    };
     boundaryTitle: string;
     boundary: string;
+    imageAlt: string;
     diagramCaption: string;
   };
   availability: {
@@ -82,6 +96,11 @@ export type ProductDocsCopy = {
     verifiedPath: string;
     boundary: string;
     readFeature: string;
+    declareLabel: string;
+    systemLabel: string;
+    humanLabel: string;
+    protectedLabel: string;
+    sampleEpisode: string;
   };
   features: Record<FeatureId, FeatureCopy>;
 };
@@ -90,7 +109,7 @@ export const productDocsCopy: Record<ProductDocsLocale, ProductDocsCopy> = {
   en: {
     metadata: {
       title: "Tastile product documentation",
-      description: "What Tastile accepts, schedules, executes, and re-places — with current client and availability boundaries.",
+      description: "How declared work, real execution, and future time placement stay connected — with current client and availability boundaries.",
     },
     nav: {
       docs: "Docs",
@@ -100,143 +119,239 @@ export const productDocsCopy: Record<ProductDocsLocale, ProductDocsCopy> = {
     },
     index: {
       eyebrow: "Product documentation",
-      title: "Declare work once. Let time placement stay inspectable.",
+      title: "When the morning slips, what moves — and what is protected?",
       lead:
-        "Tastile is not just a ToDo list or a calendar. It stores work as executable scheduling input, materializes placements, tracks execution, and can re-place future occurrences when reality diverges.",
-      differenceTitle: "How it differs",
-      difference:
-        "A ToDo list records intent. A calendar records fixed time. Tastile connects the two: duration, recurrence, constraints, priority, execution state, and reflow history remain linked instead of being copied by hand.",
-      flowTitle: "The supported mental model",
-      flowSteps: [
-        "Declare the task and time constraints.",
-        "Generate occurrences for one-time or recurring sources.",
-        "Place executable time blocks on the timeline.",
-        "Start, pause, resume, or finish execution where the client exposes it.",
-        "Preview or apply reflow when planned and actual time diverge.",
+        "Tastile keeps declared work, fixed time, execution records, and future placement connected. Instead of copying tasks into a calendar by hand, it shows which time blocks can move and which must not.",
+      sampleTitle: "One Friday morning, four facts",
+      sampleFacts: [
+        { label: "Release note draft", value: "90 minutes · due Friday 17:00" },
+        { label: "Customer call", value: "fixed · 13:00–14:00" },
+        { label: "Review practice", value: "Tue / Thu 07:00 · 30 minutes" },
+        { label: "Design review", value: "planned 10:00–11:00 · actual 10:20–11:10" },
       ],
-      featureIndexTitle: "Public feature pages",
-      sampleCta: "Read the end-to-end sample",
+      causalityTitle: "The causal chain Tastile preserves",
+      causality: [
+        "At 10:20, the design review starts late. The planned 10:00–11:00 shape no longer matches reality.",
+        "The execution record keeps start, pause, resume, and finish instead of overwriting the plan.",
+        "The release note draft can move as one 90-minute block from 11:00–12:30 to 11:10–12:40.",
+        "The customer call remains fixed at 13:00–14:00, and the 17:00 deadline remains visible.",
+      ],
+      rolesTitle: "Who decides what",
+      roles: [
+        {
+          label: "You declare",
+          title: "Meaning and constraints",
+          body: "Duration, deadline, recurrence, priority, fixed time, and the work that must happen.",
+        },
+        {
+          label: "Tastile arranges",
+          title: "Executable time structure",
+          body: "Occurrences and movable placements are materialized in time without hiding fixed constraints.",
+        },
+        {
+          label: "You act",
+          title: "Execution and exceptions",
+          body: "Where the client exposes it, you start, finish, inspect previews, or make manual placement decisions.",
+        },
+        {
+          label: "Tastile protects",
+          title: "Facts that must not be rewritten",
+          body: "Fixed commitments, recorded execution, active or detached placements, and manual overrides are not silently erased.",
+        },
+      ],
+      featureIndexTitle: "Read by question, not by API surface",
+      featureIndexLead:
+        "Each page uses the same sample to answer one question. API contracts and verification evidence are reference material, not the order in which the product should be understood.",
+      groups: [
+        { title: "Shape time", question: "How do declared constraints become placements?" },
+        { title: "Live with reality", question: "What happens when execution diverges from the plan?" },
+        { title: "Connect and verify", question: "How can clients inspect the same contract?" },
+      ],
+      sampleCta: "Follow the sample hour by hour",
       availabilityCta: "Check implementation and availability",
       apiCta: "Open the API reference",
       evidenceNote:
-        "Each page separates the meaning of the API contract from the current Web client surface. A feature is not described as operable merely because the schema contains it.",
+        "Implementation status, verification evidence, client connection, and product availability are deliberately separated.",
     },
     sample: {
-      title: "One concrete scheduling sample",
+      title: "One slip, one protected day",
       lead:
-        "This sample is a specification model used consistently across the public diagrams. It is not presented as a captured production account or as a measured execution result.",
-      inputTitle: "Input",
-      inputs: [
-        "Release note draft: 90 minutes, due Friday at 17:00.",
-        "Customer call: fixed at 13:00–14:00.",
-        "Review practice: recurring on Tuesday and Thursday at 07:00 for 30 minutes.",
-        "Design review: planned for 10:00–11:00, but actually ran 10:20–11:10.",
+        "This specification model follows one concrete day. It is not a production screenshot or measured telemetry; it exists so the same causal example can explain constraints, placement, execution, and reflow without changing numbers halfway through.",
+      factsTitle: "Declared facts",
+      facts: [
+        { label: "Release note draft", value: "90 minutes · due Friday 17:00 · initially placed 11:00–12:30" },
+        { label: "Customer call", value: "fixed · 13:00–14:00" },
+        { label: "Review practice", value: "recurring source · Tue / Thu 07:00 · 30 minutes" },
+        { label: "Design review", value: "planned 10:00–11:00 · actual 10:20–11:10" },
       ],
-      interpretationTitle: "What Tastile keeps linked",
-      interpretation: [
-        "The deadline task remains connected to its required duration and placement candidates.",
-        "The fixed event occupies time that flexible work cannot silently reuse.",
-        "The recurring source generates repeated occurrences without duplicating the task definition.",
-        "The slipped execution becomes evidence for re-evaluating future placements rather than overwriting history.",
+      momentsTitle: "What happens in order",
+      moments: [
+        {
+          time: "07:00",
+          title: "A repeated obligation appears",
+          body: "Review practice occurs for 30 minutes. The occurrence belongs to one recurring source rather than being a copied task.",
+        },
+        {
+          time: "10:00",
+          title: "The plan expects the design review",
+          body: "The day reserves 10:00–11:00. The release note draft is expected to use the following open time, 11:00–12:30.",
+        },
+        {
+          time: "10:20",
+          title: "Reality starts late",
+          body: "The design review actually starts at 10:20. The original plan remains visible as a plan instead of being overwritten.",
+        },
+        {
+          time: "10:35–10:45",
+          title: "The interruption is part of the record",
+          body: "The execution pauses for ten minutes and resumes. This is evidence about what happened, not noise to hide.",
+        },
+        {
+          time: "11:10",
+          title: "Future movable work shifts",
+          body: "The release note draft moves as a whole 90-minute block to 11:10–12:40. Its duration and deadline remain unchanged.",
+        },
+        {
+          time: "13:00",
+          title: "Fixed time stays fixed",
+          body: "The customer call still occupies 13:00–14:00. Reflow does not treat it as flexible empty space.",
+        },
+        {
+          time: "17:00",
+          title: "The deadline remains inspectable",
+          body: "The shifted 90-minute block can still be evaluated against the Friday 17:00 deadline.",
+        },
       ],
-      resultTitle: "Expected behavior in the model",
-      result: [
-        "Before the slip, the deadline work can occupy open morning time around the fixed call.",
-        "After the slip, future auto-managed placements can be re-evaluated through reflow.",
-        "Detached, executing, or manually overridden placements are protected rather than rewritten silently.",
+      invariantTitle: "What the example must not distort",
+      invariants: [
+        "The release note draft is always 90 minutes; it is moved, not shrunk.",
+        "The customer call is fixed in both the planned and re-placed day.",
+        "The pause is a real interval inside the execution record, not a decorative state label.",
+        "The example explains specification-level behavior; it does not claim that every client exposes every operation.",
       ],
+      timeLegend: {
+        planned: "planned",
+        actual: "actual",
+        movable: "movable",
+        fixed: "fixed",
+        deadline: "deadline",
+      },
       boundaryTitle: "Verification boundary",
       boundary:
-        "The diagram explains the contract-level behavior. Web UI coverage currently proves narrower paths such as creation, display, start, and selected recurring flows; advanced condition editing and pause/resume are not presented as generally operable Web UI.",
-      diagramCaption: "Specification model: one sample across input, placement, execution, and reflow.",
+        "The model explains contract-level behavior. Web UI coverage currently proves narrower paths such as creation, display, start, and selected recurring flows; advanced condition editing and pause/resume are not presented as generally operable Web UI.",
+      imageAlt: "Proportional time diagram of the shared sample across declaration, execution, and reflow.",
+      diagramCaption: "Specification model: one shared sample with true time proportions.",
     },
     availability: {
       title: "Implementation and availability",
       lead:
-        "Implementation status, client connection, verification evidence, and product availability are separate facts. This page is the public boundary for what can be claimed today.",
-      matrixTitle: "Feature status matrix",
+        "Implementation status, client connection, verification evidence, and product availability are separate facts. This page keeps those distinctions visible rather than treating an API schema as proof that a user-facing service is generally available.",
+      matrixTitle: "Feature evidence matrix",
       columns: {
         feature: "Feature",
         meaning: "Meaning",
         web: "Web client",
-        api: "API / client",
+        api: "API contract",
         evidence: "Evidence",
       },
-      publicTitle: "Current public provision boundary",
+      publicTitle: "What is public here",
       publicItems: [
-        "These product documents are public static content and do not require sign-in, Core API availability, or a database connection.",
-        "The authenticated Web application remains a separate surface. Its routes and data are not removed or replaced by the public site.",
-        "Sign-up can be constrained by invitation or capacity policy. These docs do not claim unrestricted general availability.",
-        "The downloadable native clients are shown only through their current distribution channels; unavailable stores are marked as unavailable rather than linked as live downloads.",
-        "Paid checkout is not promised by these documents. Existing billing and legal pages remain available for the surfaces that already use them.",
+        "The public docs, sample, and availability pages are static documentation and do not require a Core API or database connection.",
+        "The API reference describes contracts exposed by the repository; it does not by itself prove service availability or signup eligibility.",
+        "Authenticated app routes and valid distribution links are preserved, but unpublished or conditional channels are not presented as generally available.",
+        "Operational status, signup limits, billing, and production usage conditions must be checked separately before making availability claims.",
       ],
-      maintenanceTitle: "Maintenance responsibility",
+      maintenanceTitle: "Maintenance rule",
       maintenanceBody:
-        "The product-docs owner must update these pages whenever the OpenAPI contract, Web client wiring, distribution channel, sign-up policy, or verification boundary changes. Unverified paths stay marked as boundaries instead of being promoted by documentation alone.",
-      maintenanceLink: "Read the maintenance policy",
+        "Update these pages when the public contract, verified Web behavior, distribution route, or availability boundary changes. Evidence links should point to stable public sources rather than private issues or local-only files.",
+      maintenanceLink: "Read the maintenance procedure",
     },
     common: {
       webClient: "Web client",
-      apiClient: "API / client",
+      apiClient: "API contract",
       evidence: "Evidence",
-      backToDocs: "Back to product docs",
+      backToDocs: "Back to docs",
       specificationModel: "Specification model",
       verifiedPath: "Verified path",
       boundary: "Boundary",
-      readFeature: "Read feature",
+      readFeature: "Read the answer",
+      declareLabel: "You declare",
+      systemLabel: "Tastile does",
+      humanLabel: "You choose",
+      protectedLabel: "Protected",
+      sampleEpisode: "In the shared sample",
     },
     features: {
       "task-constraints": {
-        navTitle: "Tasks and constraints",
-        title: "Declare tasks with time constraints",
+        navTitle: "Task constraints",
+        question: "What must be true before work can be placed?",
+        title: "A task becomes schedulable when its time facts are explicit",
         summary:
-          "A task can carry more than a title: duration, temporal boundaries, priority, splitting rules, and scheduling conditions become input to placement.",
-        inputTitle: "Concrete input",
-        inputs: [
-          "Title and optional description, color, icon, and external identity.",
-          "Required duration such as 90 minutes.",
-          "Temporal values such as release, due, fixed start, or fixed end where the contract supports them.",
-          "Split policy, priority, occurrence window, and active conditions for source-based scheduling.",
+          "Tastile treats duration, deadline, priority, recurrence, and fixed-time relationships as scheduling input, not as notes attached to a task title.",
+        sampleCue:
+          "The release note draft is not merely a title. It carries a 90-minute requirement and a Friday 17:00 deadline, so a placement can be evaluated instead of guessed.",
+        declared: [
+          "A concrete duration, such as 90 minutes.",
+          "A deadline or time boundary, such as Friday 17:00.",
+          "Priority, recurrence, fixed commitments, and split policy where supported.",
         ],
-        resultTitle: "Result",
-        result:
-          "The system stores a schedulable definition rather than a plain checklist row. Later occurrence generation, placement, execution, and reflow can refer to the same source instead of re-entering intent.",
-        operationsTitle: "Operations and examples",
+        systemDoes: [
+          "Keeps those facts attached to the work while placements are generated or re-evaluated.",
+          "Uses fixed time as occupied time rather than as a movable suggestion.",
+        ],
+        humanChooses: [
+          "Which constraints describe the work honestly.",
+          "Whether a placement or override is acceptable when the client exposes that decision.",
+        ],
+        protectedItems: [
+          "The meaning of the original requirement must survive later reflow.",
+          "A deadline is a constraint to evaluate, not a cosmetic label.",
+        ],
+        operationsTitle: "Current operations and examples",
         operations: [
-          "Web quick create can submit basic task and recurring input.",
-          "API clients can create tiles or source tiles through command endpoints.",
-          "The sample deadline task is “Release note draft”, 90 minutes, due Friday at 17:00.",
+          "Web quick create covers basic task creation and schedule wiring.",
+          "API clients can create tiles and source tiles with richer contract fields.",
+          "The shared deadline example is the release note draft.",
         ],
         limitsTitle: "Limits",
         limits: [
-          "Not every control visible in an editing experiment is wired to submission.",
-          "Advanced condition trees, scope windows, and some split behavior remain API-level or partially verified rather than general Web UI operations.",
+          "Advanced condition editing is not uniformly exposed in the Web UI.",
+          "A field in the API schema is not automatically proof that the same editing surface exists in every client.",
         ],
-        webStatus: "Basic creation and selected detail editing are implemented; advanced constraint authoring is uneven.",
-        apiStatus: "Tile, plan, and source-tile command contracts are public in OpenAPI and typed in the Web client.",
-        verification: "Public evidence includes round-trip tests, wire-shape unit tests, and OpenAPI. Schema presence alone is not treated as proof of UI availability.",
-        imageAlt: "Diagram of task inputs becoming a schedulable source definition.",
+        webStatus: "Basic creation and scheduling paths are implemented and covered; advanced constraint editing is narrower.",
+        apiStatus: "Tile and source-tile commands expose the public contract for constraint-bearing work.",
+        verification: "Public Playwright coverage includes task-definition round trips and schedule wiring; known gaps remain explicit.",
+        imageAlt: "Diagram of declared constraints becoming concrete time blocks.",
       },
       "recurring-generation": {
         navTitle: "Recurring generation",
-        title: "Generate repeated occurrences from one source",
+        question: "How can repetition stay one definition instead of many copies?",
+        title: "A recurring source generates occurrences without duplicating intent",
         summary:
-          "A recurring source describes the repeating rule once. Tastile materializes occurrences and placements from that source instead of copying the task by hand.",
-        inputTitle: "Concrete input",
-        inputs: [
-          "Cadence such as weekly Tuesday / Thursday at 07:00.",
-          "Duration such as 30 minutes.",
-          "Start horizon, end horizon, weekday mask, interval, excluded dates, or active conditions where supported.",
-          "A split policy when a long requirement may be divided.",
+          "Tastile keeps the repeating rule as one source and materializes individual occurrences from it, preserving the relationship between the source and its future instances.",
+        sampleCue:
+          "Review practice is Tuesday / Thursday at 07:00 for 30 minutes. Each occurrence can appear in the day while the rule remains one definition.",
+        declared: [
+          "Cadence, duration, horizon, weekday mask, exclusions, or active conditions where supported.",
+          "A split policy when a longer requirement may be divided.",
         ],
-        resultTitle: "Result",
-        result:
-          "Occurrences keep their relationship to the source. Updating the source can re-evaluate future occurrences while preserving historical placement identity.",
-        operationsTitle: "Operations and examples",
+        systemDoes: [
+          "Generates occurrences from the recurring source.",
+          "Keeps occurrences linked back to their source so future re-evaluation does not rewrite history by copying.",
+        ],
+        humanChooses: [
+          "Whether the repetition describes a real ongoing commitment.",
+          "How far advanced recurrence rules should be edited in the current client surface.",
+        ],
+        protectedItems: [
+          "Historical occurrence identity is not the same thing as the future rule.",
+          "Generated occurrences must not be presented as manually copied tasks.",
+        ],
+        operationsTitle: "Current operations and examples",
         operations: [
           "Web quick create covers basic weekly recurring creation.",
           "API clients create and read recurring source tiles and generated instances.",
-          "The sample recurring source is “Review practice”, Tuesday / Thursday 07:00, 30 minutes.",
+          "The shared recurring source is Review practice.",
         ],
         limitsTitle: "Limits",
         limits: [
@@ -250,134 +365,170 @@ export const productDocsCopy: Record<ProductDocsLocale, ProductDocsCopy> = {
       },
       "time-placement": {
         navTitle: "Time placement",
-        title: "Turn constraints into inspectable time blocks",
+        question: "Where can the work fit without hiding the reasoning?",
+        title: "Placement turns constraints into inspectable time blocks",
         summary:
-          "Placement connects abstract work to concrete time. Tastile keeps placements readable on a timeline instead of hiding the result inside a black-box recommendation.",
-        inputTitle: "Concrete input",
-        inputs: [
-          "Required duration and priority.",
-          "Fixed events that already occupy time.",
-          "Generated occurrences from recurring or one-time sources.",
-          "Schedule draft operations when a client composes or evaluates placement before publication.",
+          "Placement connects abstract work to concrete time. Tastile keeps the result visible on a timeline instead of hiding it inside a black-box recommendation.",
+        sampleCue:
+          "Before the slip, the release note draft can occupy 11:00–12:30. After the design review finishes at 11:10, the same 90-minute block is expected at 11:10–12:40.",
+        declared: [
+          "Required duration, priority, constraints, and existing fixed commitments.",
+          "A scheduling horizon or draft context where the client exposes one.",
         ],
-        resultTitle: "Result",
-        result:
-          "A placement appears as an executable time block. The timeline can show what is planned while preserving the link back to its source.",
-        operationsTitle: "Operations and examples",
+        systemDoes: [
+          "Materializes placements and timeline blocks from executable scheduling input.",
+          "Keeps planned placement distinct from the execution record.",
+        ],
+        humanChooses: [
+          "Whether to accept, inspect, or manually adjust a placement where that operation exists.",
+          "Which draft or preview should be applied rather than treating every generated result as final.",
+        ],
+        protectedItems: [
+          "Fixed events are occupied time, not flexible space.",
+          "The length of a movable block must not be distorted merely to make a diagram fit.",
+        ],
+        operationsTitle: "Current operations and examples",
         operations: [
-          "The Web dashboard can display created tiles on the timeline.",
-          "API clients can read placements and timeline state.",
-          "In the sample, the deadline work uses open morning time around the fixed 13:00 customer call.",
+          "Timeline display is covered publicly.",
+          "Schedule draft APIs are exposed at the contract/client level.",
+          "The shared movable block is the release note draft.",
         ],
         limitsTitle: "Limits",
         limits: [
-          "Placement visibility does not mean every solver or draft operation is exposed as a polished Web control.",
-          "The exact placement is conditional on current data; documentation examples are models, not guaranteed solver output.",
+          "The public explanation must distinguish generated drafts, applied placements, and execution records.",
+          "Not every placement operation exposed by the API is equally available in the Web UI.",
         ],
-        webStatus: "Timeline display and selected schedule composition surfaces are implemented.",
-        apiStatus: "Placement, timeline, and schedule-draft contracts are typed and publicly documented.",
-        verification: "Public evidence includes timeline display coverage plus typed schedule-draft client tests.",
-        imageAlt: "Diagram of constraints becoming placed time blocks on a day timeline.",
+        webStatus: "Timeline display and selected schedule wiring are implemented; richer placement operations vary by surface.",
+        apiStatus: "Placements, timeline reads, and schedule drafts are public contract surfaces.",
+        verification: "Timeline display and related quick-create paths have public Playwright coverage.",
+        imageAlt: "Diagram of movable and fixed time blocks on a proportional timeline.",
       },
       "execution-lifecycle": {
-        navTitle: "Execution",
-        title: "Start, interrupt, resume, and finish work",
+        navTitle: "Execution lifecycle",
+        question: "What actually happened when the plan met reality?",
+        title: "Execution records preserve the difference between plan and fact",
         summary:
-          "Execution is a lifecycle rather than a checkbox. Events record what happened, while current state is derived instead of stored as a fragile flag.",
-        inputTitle: "Concrete input",
-        inputs: [
-          "A placed tile ready to start.",
-          "A start command with client-observed time.",
-          "Pause, resume, or finish commands where the client exposes them.",
-          "Completion or interruption evidence used by later reads.",
+          "Start, pause, resume, and finish are facts about execution. Tastile uses them to keep the recorded past distinct from the original plan.",
+        sampleCue:
+          "The design review was planned for 10:00–11:00, but actually ran 10:20–11:10 with a pause from 10:35 to 10:45.",
+        declared: [
+          "The planned block and the work being executed.",
+          "Client-specific execution actions when the user chooses them.",
         ],
-        resultTitle: "Result",
-        result:
-          "The execution record can be read back with its basis, lifecycle transitions, and relationship to the placement that started it.",
-        operationsTitle: "Operations and examples",
+        systemDoes: [
+          "Records lifecycle events as facts rather than overwriting the plan.",
+          "Makes the difference between planned and actual time available for later re-evaluation.",
+        ],
+        humanChooses: [
+          "When to start or finish where those actions are exposed.",
+          "How to handle interruptions in clients that expose pause or resume.",
+        ],
+        protectedItems: [
+          "The original plan and the actual execution are separate facts.",
+          "A pause interval is time inside the record, not a decorative badge.",
+        ],
+        operationsTitle: "Current operations and examples",
         operations: [
-          "The Web UI exposes a supported start path for placed work.",
-          "The API exposes pause, resume, finish, execution read, and execution-basis read endpoints.",
-          "Completion of a tile is a separate lifecycle operation from simply editing the schedule.",
+          "Start and finish paths are covered in Web-facing flows.",
+          "Pause and resume exist in the API lifecycle but have narrower Web UI coverage.",
+          "The shared execution example is the design review slip.",
         ],
         limitsTitle: "Limits",
         limits: [
-          "Pause and resume are API capabilities, but the current Web execution panel does not expose the full out-of-order state machine.",
-          "Public docs therefore do not present pause/resume as generally operable Web UI even though the contract exists.",
+          "The existence of pause/resume in the contract must not be presented as proof of complete Web UI operability.",
+          "A state diagram that ignores time proportions cannot explain the temporal meaning of the sample.",
         ],
-        webStatus: "Start and selected execution display paths are implemented; full pause/resume UI is a known boundary.",
-        apiStatus: "Start, pause, resume, finish, execution read, and basis read are part of the public v1 contract.",
-        verification: "Execution coverage exists, and the pause/resume known-gap spec explicitly records the current UI boundary.",
-        imageAlt: "State diagram of execution moving through start, pause, resume, and finish.",
+        webStatus: "Selected execution paths are implemented and covered; pause/resume remain a known narrower boundary.",
+        apiStatus: "Start, pause, resume, and finish commands are public contract surfaces.",
+        verification: "Execution coverage is public, and known-gap specs identify the pause/resume Web UI boundary.",
+        imageAlt: "Proportional execution timeline with planned time, actual time, and pause interval distinguished.",
       },
       replanning: {
         navTitle: "Replanning",
-        title: "Re-place future work when reality diverges",
+        question: "What may move after the slip — and what must stay protected?",
+        title: "Reflow re-evaluates future movable placements without rewriting the past",
         summary:
-          "When a plan slips, Tastile can re-evaluate affected future placements through reflow while protecting execution, detached, or manually overridden rows.",
-        inputTitle: "Concrete input",
-        inputs: [
-          "A source tile whose future occurrences need re-evaluation.",
-          "A target window for reflow.",
-          "The expected source revision for optimistic concurrency.",
-          "Optional dry-run preview before applying the change.",
+          "When reality diverges, Tastile can preview or apply reflow for future auto-managed placements while preserving fixed time, recorded execution, and protected placement decisions.",
+        sampleCue:
+          "After the design review finishes at 11:10, the release note draft moves from 11:00–12:30 to 11:10–12:40. The customer call remains fixed at 13:00–14:00.",
+        declared: [
+          "The source or placements that are eligible for re-evaluation.",
+          "The user decision to preview or apply a reflow where that operation exists.",
         ],
-        resultTitle: "Result",
-        result:
-          "Affected auto-managed future placements can close and be replaced. Historical or protected placements are not silently rewritten.",
-        operationsTitle: "Operations and examples",
+        systemDoes: [
+          "Re-evaluates future auto-managed placements against current constraints and recorded reality.",
+          "Keeps protected placements outside the silent rewrite set.",
+        ],
+        humanChooses: [
+          "Whether to inspect a preview before applying changes.",
+          "Whether manual overrides should remain authoritative where the client supports them.",
+        ],
+        protectedItems: [
+          "Fixed commitments, active execution, detached placements, and manual overrides are not silently rewritten.",
+          "Reflow changes future placement, not the historical execution record.",
+        ],
+        operationsTitle: "Current operations and examples",
         operations: [
-          "API clients can preview reflow without writing, then apply it against the current revision.",
-          "The Web client contains typed reflow helpers, including one revision retry for stale previews.",
-          "In the sample, a 20-minute late start and 10-minute overrun are the reason to re-evaluate later placements.",
+          "Reflow and dry-run preview are public API surfaces.",
+          "The Web client includes a reflow client surface, but operability must be checked separately from contract existence.",
+          "The shared reflow example moves only the movable release note block.",
         ],
         limitsTitle: "Limits",
         limits: [
-          "A documented reflow helper is not the same as a complete end-user control surface.",
-          "Manual overrides and detached placements intentionally limit what automation may change.",
+          "Reflow is not a promise that every future conflict disappears; it is a bounded re-evaluation mechanism.",
+          "Preview and apply are different operations and must not be collapsed in the explanation.",
         ],
-        webStatus: "Typed client support exists; broad user-facing reflow control remains narrower than the API capability.",
-        apiStatus: "Apply and faithful dry-run reflow endpoints are public and revision-checked.",
-        verification: "Public client tests cover endpoint shape, dry-run behavior, and stale-revision retry boundaries.",
-        imageAlt: "Before and after diagram of a slipped execution causing future placements to move.",
+        webStatus: "Reflow client code exists and related placement behavior is covered; exact user-facing operation boundaries remain explicit.",
+        apiStatus: "Reflow and dry-run preview are public contract surfaces.",
+        verification: "Placement priority coverage and public client code provide evidence for the bounded behavior.",
+        imageAlt: "Before-and-after proportional timeline showing movable work shifting while fixed time remains unchanged.",
       },
       "api-clients": {
         navTitle: "API and clients",
-        title: "Use the same contract from Web, CLI, and API clients",
+        question: "How can another client inspect the same contract without guessing?",
+        title: "The API exposes the scheduling model as a public contract",
         summary:
-          "The Web app is a thin client over the v1 API. Public OpenAPI, generated types, sync reads, and the API reference keep integration inspectable.",
-        inputTitle: "Concrete input",
-        inputs: [
-          "Authenticated v1 API requests with the required read or write scope.",
-          "Command envelopes with idempotency keys and client-observed time.",
-          "Read endpoints for sync snapshots, streams, tiles, placements, and executions.",
-          "Generated OpenAPI types for client implementation.",
+          "Tastile's API and generated types let clients inspect the same command and read model surfaces. The contract is evidence of capability, not automatic proof of service availability.",
+        sampleCue:
+          "The same release note, fixed call, recurring source, execution record, and reflow example can be traced through public contract and client-code evidence.",
+        declared: [
+          "A client integration purpose and the contract surfaces it needs.",
+          "Environment-specific connection and authentication details outside the static public docs.",
         ],
-        resultTitle: "Result",
-        result:
-          "Clients can implement the same domain behavior without bypassing the command/event contract or connecting directly to the database.",
-        operationsTitle: "Operations and examples",
+        systemDoes: [
+          "Publishes OpenAPI contract surfaces and generated types in the repository.",
+          "Separates command surfaces, read models, sync reads, and client implementation evidence.",
+        ],
+        humanChooses: [
+          "Which client surface is appropriate for the desired operation.",
+          "Whether the current service and signup conditions actually permit use.",
+        ],
+        protectedItems: [
+          "API schema existence is not service availability.",
+          "Client connection, verification, and product availability remain separate facts.",
+        ],
+        operationsTitle: "Current operations and examples",
         operations: [
-          "The API reference remains available at /docs/api in the application deployment.",
-          "The static product docs explain usage; they do not replace the machine-oriented API reference.",
-          "The Web repository contains generated types and narrow client helpers for scheduling, execution, sync, and reflow.",
+          "OpenAPI documentation and generated types are public repository artifacts.",
+          "Read and sync endpoints are visible as contract surfaces.",
+          "The docs link evidence directly to public source files and public E2E coverage.",
         ],
         limitsTitle: "Limits",
         limits: [
-          "The interactive API reference depends on the application API route and is not part of the static offline docs.",
-          "API access requires authentication and scope; these docs do not publish credentials or private endpoints.",
+          "Static documentation cannot prove current production uptime or account eligibility.",
+          "Generated types are implementation evidence, not permission to use a hosted service.",
         ],
-        webStatus: "The Web app consumes the v1 contract and keeps generated types in the repository.",
-        apiStatus: "OpenAPI is the public machine-readable contract; access still depends on the deployed authentication policy.",
-        verification: "Generated types, read API tests, and the public OpenAPI repository form the evidence chain.",
-        imageAlt: "Diagram of Web, CLI, and API clients sharing the v1 contract.",
+        webStatus: "The Web repository contains generated types and client implementations for the public contract surfaces.",
+        apiStatus: "OpenAPI, sync, and read-model routes are public contract surfaces.",
+        verification: "Public generated types and read API coverage are linked as repository evidence.",
+        imageAlt: "Contract and client evidence map for the public API.",
       },
     },
   },
   ja: {
     metadata: {
       title: "Tastile プロダクトドキュメント",
-      description: "Tastile が受け取る入力、時間配置、実行、再配置と、現在のクライアント・提供境界を説明します。",
+      description: "宣言した仕事、実行の事実、将来の時間配置がどのようにつながるかを、現在のクライアント境界と提供条件と分けて説明します。",
     },
     nav: {
       docs: "ドキュメント",
@@ -387,282 +538,413 @@ export const productDocsCopy: Record<ProductDocsLocale, ProductDocsCopy> = {
     },
     index: {
       eyebrow: "プロダクトドキュメント",
-      title: "やることを一度宣言し、時間配置を確認できる状態で保つ。",
+      title: "予定がずれたとき、何を動かし、何を守るか？",
       lead:
-        "Tastileは単なるToDoリストでもカレンダーでもありません。実行可能なスケジュール入力として作業を保存し、配置を生成し、実行を追跡し、現実とのズレに対して未来の配置を見直せます。",
-      differenceTitle: "何が違うのか",
-      difference:
-        "ToDoリストは意図を記録し、カレンダーは固定された時間を記録します。Tastileは両者をつなぎ、所要時間、繰り返し、条件、優先度、実行状態、再配置の履歴を手作業で写し直すのではなく、関連づけたまま保持します。",
-      flowTitle: "理解しておくべき流れ",
-      flowSteps: [
-        "タスクと時間制約を宣言する。",
-        "単発または繰り返しのソースから各回の予定を生成する。",
-        "実行可能な時間ブロックをタイムラインへ配置する。",
-        "クライアントが対応する範囲で開始・中断・再開・完了する。",
-        "予定と実績がずれたら、再配置をプレビューまたは適用する。",
+        "Tastileは、宣言した仕事、固定された時間、実行の記録、将来の配置を一つのモデルにつなげます。タスクを手でカレンダーへ写し直すのではなく、動かせる時間ブロックと動かしてはいけない時間を区別して示します。",
+      sampleTitle: "ある金曜の朝にある4つの事実",
+      sampleFacts: [
+        { label: "リリースノート草案", value: "90分 · 金曜17:00まで" },
+        { label: "顧客との通話", value: "固定 · 13:00–14:00" },
+        { label: "レビュー練習", value: "火曜・木曜 07:00 · 30分" },
+        { label: "デザインレビュー", value: "予定 10:00–11:00 · 実績 10:20–11:10" },
       ],
-      featureIndexTitle: "公開機能ページ",
-      sampleCta: "一連の流れでサンプルを読む",
-      availabilityCta: "実装状況と提供条件を確認する",
+      causalityTitle: "Tastileが保持する因果の連鎖",
+      causality: [
+        "10:20にデザインレビューが遅れて始まり、10:00–11:00という予定の形は現実と合わなくなります。",
+        "実行記録は、予定を上書きするのではなく、開始・中断・再開・完了を事実として保持します。",
+        "リリースノート草案は90分の長さを保ったまま、11:00–12:30から11:10–12:40へ移れます。",
+        "顧客との通話は13:00–14:00に固定されたままで、17:00の期限も見え続けます。",
+      ],
+      rolesTitle: "誰が何を決めるのか",
+      roles: [
+        {
+          label: "人が宣言する",
+          title: "意味と制約",
+          body: "所要時間、期限、繰り返し、優先度、固定時間、実行すべき仕事を定義します。",
+        },
+        {
+          label: "Tastileが組み立てる",
+          title: "実行可能な時間構造",
+          body: "発生と可動な配置を時間上に具体化し、固定制約を隠しません。",
+        },
+        {
+          label: "人が実行し選ぶ",
+          title: "実行と例外",
+          body: "クライアントが提供する範囲で、開始・完了・プレビュー確認・手動配置を選びます。",
+        },
+        {
+          label: "Tastileが守る",
+          title: "書き換えてはいけない事実",
+          body: "固定予定、実行記録、実行中または切り離された配置、手動変更を黙って消しません。",
+        },
+      ],
+      featureIndexTitle: "APIの順ではなく、問いの順で読む",
+      featureIndexLead:
+        "各ページは同じサンプルを使って一つの問いに答えます。API契約と検証根拠は参照情報であり、プロダクトを理解する順序そのものではありません。",
+      groups: [
+        { title: "時間を形づくる", question: "宣言した制約はどう配置へ変わるのか？" },
+        { title: "現実と共に調整する", question: "実行が予定からずれた時に何が起きるのか？" },
+        { title: "接続し検証する", question: "クライアントは同じ契約をどう確かめられるのか？" },
+      ],
+      sampleCta: "サンプルを時間順に読む",
+      availabilityCta: "実装状況と提供条件を見る",
       apiCta: "APIリファレンスを開く",
-      evidenceNote:
-        "各ページではAPI契約の意味と現在のWebクライアントの提供範囲を分けています。スキーマに存在するだけでは、操作可能な機能として扱いません。",
+      evidenceNote: "実装状況、検証根拠、クライアント接続、製品としての提供可否は、意図的に分けて示します。",
     },
     sample: {
-      title: "再現可能なスケジュール例",
+      title: "一つの遅れと、守られる一日",
       lead:
-        "この例は公開図版で共通に使う仕様モデルです。実アカウントの記録や、実測した実行結果として提示するものではありません。",
-      inputTitle: "入力",
-      inputs: [
-        "リリースノート作成: 90分、金曜17時まで。",
-        "顧客との打ち合わせ: 13時から14時まで固定。",
-        "レビュー練習: 火曜と木曜の7時から30分間、繰り返し。",
-        "デザインレビュー: 10時から11時の予定が、実際には10時20分から11時10分までかかった。",
+        "この仕様モデルは、一つの具体的な日を追います。実アカウントの画面や計測結果ではありません。制約・配置・実行・再配置を、途中で数値の変わらない同じ因果例で説明するためのモデルです。",
+      factsTitle: "宣言された事実",
+      facts: [
+        { label: "リリースノート草案", value: "90分 · 金曜17:00まで · 初期配置 11:00–12:30" },
+        { label: "顧客との通話", value: "固定 · 13:00–14:00" },
+        { label: "レビュー練習", value: "繰り返し元定義 · 火曜・木曜 07:00 · 30分" },
+        { label: "デザインレビュー", value: "予定 10:00–11:00 · 実績 10:20–11:10" },
       ],
-      interpretationTitle: "Tastileが関連づけるもの",
-      interpretation: [
-        "締切のある作業は、必要時間と配置候補へつながったまま保持されます。",
-        "固定された予定が使う時間を、柔軟な作業が黙って再利用しません。",
-        "繰り返しソースはタスク定義を複製せずに、繰り返しの各回を生成します。",
-        "ずれた実行は履歴を上書きするのではなく、未来の配置を見直す根拠になります。",
+      momentsTitle: "起きることの順序",
+      moments: [
+        {
+          time: "07:00",
+          title: "繰り返しの用事が現れる",
+          body: "レビュー練習が30分発生します。この発生は、複写されたタスクではなく一つの繰り返し元定義に属します。",
+        },
+        {
+          time: "10:00",
+          title: "予定ではデザインレビューが始まる",
+          body: "10:00–11:00が予約されています。リリースノート草案は、その後の空き時間11:00–12:30に置かれる予定です。",
+        },
+        {
+          time: "10:20",
+          title: "現実は遅れて始まる",
+          body: "デザインレビューは実際には10:20に始まります。元の予定は上書きされず、予定として残ります。",
+        },
+        {
+          time: "10:35–10:45",
+          title: "中断も記録の一部になる",
+          body: "実行は10分中断され、再開されます。これは隠すべきノイズではなく、何が起きたかを示す証拠です。",
+        },
+        {
+          time: "11:10",
+          title: "将来の可動な仕事が移る",
+          body: "リリースノート草案は90分の長さを保ったまま11:10–12:40へ移ります。所要時間と期限は変わりません。",
+        },
+        {
+          time: "13:00",
+          title: "固定時間は動かない",
+          body: "顧客との通話は13:00–14:00のままです。再配置は固定時間を空き時間として扱いません。",
+        },
+        {
+          time: "17:00",
+          title: "期限との関係を検査できる",
+          body: "移動後の90分ブロックが、金曜17:00の期限に間に合うかを確認できます。",
+        },
       ],
-      resultTitle: "モデル上で期待される挙動",
-      result: [
-        "ずれる前なら、締切のある作業は固定された打ち合わせの前後にある空き時間を使えます。",
-        "ずれた後は、自動管理されている未来の配置をreflowで再評価できます。",
-        "切り離された配置、実行中の配置、手動で上書きされた配置は黙って書き換えません。",
+      invariantTitle: "この例が歪めてはいけないこと",
+      invariants: [
+        "リリースノート草案は常に90分です。縮めるのではなく、移動します。",
+        "顧客との通話は、予定でも再配置後でも固定です。",
+        "中断は装飾的な状態ラベルではなく、実行記録の中の実時間です。",
+        "この例は仕様上の振る舞いを説明するもので、すべてのクライアントがすべての操作を提供すると主張しません。",
       ],
+      timeLegend: {
+        planned: "予定",
+        actual: "実績",
+        movable: "可動",
+        fixed: "固定",
+        deadline: "期限",
+      },
       boundaryTitle: "検証上の境界",
       boundary:
-        "図は契約レベルの挙動を説明するものです。Web UIで確認済みの範囲は、作成、表示、開始、一部の繰り返しフローなどに限られます。高度な条件編集や中断・再開は、一般的に操作可能なWeb UIとしては表示しません。",
-      diagramCaption: "仕様モデル: 入力、配置、実行、再配置をまたぐ共通サンプル。",
+        "このモデルは契約レベルの振る舞いを説明します。現在のWeb UIの検証範囲は、作成・表示・開始・一部の繰り返し作成など、より狭い経路です。高度な条件編集や中断・再開を、一般的に操作可能なWeb UIとしては示しません。",
+      imageAlt: "宣言・実行・再配置にまたがる共通サンプルを、実時間比例で示した図。",
+      diagramCaption: "仕様モデル：実時間比例で描かれた共通サンプル。",
     },
     availability: {
       title: "実装状況と提供条件",
       lead:
-        "実装されていること、クライアントへ接続されていること、検証済みであること、実際に提供されていることは別の事実です。このページが公開主張の境界です。",
-      matrixTitle: "機能ステータス表",
+        "実装状況、クライアント接続、検証根拠、製品としての提供可否は別の事実です。APIスキーマがあることだけを根拠に、ユーザー向けサービスが一般提供されているとは扱いません。",
+      matrixTitle: "機能ごとの根拠マトリクス",
       columns: {
         feature: "機能",
         meaning: "意味",
         web: "Webクライアント",
-        api: "API / クライアント",
+        api: "API契約",
         evidence: "根拠",
       },
-      publicTitle: "現在の公開・提供境界",
+      publicTitle: "ここで公開していること",
       publicItems: [
-        "このプロダクトドキュメントは公開静的コンテンツであり、サインイン、Core API、データベース接続なしで閲覧できます。",
-        "認証付きWebアプリケーションは別の提供面として維持します。公開サイトへ置き換えても、既存ルートやデータを削除しません。",
-        "サインアップは招待または人数上限のポリシーで制限される場合があります。このドキュメントは無制限の一般提供を宣言しません。",
-        "ネイティブクライアントは現在の配布チャネルが有効なものだけを案内し、利用できないストアを提供済みとしてリンクしません。",
-        "有料 checkout をこのドキュメントで約束しません。既存の課金ページと法務ページは、現在利用している surface のために維持します。",
+        "公開ドキュメント、サンプル、提供条件ページは静的な説明であり、Core APIやデータベース接続を必要としません。",
+        "APIリファレンスはリポジトリ上の契約を示しますが、それだけではサービス稼働や登録可否を証明しません。",
+        "認証付きアプリのルートと有効な配布リンクは維持しますが、未公開または条件付きの経路を一般提供済みとは表示しません。",
+        "稼働状況、登録上限、課金、本番利用条件は、提供可否を述べる前に別途確認する必要があります。",
       ],
-      maintenanceTitle: "維持責務",
+      maintenanceTitle: "保守ルール",
       maintenanceBody:
-        "OpenAPI契約、Webクライアント配線、配布チャネル、サインアップポリシー、検証境界が変わったら、プロダクトドキュメントの担当者がこのページ群を更新します。未検証の経路は境界として残し、説明文だけで提供済みへ昇格させません。",
-      maintenanceLink: "維持ポリシーを読む",
+        "公開契約、検証済みのWeb動作、配布経路、提供境界が変わった時にこのページを更新します。根拠リンクは私有Issueやローカルファイルではなく、安定した公開ソースを指します。",
+      maintenanceLink: "保守手順を読む",
     },
     common: {
       webClient: "Webクライアント",
-      apiClient: "API / クライアント",
+      apiClient: "API契約",
       evidence: "根拠",
-      backToDocs: "プロダクトドキュメントへ戻る",
+      backToDocs: "ドキュメントへ戻る",
       specificationModel: "仕様モデル",
       verifiedPath: "検証済み経路",
       boundary: "境界",
-      readFeature: "機能を読む",
+      readFeature: "答えを読む",
+      declareLabel: "人が宣言する",
+      systemLabel: "Tastileが行う",
+      humanLabel: "人が選ぶ",
+      protectedLabel: "守られるもの",
+      sampleEpisode: "共通サンプルでは",
     },
     features: {
       "task-constraints": {
-        navTitle: "タスクと時間制約",
-        title: "タスクを時間制約つきで宣言する",
+        navTitle: "タスク制約",
+        question: "仕事を時間へ置く前に、何が決まっている必要があるか？",
+        title: "時間の事実が明示された時、タスクは配置可能になる",
         summary:
-          "タスクはタイトルだけではありません。所要時間、時間上の境界、優先度、分割ルール、スケジュール条件を配置への入力として持てます。",
-        inputTitle: "具体的な入力",
-        inputs: [
-          "タイトル、任意の説明、色、アイコン、外部識別子。",
-          "90分などの必要時間。",
-          "契約が対応する範囲での release、due、固定開始、固定終了。",
-          "ソースベースのスケジュールでは、分割ポリシー、優先度、発生範囲、有効条件。",
+          "Tastileは、所要時間、期限、優先度、繰り返し、固定時間との関係を、タスク名に添えたメモではなく配置の入力として扱います。",
+        sampleCue:
+          "リリースノート草案はタイトルだけではありません。90分必要で金曜17:00が期限なので、配置を推測ではなく評価できます。",
+        declared: [
+          "90分などの具体的な所要時間。",
+          "金曜17:00などの期限または時間境界。",
+          "対応する範囲での優先度、繰り返し、固定予定、分割方針。",
         ],
-        resultTitle: "結果",
-        result:
-          "チェックリストの一行ではなく、スケジュール可能な定義として保存されます。後続の発生回生成、配置、実行、再配置は、意図を入力し直すのではなく同じソースを参照できます。",
-        operationsTitle: "操作と例",
+        systemDoes: [
+          "配置を生成または再評価する間も、それらの事実を仕事に結び付けたまま保持します。",
+          "固定時間を可動な提案ではなく占有時間として扱います。",
+        ],
+        humanChooses: [
+          "どの制約が仕事の意味を正直に表すかを決めます。",
+          "クライアントが選択を提供する場合、配置や手動変更を受け入れるかを決めます。",
+        ],
+        protectedItems: [
+          "後の再配置でも、元の要求の意味が失われないこと。",
+          "期限は装飾ではなく、配置を評価する制約であること。",
+        ],
+        operationsTitle: "現在の操作と例",
         operations: [
-          "Webのクイック作成は、基本的なタスクと繰り返し入力を送信できます。",
-          "APIクライアントはコマンドエンドポイントからtileまたはsource tileを作成できます。",
-          "サンプルでは「リリースノート作成」を90分、金曜17時までとして宣言します。",
+          "Webのquick createは基本的なタスク作成とスケジュール連携をカバーします。",
+          "APIクライアントは、より豊富な契約フィールドを持つtileとsource tileを作成できます。",
+          "共通サンプルの期限付き作業はリリースノート草案です。",
         ],
         limitsTitle: "限界",
         limits: [
-          "編集実験に見えるすべての操作が、送信処理へ配線されているとは限りません。",
-          "高度な条件ツリー、スコープウィンドウ、一部の分割挙動はAPIレベルまたは部分的な検証にとどまり、一般のWeb UI操作としては扱いません。",
+          "高度な条件編集はWeb UIで一様には提供されていません。",
+          "APIスキーマにフィールドがあっても、同じ編集面がすべてのクライアントにあることにはなりません。",
         ],
-        webStatus: "基本的な作成と一部の詳細編集は実装済みです。高度な制約編集は機能差があります。",
-        apiStatus: "tile、plan、source-tileのコマンド契約はOpenAPIで公開され、Webクライアントでも型付けされています。",
-        verification: "公開されているround-tripテスト、wire-shapeの単体テスト、OpenAPIが根拠です。スキーマの存在だけをUI提供の証拠にはしません。",
-        imageAlt: "タスク入力がスケジュール可能なソース定義になる図。",
+        webStatus: "基本的な作成とスケジュール連携は実装・検証済みです。高度な制約編集は範囲が狭いままです。",
+        apiStatus: "tileとsource tileのコマンドが、制約を持つ仕事の公開契約を示します。",
+        verification: "公開Playwrightカバレッジにはタスク定義の往復とスケジュール連携が含まれ、既知の不足は明示されています。",
+        imageAlt: "宣言された制約が具体的な時間ブロックへ変わる図。",
       },
       "recurring-generation": {
         navTitle: "繰り返し生成",
-        title: "一つのソースから繰り返しの発生回を生成する",
+        question: "繰り返しを複写ではなく一つの定義のまま保てるか？",
+        title: "繰り返し元定義は、意図を複写せずに発生を生成する",
         summary:
-          "繰り返しソースには繰り返しルールを一度だけ書きます。Tastileはタスクを手で複写するのではなく、そのソースから発生回と配置を生成します。",
-        inputTitle: "具体的な入力",
-        inputs: [
-          "火曜と木曜の7時などの繰り返し周期。",
-          "30分などの所要時間。",
-          "対応する範囲での開始境界、終了境界、曜日マスク、間隔、除外日、有効条件。",
-          "長い必要時間を分けてよい場合の分割ポリシー。",
+          "Tastileは繰り返しルールを一つの元定義として保持し、個別の発生をそこから生成します。元定義と将来の発生の関係を保ちます。",
+        sampleCue:
+          "レビュー練習は火曜・木曜の07:00に30分です。個々の発生は日の中に現れても、ルールは一つの定義のままです。",
+        declared: [
+          "対応する範囲での周期、所要時間、期間、曜日条件、除外日、有効条件。",
+          "長い要求を分割できる場合の分割方針。",
         ],
-        resultTitle: "結果",
-        result:
-          "繰り返しの各回はソースとの関係を保ちます。ソースを更新すれば未来の各回を見直せる一方、過去の配置の同一性は保持されます。",
-        operationsTitle: "操作と例",
+        systemDoes: [
+          "繰り返し元定義から発生を生成します。",
+          "発生を元定義へ結び付け、将来の再評価が履歴を複写で書き換えないようにします。",
+        ],
+        humanChooses: [
+          "その繰り返しが実際の継続的な約束を表すかを決めます。",
+          "現在のクライアント面で高度な繰り返しルールをどこまで編集するかを選びます。",
+        ],
+        protectedItems: [
+          "過去の発生の同一性と将来のルールは同じものではありません。",
+          "生成された発生を手で複写したタスクのように見せません。",
+        ],
+        operationsTitle: "現在の操作と例",
         operations: [
-          "Webのクイック作成は、基本的な週次の繰り返し作成を扱えます。",
-          "APIクライアントは繰り返しソースの作成・参照と生成インスタンスの取得ができます。",
-          "サンプルでは「レビュー練習」を火曜と木曜の7時から30分とします。",
+          "Webのquick createは基本的な週次繰り返し作成をカバーします。",
+          "APIクライアントは繰り返しsource tileと生成されたinstanceを作成・参照できます。",
+          "共通サンプルの繰り返し元定義はレビュー練習です。",
         ],
         limitsTitle: "限界",
         limits: [
-          "高度な繰り返し期間や日より細かい周期は、すべてWeb UIへ公開されているわけではありません。",
-          "契約またはclient-wireレベルだけで確認できる挙動を、完成した利用者向け編集画面と混同しないでください。",
+          "高度な繰り返し期間や日内の細かい周期は、すべてWeb UIに公開されているわけではありません。",
+          "契約またはクライアント配線レベルだけの挙動を、完全なユーザー向け編集面として読んではいけません。",
         ],
-        webStatus: "基本的な週次作成は実装・検証済みです。高度な繰り返し編集は範囲が狭い状態です。",
-        apiStatus: "source-tileの作成、詳細読取、更新、cancel、recurring instance readは公開契約です。",
-        verification: "週次繰り返しと曜日条件には公開Playwright coverageがあります。複数の高度ケースはknown-gap specがUI不足を記録しています。",
-        imageAlt: "一つの繰り返しソースから複数の発生回が生成される図。",
+        webStatus: "基本的な週次繰り返し作成は実装・検証済みです。高度な繰り返し編集は範囲が狭いままです。",
+        apiStatus: "source tileの作成・詳細読取・更新・取消と、繰り返しinstanceの読取が公開契約です。",
+        verification: "週次繰り返しと曜日条件の経路には公開Playwrightカバレッジがあり、既知の不足はknown-gap specに記録されています。",
+        imageAlt: "一つの繰り返し元定義から複数の発生が生成される図。",
       },
       "time-placement": {
         navTitle: "時間配置",
-        title: "制約を確認可能な時間ブロックへ変える",
+        question: "根拠を隠さずに、仕事はどこへ置けるか？",
+        title: "配置は制約を検査できる時間ブロックへ変える",
         summary:
-          "配置は抽象的な作業と具体的な時間を結びます。Tastileは結果をブラックボックスの推薦へ隠さず、タイムラインで読める配置として保持します。",
-        inputTitle: "具体的な入力",
-        inputs: [
-          "必要時間と優先度。",
-          "すでに時間を占有している固定予定。",
-          "繰り返しまたは単発ソースから生成された発生回。",
-          "公開前に配置を組み立て・評価するためのschedule draft操作。",
+          "配置は抽象的な仕事を具体的な時間へ結び付けます。Tastileは結果をブラックボックスの推薦に隠さず、タイムライン上で読める形に保ちます。",
+        sampleCue:
+          "遅れる前なら、リリースノート草案は11:00–12:30に置けます。デザインレビューが11:10に終わった後は、同じ90分ブロックが11:10–12:40に期待されます。",
+        declared: [
+          "必要な所要時間、優先度、制約、既存の固定予定。",
+          "クライアントが提供する場合のスケジュール期間またはdraftの文脈。",
         ],
-        resultTitle: "結果",
-        result:
-          "配置は実行可能な時間ブロックとして現れます。タイムラインで予定を読みながら、元になったソースへのリンクを保てます。",
-        operationsTitle: "操作と例",
+        systemDoes: [
+          "実行可能な配置入力から、placementとtimeline blockを具体化します。",
+          "計画された配置と実行記録を別の事実として保ちます。",
+        ],
+        humanChooses: [
+          "操作が存在する場面で、配置を受け入れるか、検査するか、手動で調整するかを選びます。",
+          "生成された結果をすべて確定扱いせず、どのdraftやpreviewを適用するかを選びます。",
+        ],
+        protectedItems: [
+          "固定イベントは空き時間ではなく占有時間です。",
+          "図を収めるために可動ブロックの長さを歪めません。",
+        ],
+        operationsTitle: "現在の操作と例",
         operations: [
-          "Webダッシュボードは作成したタイルをタイムラインへ表示できます。",
-          "APIクライアントは配置とタイムライン状態を読み取れます。",
-          "サンプルでは、締切のある作業が13時の固定された打ち合わせを避けて午前の空き時間を使います。",
+          "タイムライン表示は公開カバレッジがあります。",
+          "schedule draft APIは契約・クライアントレベルで公開されています。",
+          "共通サンプルの可動ブロックはリリースノート草案です。",
         ],
         limitsTitle: "限界",
         limits: [
-          "配置を表示できることと、すべてのsolverやdraft操作が完成したWeb操作としてあることは別です。",
-          "実際の配置は現在データに依存します。ドキュメントの例はモデルであり、solverの出力を保証するものではありません。",
+          "生成draft、適用済みplacement、実行記録は区別して説明する必要があります。",
+          "APIが公開するすべての配置操作が、同じ粒度でWeb UIにあるわけではありません。",
         ],
-        webStatus: "タイムライン表示と一部のスケジュール編成機能は実装済みです。",
-        apiStatus: "placement、timeline、schedule-draftの契約は型付けされ公開されています。",
-        verification: "タイムライン表示coverageと型付きschedule-draft client testが公開根拠です。",
-        imageAlt: "制約が一日のタイムライン上の時間ブロックになる図。",
+        webStatus: "タイムライン表示と一部のスケジュール連携は実装済みです。より豊富な配置操作は面ごとに異なります。",
+        apiStatus: "placement、timeline読取、schedule draftが公開契約です。",
+        verification: "タイムライン表示と関連するquick create経路には公開Playwrightカバレッジがあります。",
+        imageAlt: "実時間比例のタイムライン上で可動時間と固定時間が区別された図。",
       },
       "execution-lifecycle": {
-        navTitle: "実行",
-        title: "作業を開始・中断・再開・完了する",
+        navTitle: "実行ライフサイクル",
+        question: "予定が現実に直面した時、実際に何が起きたか？",
+        title: "実行記録は予定と事実の違いを保持する",
         summary:
-          "実行はチェックボックスではなくライフサイクルです。起きたことはイベントとして記録し、現在状態は壊れやすいフラグではなく導出します。",
-        inputTitle: "具体的な入力",
-        inputs: [
-          "開始できる配置済みタイル。",
-          "クライアントが観測した時刻を含む開始コマンド。",
-          "クライアントが対応する範囲での中断、再開、完了コマンド。",
-          "後の読取で使う完了または中断の証拠。",
+          "開始・中断・再開・完了は実行についての事実です。Tastileは元の予定を上書きせず、記録された過去を区別して保持します。",
+        sampleCue:
+          "デザインレビューは10:00–11:00の予定でしたが、実際には10:20–11:10に実行され、10:35から10:45まで中断しました。",
+        declared: [
+          "計画されたブロックと、実行しようとしている仕事。",
+          "ユーザーが選んだ時の、クライアント固有の実行操作。",
         ],
-        resultTitle: "結果",
-        result:
-          "実行レコードは、開始時の根拠、状態遷移、開始元の配置との関係と一緒に読み戻せます。",
-        operationsTitle: "操作と例",
+        systemDoes: [
+          "ライフサイクルイベントを予定の上書きではなく事実として記録します。",
+          "計画時刻と実績時刻の差を、後の再評価に使える形にします。",
+        ],
+        humanChooses: [
+          "操作が公開されている場面で、いつ開始・完了するかを選びます。",
+          "中断や再開を提供するクライアントでは、中断への対処を選びます。",
+        ],
+        protectedItems: [
+          "元の予定と実際の実行は別の事実です。",
+          "中断時間は装飾的なバッジではなく、記録の中の実時間です。",
+        ],
+        operationsTitle: "現在の操作と例",
         operations: [
-          "Web UIは配置済みの作業に対して、検証済みの開始経路を持ちます。",
-          "APIは中断、再開、完了、実行読取、実行根拠読取を公開しています。",
-          "タイルの完了は、スケジュールを編集することとは別のライフサイクル操作です。",
+          "開始と完了の経路はWeb向けフローでカバーされています。",
+          "中断と再開はAPIライフサイクルにありますが、Web UIのカバレッジは狭いままです。",
+          "共通サンプルの実行例はデザインレビューの遅れです。",
         ],
         limitsTitle: "限界",
         limits: [
-          "中断と再開はAPIでは提供されていますが、現在のWeb実行パネルは完全な順序外れの状態遷移を公開していません。",
-          "そのため公開ドキュメントでは、契約があっても中断・再開を一般的に操作可能なWeb UIとして表示しません。",
+          "中断・再開が契約にあることを、完全なWeb UI操作性の証拠として示してはいけません。",
+          "時間比例を無視した状態図では、サンプルの時間的な意味を説明できません。",
         ],
-        webStatus: "開始と一部の実行表示は実装済みです。完全な中断・再開UIは既知の境界です。",
-        apiStatus: "start、pause、resume、finish、execution read、basis readは公開v1契約です。",
-        verification: "実行coverageがあり、中断・再開のknown-gap specが現在のUI境界を明示しています。",
-        imageAlt: "実行が開始、中断、再開、完了へ遷移する状態図。",
+        webStatus: "一部の実行経路は実装・検証済みです。中断・再開は既知の狭い境界です。",
+        apiStatus: "開始、中断、再開、完了のコマンドが公開契約です。",
+        verification: "実行カバレッジは公開され、known-gap specが中断・再開のWeb UI境界を示します。",
+        imageAlt: "予定・実績・中断時間を区別した実時間比例の実行タイムライン。",
       },
       replanning: {
         navTitle: "再配置",
-        title: "現実がずれたら未来の作業を配置し直す",
+        question: "ずれた後に何を動かし、何を守るか？",
+        title: "再配置は過去を書き換えず、将来の可動な配置だけを見直す",
         summary:
-          "予定がずれたとき、Tastileはreflowで影響を受ける未来の配置を再評価できます。実行中、切り離し済み、手動上書きされた行は保護されます。",
-        inputTitle: "具体的な入力",
-        inputs: [
-          "未来の発生回を再評価するsource tile。",
-          "再配置の対象期間。",
-          "楽観的排他のためのsource revision。",
-          "適用前に確認する任意のdry-run preview。",
+          "現実がずれた時、Tastileは将来の自動管理配置をpreviewまたはapplyできます。固定時間、実行記録、保護された配置判断は黙って書き換えません。",
+        sampleCue:
+          "デザインレビューが11:10に終わった後、リリースノート草案は11:00–12:30から11:10–12:40へ移ります。顧客との通話は13:00–14:00に固定されたままです。",
+        declared: [
+          "再評価の対象にできるsourceまたはplacement。",
+          "操作が存在する場面での、previewまたはapplyの判断。",
         ],
-        resultTitle: "結果",
-        result:
-          "影響を受ける自動管理の未来配置を閉じ、代わりの配置を作れます。履歴や保護対象の配置を黙って書き換えません。",
-        operationsTitle: "操作と例",
+        systemDoes: [
+          "現在の制約と記録された現実に照らして、将来の自動管理配置を再評価します。",
+          "保護された配置を黙って書き換える対象から外します。",
+        ],
+        humanChooses: [
+          "変更を適用する前にpreviewを確認するかを選びます。",
+          "クライアントが対応する場合、手動変更を権威ある判断として残すかを選びます。",
+        ],
+        protectedItems: [
+          "固定予定、実行中の作業、切り離された配置、手動変更は黙って書き換えません。",
+          "再配置が変えるのは将来の配置であり、過去の実行記録ではありません。",
+        ],
+        operationsTitle: "現在の操作と例",
         operations: [
-          "APIクライアントは書き込みなしでreflowをpreviewし、その後current revisionで適用できます。",
-          "Webクライアントには、stale previewを一度だけ最新revisionで再試行する型付きhelperがあります。",
-          "サンプルでは、20分遅れて始まり10分超過した実行が、後続配置を見直す理由になります。",
+          "reflowとdry-run previewは公開APIです。",
+          "Webクライアントにはreflow clientがありますが、操作性は契約の存在とは別に確認します。",
+          "共通サンプルでは可動なリリースノートだけが移ります。",
         ],
         limitsTitle: "限界",
         limits: [
-          "reflow helperが存在することと、完成した利用者向け操作画面があることは別です。",
-          "手動上書きや切り離された配置は、自動化が変更できる範囲を意図的に制限します。",
+          "再配置は将来の衝突がすべて消える約束ではなく、境界のある再評価です。",
+          "previewとapplyは別の操作であり、説明で一つに混ぜません。",
         ],
-        webStatus: "型付きクライアント実装はありますが、広い利用者向けreflow操作はAPIが提供する範囲より狭い状態です。",
-        apiStatus: "apply用とfaithful dry-run用のreflow endpointは公開され、revisionチェックがあります。",
-        verification: "公開client testがendpoint shape、dry-run、stale-revision retryの境界を確認しています。",
-        imageAlt: "ずれた実行を理由に未来の配置が移動するBefore/After図。",
+        webStatus: "reflow client codeと関連する配置挙動の根拠があります。ユーザー向け操作境界は個別に明示します。",
+        apiStatus: "reflowとdry-run previewが公開契約です。",
+        verification: "placement priority coverageと公開クライアントコードが、境界ある挙動の根拠です。",
+        imageAlt: "固定時間を保ったまま可動な仕事だけが移る、実時間比例の前後比較。",
       },
       "api-clients": {
         navTitle: "APIとクライアント",
-        title: "Web、CLI、APIクライアントで同じ契約を使う",
+        question: "別のクライアントは推測なしに同じ契約を確かめられるか？",
+        title: "APIはスケジューリングモデルを公開契約として示す",
         summary:
-          "Webアプリはv1 APIのthin clientです。公開OpenAPI、生成型、sync read、APIリファレンスによって、連携を確認可能に保ちます。",
-        inputTitle: "具体的な入力",
-        inputs: [
-          "必要なreadまたはwrite scopeを持つ認証済みv1 APIリクエスト。",
-          "idempotency keyとクライアント観測時刻を含むコマンド envelope。",
-          "sync snapshot、stream、tile、placement、executionのread endpoint。",
-          "クライアント実装のためのOpenAPI生成型。",
+          "TastileのAPIと生成型は、同じコマンドとread modelをクライアントが検査できるようにします。ただし契約の存在は、サービス提供可否の証明ではありません。",
+        sampleCue:
+          "同じリリースノート、固定通話、繰り返し元定義、実行記録、再配置例を、公開契約とクライアントコードの根拠からたどれます。",
+        declared: [
+          "クライアント統合の目的と、必要な契約面。",
+          "静的な公開ドキュメントの外にある、環境ごとの接続・認証条件。",
         ],
-        resultTitle: "結果",
-        result:
-          "クライアントはcommand/event契約を迂回せず、データベースへ直接接続せずに、同じドメイン挙動を実装できます。",
-        operationsTitle: "操作と例",
+        systemDoes: [
+          "OpenAPI契約と生成型をリポジトリで公開します。",
+          "コマンド面、read model、sync read、クライアント実装の根拠を分けます。",
+        ],
+        humanChooses: [
+          "目的の操作にどのクライアント面が適切かを選びます。",
+          "現在のサービスと登録条件が実際に利用を許すかを確認します。",
+        ],
+        protectedItems: [
+          "APIスキーマの存在はサービス提供可否ではありません。",
+          "クライアント接続、検証、製品提供可否は別の事実のままです。",
+        ],
+        operationsTitle: "現在の操作と例",
         operations: [
-          "APIリファレンスはアプリケーションデプロイ内の /docs/api に残ります。",
-          "静的プロダクトドキュメントは利用者向けの説明であり、機械向けAPIリファレンスを置き換えません。",
-          "Webリポジトリには、スケジュール、実行、sync、reflowの生成型と限定的なclient helperがあります。",
+          "OpenAPIドキュメントと生成型は公開リポジトリの成果物です。",
+          "read endpointとsync endpointは契約面として確認できます。",
+          "ドキュメントは公開ソースファイルと公開E2Eカバレッジへ直接リンクします。",
         ],
         limitsTitle: "限界",
         limits: [
-          "interactive API referenceはアプリケーションのAPI routeへ依存するため、静的オフラインドキュメントには含めません。",
-          "API accessには認証とscopeが必要です。認証情報や非公開endpointは公開しません。",
+          "静的ドキュメントは現在の本番稼働やアカウント利用可否を証明できません。",
+          "生成型は実装根拠であって、ホストされたサービスを使う権限ではありません。",
         ],
-        webStatus: "Webアプリはv1契約を利用し、生成型をリポジトリへ保持しています。",
-        apiStatus: "OpenAPIは公開された機械可読契約です。実際のアクセスはデプロイされた認証ポリシーに従います。",
-        verification: "生成型、read API test、公開OpenAPIリポジトリが証拠チェーンです。",
-        imageAlt: "Web、CLI、APIクライアントがv1契約を共有する図。",
+        webStatus: "Webリポジトリには公開契約面に対応する生成型とクライアント実装があります。",
+        apiStatus: "OpenAPI、sync、read modelのルートが公開契約です。",
+        verification: "公開された生成型とread APIカバレッジがリポジトリ上の根拠としてリンクされています。",
+        imageAlt: "公開APIの契約とクライアント根拠の対応図。",
       },
     },
   },
 };
 
-export function getProductDocsCopy(locale: string): ProductDocsCopy {
+export function getProductDocsCopy(locale: ProductDocsLocale): ProductDocsCopy {
   return locale === "ja" ? productDocsCopy.ja : productDocsCopy.en;
 }
