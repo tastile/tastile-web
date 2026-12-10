@@ -95,7 +95,7 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
         <rect x={ZOOM_X0} y={blockY + blockH + 36} width={ZOOM_WIDTH} height="18" rx="9" fill="currentColor" opacity="0.1" />
 
         <rect x={plannedReview.x} y={blockY} width={plannedReview.width} height={blockH} rx="10" fill="none" stroke="#6e7581" strokeWidth="4" strokeDasharray="9 8" opacity="0.5" />
-        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="url(#hero-movable-hatch)" stroke="#5e6ad2" strokeWidth="3" strokeDasharray="8 7" opacity="0.38" />
+        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="url(#hero-movable-hatch)" stroke="#5e6ad2" strokeWidth="3" strokeDasharray="8 7" opacity="0.48" />
 
         <rect x={actualA.x} y={blockY} width={actualA.width} height={blockH} rx="8" fill="url(#hero-observed-hatch)" />
         <rect x={pause.x} y={blockY + 7} width={pause.width} height={blockH - 14} fill="var(--surface-0)" stroke="#d97706" strokeWidth="2" strokeDasharray="3 4" />
@@ -112,12 +112,13 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
           <line x1={movableBefore.x + 12} x2={movableBefore.x + 12} y1={blockY + 14} y2={blockY + blockH - 14} stroke="white" strokeWidth="6" opacity="0.82" />
           <line x1={movableBefore.x + movableBefore.width - 12} x2={movableBefore.x + movableBefore.width - 12} y1={blockY + 14} y2={blockY + blockH - 14} stroke="white" strokeWidth="6" opacity="0.82" />
         </g>
+        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="none" stroke="#4f5ed7" strokeWidth="3.5" strokeDasharray="8 7" opacity="0.72" />
 
         <AnchoredBlock x={fixed.x} y={blockY} width={fixed.width} height={blockH} />
 
         <g className="visual-verbal">
           <text x={plannedReview.x} y="238" fontSize="17" fill="currentColor" opacity="0.72">{t.previewTiles[0]?.title ?? ""} · 10:20–11:10</text>
-          <text x={movableBefore.x + movableBefore.width / 2} y={blockY + blockH + 78} textAnchor="middle" fontSize="17" fontWeight="700" fill="#5e6ad2">{t.previewTiles[1]?.title ?? ""} · 90m</text>
+          <text x={movableBefore.x + movableBefore.width / 2} y={blockY + blockH + 78} textAnchor="middle" fontSize="17" fontWeight="700" fill="currentColor" opacity="0.86">{t.previewTiles[1]?.title ?? ""} · 90m</text>
           <text x={fixed.x + fixed.width / 2} y="238" textAnchor="middle" fontSize="17" fill="currentColor" opacity="0.7">{t.previewTiles[2]?.title ?? ""} · 13:00–14:00</text>
           <text x="82" y="535" fontSize="15" fontWeight="700" letterSpacing="1.5" fill="currentColor" opacity="0.5">{t.visualSpecification}</text>
         </g>
