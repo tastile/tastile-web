@@ -1,44 +1,78 @@
 # Product visual assets
 
-This directory contains the canonical public product diagrams for Tastile.
+This directory contains the canonical public visual language for explaining Tastile.
+
+## Adopted visual language
+
+Tastile is not explained as a list of feature cards. Its public diagrams use one shared spatial language:
+
+- Horizontal position means actual clock time when a time axis is shown. Intervals are proportional inside the stated scale.
+- Vertical position means clock time only in compact mobile compositions. Columns in those compositions are categorical roles: declared, observed, executable.
+- Solid filled blocks are committed or observed time. Dashed outlines are planned or previous placement. Hatching marks either pre-change movable work or a pause interval. A red dashed boundary is a deadline.
+- A change is shown by movement of the same block across time while length, fixed time, deadline, and recorded facts remain visibly intact.
+- Weekday recurrence diagrams use categorical columns rather than a continuous time axis because weekday order, not elapsed duration, is the relevant relation.
+- Every asset is a specification model. It is not a production screenshot, measured solver output, customer data, or telemetry.
+
+The shared sample remains the causal anchor: the release-note draft keeps 90 minutes while moving from 11:00–12:30 to 11:10–12:40; the customer call remains fixed at 13:00–14:00; the design review actually ran 10:20–11:10 with a 10:35–10:45 pause; review practice recurs Tuesday/Thursday at 07:00 for 30 minutes.
+
+## Candidate comparison and adoption rationale
+
+Three implementation candidates were produced as real renders before the final language was selected:
+
+| Candidate | Representation principle | Result |
+| --- | --- | --- |
+| A — Time-structure transformation | Direct proportional timeline: the movable block changes position while invariants remain spatially unchanged | Strongest causal reading; adopted as the base language |
+| B — Constraint field | Constraints and negative space dominate, with placement emerging from occupied/available regions | Useful for explaining inputs, but weaker at showing what changes after execution |
+| C — Control surface | Product-like controls and explicit human/system role separation dominate | Useful role separation, but too close to UI furniture and weaker as an external explanation |
+
+The final assets adopt A as the primary representation. B informs the constraint-specific diagrams through occupied time, deadline boundaries, and open-space interpretation. C informs only the explicit distinction between what is declared, what is observed, and what becomes executable; the final assets do not imitate application chrome.
+
+## Media-specific compositions
+
+The same visual language is preserved, but assets are not mechanically reused across media:
+
+- `product-overview.svg` is the README/desktop explanatory composition.
+- `product-overview-compact.svg` reflows the same roles into a vertical clock-time composition for narrow screens.
+- `product-overview-og.png` is a separately composed 1200×630 social preview, not a shrink of the README image.
+- Feature diagrams are independent answers to feature-specific questions rather than cropped copies of the overview.
+- Files ending `-ja.svg` carry localized Japanese visual labels. Japanese public pages must use these rather than unconditional English diagrams.
+- Files ending `-compact.svg` / `-compact-ja.svg` are narrow-screen recompositions, not scaled-down desktop SVGs.
 
 ## Assets
 
-| File | Use | Meaning |
+| File family | Primary use | Question answered |
 | --- | --- | --- |
-| `product-overview.svg` | README representative image, external product introductions | Declared constraints become placement, execution, and replanning through one shared sample |
-| `constraints-to-placement.svg` | Task/constraint and placement explanations | Deadline work, fixed events, recurrence, priority, and duration produce inspectable time blocks |
-| `execution-lifecycle.svg` | Execution explanations | Start, pause, resume, and finish are lifecycle events; client exposure is narrower than the API contract |
-| `replanning-before-after.svg` | Reflow/replanning explanations | A slipped execution moves an auto-managed future placement while fixed time remains protected |
-| `product-overview-og.png` | Social / Open Graph preview | Raster rendering of `product-overview.svg` at 1200×675 |
+| `product-overview*` | README representative image, public introduction hero | How do declared facts and observed reality become executable time? |
+| `constraints-declared*` | Constraint declarations | What facts must exist before work can be placed? |
+| `constraints-to-placement*` | Placement | How do constraints shape placement while preserving duration? |
+| `recurring-source*` | Recurrence | How does one source definition generate repeated occurrences? |
+| `execution-lifecycle*` | Execution | What actually happened, in proportional clock time? |
+| `replanning-before-after*` | Replanning | What may move after a slip, and what stays protected? |
+| `product-overview-og*.png` | Open Graph / social preview | Can the product premise be recognized at feed size? |
 
 ## Source and regeneration
 
-The editable source is `scripts/generate-product-assets.mts`. The shared factual sample comes from `src/features/product-docs/model.ts` (`SHARED_SAMPLE`). Regenerate all SVGs and the Open Graph PNG with:
+The editable source is `scripts/generate-product-assets.mts`. The factual sample comes from `src/features/product-docs/model.ts` (`SHARED_SAMPLE`). Regenerate all localized SVGs, compact variants, and Open Graph PNGs with:
 
 ```bash
 bun run assets:generate
 ```
 
-Do not edit the SVG output by hand. Update the shared sample or the generator, regenerate, and review the rendered result.
+Do not edit generated SVG or PNG output by hand. Update the shared sample or generator, regenerate, and inspect rendered raster output.
 
 ## Truthfulness and usage conditions
 
-These are specification-model diagrams. They are not production screenshots, captured customer data, measured solver output, or proof that every shown operation is available in the current Web UI. Use them in the README, public product documentation, and external explanations only with that distinction preserved.
+These diagrams may be used in the README, public product documentation, and external explanations only while preserving the specification-model label. They must not be presented as proof of general availability, production screenshots, measured benchmark results, or evidence that every API operation is exposed in the current Web UI.
 
-The diagrams use the same sample:
-
-- Release note draft — 90 minutes, due Friday at 17:00, planned 11:00–12:30 and re-placed to 11:10–12:40.
-- Customer call — fixed at 13:00–14:00.
-- Review practice — recurring Tuesday/Thursday at 07:00 for 30 minutes.
-- Design review — planned 10:00–11:00; started 10:20, paused 10:35–10:45, finished 11:10.
+Implementation status, verification status, client exposure, and product availability remain separate facts documented in `/docs/availability`.
 
 ## Visual review criteria
 
-Review rendered final candidates, not only the SVG source:
+Review rendered final candidates, not only SVG source:
 
-1. Meaning is readable at GitHub README width (about 880 CSS pixels wide).
-2. Text and bars do not overlap; footnotes stay inside their panels.
-3. Light and dark color schemes preserve contrast and semantic color differences.
-4. Before/After times, tasks, constraints, and outcomes match `SHARED_SAMPLE`.
-5. The specification-model label is visible enough to prevent mistaking the diagrams for screenshots or telemetry.
+1. A first-time reader can identify what changes and what remains invariant without a prior specification briefing.
+2. Time is proportional inside the stated scale; categorical views are explicitly categorical.
+3. Text and blocks do not overlap at README width, mobile width, and social-preview size.
+4. English and Japanese variants preserve the same sample, numbers, causal relations, and specification-model boundary.
+5. Light and dark presentation preserve the semantic distinction between planned, observed, movable, fixed, and deadline elements.
+6. Diagram text is limited to labels needed to read the visual model; paragraphs belong in surrounding prose.

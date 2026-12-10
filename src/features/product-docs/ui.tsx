@@ -27,13 +27,14 @@ const FEATURE_ASSETS: Partial<Record<FeatureId, string>> = {
   replanning: "/assets/product/replanning-before-after.svg",
 };
 
-function AssetFigure({ src, alt, caption }: { src: string; alt: string; caption: string }) {
-  const compactSrc = src.replace(".svg", "-compact.svg");
+function AssetFigure({ src, alt, caption, locale }: { src: string; alt: string; caption: string; locale: ProductDocsLocale }) {
+  const localizedSrc = locale === "ja" ? src.replace(".svg", "-ja.svg") : src;
+  const compactSrc = locale === "ja" ? src.replace(".svg", "-compact-ja.svg") : src.replace(".svg", "-compact.svg");
   return (
     <figure className="rounded-2xl bg-surface-0">
       <picture>
         <source media="(max-width: 640px)" srcSet={compactSrc} />
-        <img src={src} alt={alt} className="block h-auto w-full" />
+        <img src={localizedSrc} alt={alt} className="block h-auto w-full" />
       </picture>
       <figcaption className="px-5 py-3 text-sm text-foreground-muted">{caption}</figcaption>
     </figure>
@@ -293,7 +294,7 @@ export function FeaturePage({
 
       {asset ? (
         <div className="mt-10">
-          <AssetFigure src={asset} alt={t.imageAlt} caption={copy.common.specificationModel} />
+          <AssetFigure src={asset} alt={t.imageAlt} caption={copy.common.specificationModel} locale={locale} />
         </div>
       ) : null}
 
