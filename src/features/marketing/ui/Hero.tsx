@@ -50,6 +50,7 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
   const zoomTicks = ["10:00", "11:00", "12:00", "13:00", "14:00"];
   const plannedReview = zoomSpan("10:00", "11:00");
   const movableBefore = zoomSpan("11:00", "12:30");
+  const movableAfter = zoomSpan("11:10", "12:40");
   const fixed = zoomSpan("13:00", "14:00");
   const actualA = zoomSpan("10:20", "10:35");
   const pause = zoomSpan("10:35", "10:45");
@@ -94,7 +95,7 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
         <rect x={ZOOM_X0} y={blockY + blockH + 36} width={ZOOM_WIDTH} height="18" rx="9" fill="currentColor" opacity="0.1" />
 
         <rect x={plannedReview.x} y={blockY} width={plannedReview.width} height={blockH} rx="10" fill="none" stroke="#6e7581" strokeWidth="4" strokeDasharray="9 8" opacity="0.5" />
-        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="url(#hero-movable-hatch)" stroke="#5e6ad2" strokeWidth="3" opacity="0.38" />
+        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="url(#hero-movable-hatch)" stroke="#5e6ad2" strokeWidth="3" strokeDasharray="8 7" opacity="0.38" />
 
         <rect x={actualA.x} y={blockY} width={actualA.width} height={blockH} rx="8" fill="url(#hero-observed-hatch)" />
         <rect x={pause.x} y={blockY + 7} width={pause.width} height={blockH - 14} fill="var(--surface-0)" stroke="#d97706" strokeWidth="2" strokeDasharray="3 4" />
@@ -103,6 +104,9 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
         <path className="hero-pressure" d={`M ${zx("11:10") - 18} ${blockY + blockH + 15} Q ${zx("11:10")} ${blockY + blockH + 27} ${zx("11:10") + 18} ${blockY + blockH + 15}`} fill="none" stroke="#d97706" strokeWidth="5" strokeLinecap="round" opacity="0.55" />
         <path className="hero-pressure hero-pressure-wide" d={`M ${zx("11:10") - 37} ${blockY + blockH + 25} Q ${zx("11:10")} ${blockY + blockH + 42} ${zx("11:10") + 37} ${blockY + blockH + 25}`} fill="none" stroke="#d97706" strokeWidth="3" strokeLinecap="round" opacity="0.32" />
 
+        {[0.33, 0.66].map((ratio) => (
+          <rect key={ratio} x={movableBefore.x + (movableAfter.x - movableBefore.x) * ratio} y={blockY + 8} width={movableBefore.width} height={blockH - 16} rx="9" fill="#5e6ad2" opacity={0.1 + ratio * 0.1} />
+        ))}
         <g className="hero-movable-shift">
           <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="#5e6ad2" />
           <line x1={movableBefore.x + 12} x2={movableBefore.x + 12} y1={blockY + 14} y2={blockY + blockH - 14} stroke="white" strokeWidth="6" opacity="0.82" />
