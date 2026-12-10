@@ -94,7 +94,7 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
         <rect x={ZOOM_X0} y={blockY - 34} width={ZOOM_WIDTH} height="9" rx="4.5" fill="currentColor" opacity="0.08" />
         <rect x={ZOOM_X0} y={blockY + blockH + 36} width={ZOOM_WIDTH} height="18" rx="9" fill="currentColor" opacity="0.1" />
 
-        <rect x={plannedReview.x} y={blockY} width={plannedReview.width} height={blockH} rx="10" fill="none" stroke="#6e7581" strokeWidth="4" strokeDasharray="9 8" opacity="0.5" />
+        <rect x={plannedReview.x} y={blockY} width={plannedReview.width} height={blockH} rx="10" fill="none" stroke="#6e7581" strokeWidth="4" strokeDasharray="9 8" opacity="0.86" />
         <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="url(#hero-movable-hatch)" stroke="#5e6ad2" strokeWidth="3" strokeDasharray="8 7" opacity="0.48" />
 
         <rect x={actualA.x} y={blockY} width={actualA.width} height={blockH} rx="8" fill="url(#hero-observed-hatch)" />
