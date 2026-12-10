@@ -79,15 +79,15 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
           <rect x={contextMoved.x} y="58" width={contextMoved.width} height="14" rx="7" fill="#5e6ad2" opacity="0.72" />
           <rect x={contextFixed.x} y="58" width={contextFixed.width} height="14" rx="7" fill="var(--foreground)" />
           <line x1={x("17:00")} x2={x("17:00")} y1="42" y2="88" stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
-          <text className="visual-verbal" x={x("07:00")} y="38" textAnchor="middle" fontSize="15" fill="currentColor" opacity="0.48" fontFamily="var(--font-geist-mono)">07:00</text>
-          <text className="visual-verbal" x={x("17:00")} y="38" textAnchor="middle" fontSize="15" fill="#ef4444" fontFamily="var(--font-geist-mono)">17:00</text>
+          <text className="visual-verbal" x={x("07:00")} y="38" textAnchor="middle" fontSize="15" fill="currentColor" opacity="0.72" fontFamily="var(--font-geist-mono)">07:00</text>
+          <text className="visual-verbal fill-red-700 dark:fill-red-300" x={x("17:00")} y="38" textAnchor="middle" fontSize="15" fontFamily="var(--font-geist-mono)">17:00</text>
         </g>
 
         <rect x="70" y="112" width="1080" height="384" rx="22" fill="currentColor" opacity="0.025" />
         {zoomTicks.map((tick) => (
           <g key={tick}>
             <line x1={zx(tick)} x2={zx(tick)} y1="132" y2="480" stroke="currentColor" opacity="0.12" />
-            <text className="visual-verbal" x={zx(tick)} y="105" textAnchor="middle" fontSize="17" fill="currentColor" opacity="0.52" fontFamily="var(--font-geist-mono)">{tick}</text>
+            <text className="visual-verbal" x={zx(tick)} y="105" textAnchor="middle" fontSize="17" fill="currentColor" opacity="0.68" fontFamily="var(--font-geist-mono)">{tick}</text>
           </g>
         ))}
 
@@ -112,7 +112,8 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
           <line x1={movableBefore.x + 12} x2={movableBefore.x + 12} y1={blockY + 14} y2={blockY + blockH - 14} stroke="white" strokeWidth="6" opacity="0.82" />
           <line x1={movableBefore.x + movableBefore.width - 12} x2={movableBefore.x + movableBefore.width - 12} y1={blockY + 14} y2={blockY + blockH - 14} stroke="white" strokeWidth="6" opacity="0.82" />
         </g>
-        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="none" stroke="#4f5ed7" strokeWidth="3.5" strokeDasharray="8 7" opacity="0.72" />
+        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="none" stroke="var(--surface-0)" strokeWidth="7" strokeDasharray="8 7" opacity="0.95" />
+        <rect x={movableBefore.x} y={blockY} width={movableBefore.width} height={blockH} rx="10" fill="none" stroke="#4f5ed7" strokeWidth="3.5" strokeDasharray="8 7" opacity="0.82" />
 
         <AnchoredBlock x={fixed.x} y={blockY} width={fixed.width} height={blockH} />
 
