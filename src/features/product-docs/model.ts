@@ -137,25 +137,3 @@ export const LIFE_SCENARIO = {
   },
 } as const;
 
-export const SHARED_SAMPLE = {
-  deadlineTask: {
-    title: "Release note draft",
-    durationMinutes: 90,
-    due: "Fri 17:00",
-  },
-  fixedEvent: {
-    title: "Customer call",
-    start: "13:00",
-    end: "14:00",
-  },
-  recurring: {
-    title: "Review practice",
-    cadence: "Tue / Thu 07:00",
-    durationMinutes: 30,
-  },
-  disruption: {
-    title: "Design review",
-    planned: "10:00–11:00",
-    actual: "10:20–11:10",
-  },
-} as const;
