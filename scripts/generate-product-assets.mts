@@ -115,9 +115,9 @@ function style(locale: Locale): string {
   const jpFontFace = locale === "ja" ? `@font-face{font-family:"Tastile Visual JP";src:url(data:font/woff2;base64,${JP_FONT_BASE64}) format("woff2");font-weight:100 900;font-style:normal}` : "";
   return `<style>${jpFontFace}
 text{font-family:${locale === "ja" ? "'Tastile Visual JP', " + FONT : FONT}}.mono{font-family:${MONO}}
-.bg{fill:#f4f5f7}.surface{fill:#ffffff}.surface2{fill:#e8ebef}.grid{stroke:#d8dde5}.muted{fill:#4f5562}.subtle{fill:#6e7581}.primary{fill:#5e6ad2}.success{fill:#0b7f66}.warning{fill:#f59e0b}.fixedShape{fill:#1f232c}.fixedHole{fill:#f4f5f7}.danger{stroke:#ef4444;fill:#ef4444}text.warningText{fill:#b45309}text.onFixed{fill:#fff}
+.bg{fill:#f4f5f7}.surface{fill:#ffffff}.surface2{fill:#e8ebef}.grid{stroke:#d8dde5}.muted{fill:#4f5562}.subtle{fill:#6e7581}.primary{fill:#5e6ad2}.success{fill:#0b7f66}.warning{fill:#f59e0b}.fixedShape{fill:#1f232c}.fixedHole{fill:#f4f5f7}.danger{stroke:#ef4444;fill:#ef4444}text.warningText{fill:#b45309}text.dangerText{fill:#dc2626}text.onFixed{fill:#fff}
 @media (prefers-color-scheme: dark){
-text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.grid{stroke:#303642}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.primary{fill:#8c95ff}.success{fill:#55c786}.warning{fill:#f0a23c}.fixedShape{fill:#d0d6e0}.fixedHole{fill:#111318}text.warningText{fill:#fbbf24}text.onFixed{fill:#111318}
+text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.grid{stroke:#303642}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.primary{fill:#8c95ff}.success{fill:#55c786}.warning{fill:#f0a23c}.fixedShape{fill:#d0d6e0}.fixedHole{fill:#111318}text.warningText{fill:#fbbf24}text.dangerText{fill:#f87171}text.onFixed{fill:#111318}
 }
 </style>`;
 }
@@ -166,7 +166,7 @@ function deadlineWall(tx: number, y1: number, y2: number): string {
 }
 
 function planned(pos: Rect, y: number, height: number, color = "#6e7581"): string {
-  return rect(pos.x, y, pos.width, height, 10, `fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="9 8" opacity=".62"`);
+  return rect(pos.x, y, pos.width, height, 10, `fill="none" stroke="${color}" stroke-width="4" stroke-dasharray="9 8" opacity=".86"`);
 }
 
 function movableGhost(pos: Rect, y: number, height: number, opacity = 0.5): string {
@@ -212,13 +212,13 @@ function sequenceConnector(x: number, y: number, vertical = false): string {
   return `<path d="M ${x} ${y} L ${x + 12} ${y} M ${x + 6} ${y - 6} L ${x + 13} ${y} L ${x + 6} ${y + 6}" fill="none" stroke="#5e6ad2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/>`;
 }
 
-function miniContext(x: number, y: number, width: number, phase: "before" | "after"): string {
+function miniContext(x: number, y: number, width: number, phase: Phase): string {
   const plannedPos = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, x, width);
   const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, x, width);
   const after = spanX(SAMPLE.movableAfter.start, SAMPLE.movableAfter.end, x, width);
   const fixed = spanX(SAMPLE.fixed.start, SAMPLE.fixed.end, x, width);
   const parts = [rect(x, y, width, 16, 8, 'class="surface2" opacity=".72"')];
-  parts.push(rect(plannedPos.x, y + 4, plannedPos.width, 8, 4, 'fill="none" stroke="#6e7581" stroke-width="1.8" stroke-dasharray="4 4" opacity=".58"'));
+  parts.push(rect(plannedPos.x, y + 4, plannedPos.width, 8, 4, 'fill="none" stroke="#6e7581" stroke-width="1.8" stroke-dasharray="4 4" opacity=".78"'));
   if (phase === "before") {
     parts.push(rect(before.x, y + 4, before.width, 8, 4, 'fill="#5e6ad2" opacity=".42"'));
   } else {
@@ -233,7 +233,7 @@ function miniContext(x: number, y: number, width: number, phase: "before" | "aft
   parts.push(rect(fixed.x, y + 4, fixed.width, 8, 4, 'class="fixedShape"'));
   const deadlineX = scaleX(SAMPLE.deadline, x, width);
   parts.push(line(deadlineX, y - 4, deadlineX, y + 20, 'stroke="#ef4444" stroke-width="4" stroke-linecap="round"'));
-  parts.push(verbal(text(deadlineX - 4, y - 7, SAMPLE.deadline, 'text-anchor="end" font-size="10" fill="#ef4444" font-weight="700"')));
+  parts.push(verbal(text(deadlineX - 4, y - 7, SAMPLE.deadline, 'text-anchor="end" font-size="10" class="dangerText" font-weight="700"')));
   return parts.join("");
 }
 
@@ -241,13 +241,16 @@ function endMeasure(pos: Rect, y: number): string {
   return `${line(pos.x, y, pos.x, y + 13, 'stroke="#5e6ad2" stroke-width="4"')}${line(pos.x + pos.width, y, pos.x + pos.width, y + 13, 'stroke="#5e6ad2" stroke-width="4"')}`;
 }
 
-function sequencePanel(x: number, y: number, width: number, height: number, phase: Phase, rangeStart = "09:30", rangeEnd = "15:00"): string {
+function sequencePanel(x: number, y: number, width: number, height: number, phase: Phase, rangeStart = "09:30", rangeEnd = "15:00", showContext = false): string {
   const ix = x + 28;
   const iw = width - 56;
   const laneY = y + Math.round(height * 0.5);
   const blockH = 62;
   const parts = [rect(x, y, width, height, 28, 'class="surface" filter="url(#soft)"')];
   parts.push(grid(ix, y + 92, iw, height - 174, ["10:00", "11:00", "12:00", "13:00", "14:00", "15:00"], rangeStart, rangeEnd, false));
+  if (showContext) {
+    parts.push(miniContext(ix + iw * 0.12, y + 18, iw * 0.76, phase));
+  }
   const review = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, ix, iw, rangeStart, rangeEnd);
   const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, ix, iw, rangeStart, rangeEnd);
   const a = spanX(SAMPLE.actualA.start, SAMPLE.actualA.end, ix, iw, rangeStart, rangeEnd);
@@ -286,7 +289,7 @@ function contextStrip(locale: Locale, x: number, y: number, width: number): stri
   parts.push(movableGhost(before, y, 30, 0.65));
   parts.push(anchored(fixed, y, 30));
   parts.push(deadlineWall(scaleX(SAMPLE.deadline, x, width), y - 34, y + 52));
-  parts.push(verbal(text(scaleX(SAMPLE.deadline, x, width) - 12, y + 76, TEXT[locale].deadline, 'text-anchor="end" font-size="15" fill="#ef4444"')));
+  parts.push(verbal(text(scaleX(SAMPLE.deadline, x, width) - 12, y + 76, TEXT[locale].deadline, 'text-anchor="end" font-size="15" class="dangerText"')));
   return parts.join("");
 }
 
@@ -322,7 +325,7 @@ function overviewCompact(locale: Locale): string {
   const parts = [svgOpen(width, height, t.overviewTitle, t.overviewSubtitle, locale), titleBlock(locale, t.overviewTitle, t.overviewSubtitle, width, true)];
   const panelW = 528;
   const panelH = 285;
-  parts.push(sequencePanel(36, 112, panelW, panelH, "before"));
+  parts.push(sequencePanel(36, 112, panelW, panelH, "before", "09:30", "15:00", true));
   parts.push(sequencePanel(36, 418, panelW, panelH, "during"));
   parts.push(sequencePanel(36, 724, panelW, panelH, "after"));
   parts.push(sequenceConnector(300, 399, true));
@@ -366,7 +369,7 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   copyYs.forEach((cy, index) => {
     parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0b7f66" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
     parts.push(arrowHeadRight(copyX - 3, cy + 16, "#0b7f66"));
-    parts.push(rect(copyX, cy, 54, 32, 9, `class="success" opacity="${0.9 - index * 0.16}"`));
+    parts.push(rect(copyX, cy, 54, 32, 9, `class="success" opacity="${0.9 - index * 0.08}"`));
   });
   // Deadline is a hard vertical wall crossing the field.
   const dx = scaleX("17:00", x, w);
@@ -375,7 +378,7 @@ function constraintsDeclared(locale: Locale, compact = false): string {
     text(movable.x + 8, gy + (compact ? 28 : 18), t.release, 'font-size="16" class="primary"'),
     text(fixed.x + 10, gy + (compact ? 194 : 164), t.fixed, 'font-size="15" class="muted"'),
     text(insetX + 22, insetY + 24, t.week, 'font-size="15" class="success"'),
-    text(dx - 12, gy + gh + 34, t.deadline, 'text-anchor="end" font-size="16" fill="#ef4444"'),
+    text(dx - 12, gy + gh + 34, t.deadline, 'text-anchor="end" font-size="16" class="dangerText"'),
   ].join("")));
   parts.push("</svg>");
   return parts.join("");
@@ -447,7 +450,7 @@ function recurringSource(locale: Locale, compact = false): string {
     if (i === 1 || i === 3) {
       parts.push(rect(cx + 10, sy + 85, colW - 20, 54, 10, 'class="success" filter="url(#lift)"'));
       parts.push(rect(cx + 10, sy + 205, colW - 20, 54, 10, 'class="success" opacity=".72"'));
-      parts.push(rect(cx + 10, sy + 325, colW - 20, 54, 10, 'class="success" opacity=".48"'));
+      parts.push(rect(cx + 10, sy + 325, colW - 20, 54, 10, 'class="success" opacity=".72"'));
     }
   }
   parts.push(line(sx + sw, sy, sx + sw, sy + sh, 'class="grid" stroke-width="1.5" opacity=".65"'));
@@ -593,7 +596,7 @@ function ogSvg(locale: Locale): string {
   parts.push(movableGhostOutline(before, y, h, 0.68));
   parts.push(anchored(fixed, y, h));
   parts.push(deadlineWall(scaleX("17:00", x, w), 218, 472));
-  parts.push(verbal(text(scaleX("17:00", x, w) - 16, 500, t.deadline, 'text-anchor="end" font-size="17" fill="#ef4444"')));
+  parts.push(verbal(text(scaleX("17:00", x, w) - 16, 500, t.deadline, 'text-anchor="end" font-size="17" class="dangerText"') + text(72, 586, t.specification, 'class="subtle" font-size="14" font-weight="700" letter-spacing="1.4"')));
   parts.push("</svg>");
   return parts.join("");
 }
