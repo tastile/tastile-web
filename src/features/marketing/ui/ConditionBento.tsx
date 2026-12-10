@@ -1,8 +1,8 @@
 import type { Dict, Lang } from "./LandingPage";
 
 export function ConditionBento({ t, lang }: { t: Dict["bento"]; lang: Lang }) {
-  const asset = lang === "ja" ? "/assets/product/constraints-declared-ja.svg" : "/assets/product/constraints-declared.svg";
-  const compact = lang === "ja" ? "/assets/product/constraints-declared-compact-ja.svg" : "/assets/product/constraints-declared-compact.svg";
+  const asset = lang === "ja" ? "/assets/product/constraints-to-placement-ja.svg" : "/assets/product/constraints-to-placement.svg";
+  const compact = lang === "ja" ? "/assets/product/constraints-to-placement-compact-ja.svg" : "/assets/product/constraints-to-placement-compact.svg";
   const inputs = t.rows.slice(0, 4);
 
   return (
@@ -14,6 +14,16 @@ export function ConditionBento({ t, lang }: { t: Dict["bento"]; lang: Lang }) {
         <p className="mt-4 text-base leading-relaxed text-foreground-subtle">{t.lead}</p>
       </div>
 
+      <figure className="mt-10 rounded-3xl bg-surface-0 p-3 shadow-[0_20px_70px_-42px_rgba(17,18,23,0.25)] sm:p-5">
+        <picture>
+          <source media="(max-width: 640px)" srcSet={compact} />
+          <img src={asset} alt={t.title} className="block h-auto w-full" />
+        </picture>
+        <figcaption className="visual-verbal px-2 pb-2 pt-4 text-sm leading-relaxed text-foreground-muted sm:px-4">
+          {inputs[0] ? <><span className="font-semibold text-foreground">{t.exampleLabel}</span> {inputs[0].example}</> : null}
+        </figcaption>
+      </figure>
+
       <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {inputs.map((row) => (
           <div key={row.name} className="pl-5" style={{ borderLeft: "2px solid color-mix(in srgb, var(--primary) 60%, transparent)" }}>
@@ -23,20 +33,6 @@ export function ConditionBento({ t, lang }: { t: Dict["bento"]; lang: Lang }) {
           </div>
         ))}
       </div>
-
-      <figure className="mt-12 rounded-3xl bg-surface-0 p-3 shadow-[0_20px_70px_-42px_rgba(17,18,23,0.25)] sm:p-5">
-        <picture>
-          <source media="(max-width: 640px)" srcSet={compact} />
-          <img src={asset} alt={t.title} className="block h-auto w-full" />
-        </picture>
-        <figcaption className="grid gap-4 px-2 pb-2 pt-4 sm:grid-cols-2 sm:px-4">
-          {inputs.slice(0, 2).map((row) => (
-            <p key={row.name} className="text-sm leading-relaxed text-foreground-muted">
-              <span className="font-semibold text-foreground">{t.exampleLabel}</span> {row.example}
-            </p>
-          ))}
-        </figcaption>
-      </figure>
     </section>
   );
 }

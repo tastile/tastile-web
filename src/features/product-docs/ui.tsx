@@ -111,6 +111,15 @@ export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale:
         <p className="mt-6 max-w-[64ch] text-lg leading-relaxed text-foreground-muted">{t.lead}</p>
       </div>
 
+      <div className="mt-10">
+        <AssetFigure
+          src="/assets/product/product-overview.svg"
+          alt={t.title}
+          caption={t.sampleTitle}
+          locale={locale}
+        />
+      </div>
+
       <section className="mt-14 grid gap-8 lg:grid-cols-[0.45fr_0.55fr] lg:gap-14">
         <div>
           <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.sampleTitle}</h2>

@@ -139,11 +139,11 @@
 
 .mkt-loop-orbit {
   animation: mkt-orbit 7s linear infinite;
-  transform-box: fill-box;
+  transform-box: view-box;
 }
 
 .mkt-loop-node-active {
-  transform-box: fill-box;
+  transform-box: view-box;
   transform-origin: center;
   animation: mkt-node-pulse 2.2s ease-in-out infinite;
 }
@@ -368,5 +368,29 @@
   }
   .mkt-details summary::after {
     transition: none;
+  }
+}
+
+/* Hero causal motion: the movable block reseats only after the observed overrun. */
+@keyframes hero-causal-shift {
+  0%,
+  42% {
+    transform: translateX(0);
+  }
+  62%,
+  100% {
+    transform: translateX(33.6667px);
+  }
+}
+
+.hero-movable-shift {
+  animation: hero-causal-shift 5.8s cubic-bezier(0.16, 1, 0.3, 1) 420ms both;
+  transform-box: view-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-movable-shift {
+    animation: none;
+    transform: translateX(33.6667px);
   }
 }

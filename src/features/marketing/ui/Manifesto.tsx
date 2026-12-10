@@ -89,34 +89,28 @@ export function Manifesto({ t, lang }: { t: Dict["manifesto"]; lang: Lang }) {
 
   return (
     <section className="layout-shell py-16 lg:py-24">
-      <div className="grid gap-10 lg:grid-cols-[0.44fr_0.56fr] lg:gap-16">
-        <div>
-          <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
-          <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
-            <span className="block">{t.title[0]}</span>
-            <span className="block">{t.title[1]}</span>
-          </h2>
-          <p className="mt-5 text-lg leading-relaxed text-foreground-muted">{t.lead}</p>
-          <div className="mt-9">
-            <ShiftStrip beforeLabel={t.shiftBefore} afterLabel={t.shiftAfter} />
-            <p className="mt-3 text-sm text-foreground-subtle">{t.rightSubtext}</p>
-          </div>
-        </div>
+      <div className="max-w-4xl">
+        <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
+        <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">
+          <span className="block">{t.title[0]}</span>
+          <span className="block">{t.title[1]}</span>
+        </h2>
+        <p className="mt-5 max-w-[68ch] text-lg leading-relaxed text-foreground-muted">{t.lead}</p>
+      </div>
 
-        <div>
-          <div className="grid gap-0">
-            {moments.map((moment, index) => (
-              <article key={`${moment.time}-${moment.title}`} className="grid grid-cols-[5.5rem_1fr] gap-5 py-5 sm:grid-cols-[7rem_1fr]">
-                <time className="font-[family-name:var(--font-geist-mono)] text-xl font-semibold tracking-[-0.03em] text-primary sm:text-2xl">{moment.time}</time>
-                <div className="relative pb-2">
-                  {index < moments.length - 1 ? <span aria-hidden className="absolute -left-8 top-8 hidden h-full w-0.5 bg-primary/30 sm:block" /> : null}
-                  <h3 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{moment.title}</h3>
-                  <p className="mt-2 max-w-[58ch] text-base leading-relaxed text-foreground-muted">{moment.note}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+      <div className="mt-10">
+        <ShiftStrip beforeLabel={t.shiftBefore} afterLabel={t.shiftAfter} />
+        <p className="mt-3 text-sm text-foreground-subtle">{t.rightSubtext}</p>
+      </div>
+
+      <div className="mt-12 grid gap-8 lg:grid-cols-4">
+        {moments.map((moment) => (
+          <article key={`${moment.time}-${moment.title}`} className="pt-5" style={{ borderTop: "1px solid var(--surface-3)" }}>
+            <time className="font-[family-name:var(--font-geist-mono)] text-lg font-semibold tracking-[-0.03em] text-primary">{moment.time}</time>
+            <h3 className="mt-3 text-lg font-semibold tracking-[-0.02em] text-foreground">{moment.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-foreground-muted">{moment.note}</p>
+          </article>
+        ))}
       </div>
     </section>
   );
