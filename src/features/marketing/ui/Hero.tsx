@@ -79,7 +79,7 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
           <rect x={contextMoved.x} y="58" width={contextMoved.width} height="14" rx="7" fill="#5e6ad2" opacity="0.72" />
           <rect x={contextFixed.x} y="58" width={contextFixed.width} height="14" rx="7" fill="var(--foreground)" />
           <line x1={x("17:00")} x2={x("17:00")} y1="42" y2="88" stroke="#ef4444" strokeWidth="5" strokeLinecap="round" />
-          <text className="visual-verbal" x={x("07:00")} y="38" textAnchor="middle" fontSize="15" fill="currentColor" opacity="0.72" fontFamily="var(--font-geist-mono)">07:00</text>
+          <text className="visual-verbal" x={x("07:00")} y="38" textAnchor="middle" fontSize="15" fill="currentColor" opacity="0.9" fontFamily="var(--font-geist-mono)">07:00</text>
           <text className="visual-verbal fill-red-700 dark:fill-red-300" x={x("17:00")} y="38" textAnchor="middle" fontSize="15" fontFamily="var(--font-geist-mono)">17:00</text>
         </g>
 
@@ -87,7 +87,7 @@ function ConstraintFieldVisual({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
         {zoomTicks.map((tick) => (
           <g key={tick}>
             <line x1={zx(tick)} x2={zx(tick)} y1="132" y2="480" stroke="currentColor" opacity="0.12" />
-            <text className="visual-verbal" x={zx(tick)} y="105" textAnchor="middle" fontSize="17" fill="currentColor" opacity="0.68" fontFamily="var(--font-geist-mono)">{tick}</text>
+            <text className="visual-verbal" x={zx(tick)} y="105" textAnchor="middle" fontSize="17" fill="currentColor" opacity="0.8" fontFamily="var(--font-geist-mono)">{tick}</text>
           </g>
         ))}
 
