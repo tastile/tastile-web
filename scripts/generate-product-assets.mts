@@ -1,6 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import sharp from "sharp";
+import { chromium } from "@playwright/test";
 import { SHARED_SAMPLE } from "../src/features/product-docs/model";
 
 const OUT_DIR = join(import.meta.dir, "..", "public", "assets", "product");
@@ -669,6 +669,13 @@ for (const item of generators) {
   }
 }
 
-await sharp(Buffer.from(ogSvg("en"))).png().toFile(join(OUT_DIR, "product-overview-og.png"));
-await sharp(Buffer.from(ogSvg("ja"))).png().toFile(join(OUT_DIR, "product-overview-og-ja.png"));
+const browser = await chromium.launch({ headless: true });
+for (const locale of ["en", "ja"] as const) {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(`<!doctype html><html><head><style>body{margin:0}</style></head><body>${ogSvg(locale)}</body></html>`);
+  const suffix = locale === "ja" ? "-ja" : "";
+  await page.locator("svg").screenshot({ path: join(OUT_DIR, `product-overview-og${suffix}.png`) });
+  await page.close();
+}
+await browser.close();
 console.log("generated product-overview-og.png and product-overview-og-ja.png");

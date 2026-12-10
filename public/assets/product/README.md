@@ -60,6 +60,8 @@ bun run assets:generate
 
 Do not edit generated SVG or PNG output by hand. Update the shared sample or generator, regenerate, and inspect rendered raster output.
 
+Japanese SVGs embed `product-visual-jp-subset.woff2`, a subset of Noto Sans JP limited to the glyphs used by the generated diagrams. The subset keeps localized diagrams readable when the viewer's system does not provide a Japanese font; `NOTO-SANS-JP-OFL.txt` is the accompanying license. Open Graph PNGs are rasterized through the browser engine so the embedded font is preserved. Regenerating assets therefore requires the project Playwright dependency and a usable Chromium binary.
+
 ## Truthfulness and usage conditions
 
 These diagrams may be used in the README, public product documentation, and external explanations only while preserving the specification-model label. They must not be presented as proof of general availability, production screenshots, measured benchmark results, or evidence that every API operation is exposed in the current Web UI.
