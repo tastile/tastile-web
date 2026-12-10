@@ -428,7 +428,7 @@ function documentShell(opts: {
 		`<meta property="og:title" content="${escapeHtml(title)}">\n` +
 		`<meta property="og:description" content="${escapeHtml(description)}">\n` +
 		`<meta property="og:type" content="website">\n` +
-		`<meta property="og:image" content="https://tastile.app/assets/product/product-overview-og.png">\n` +
+		`<meta property="og:image" content="https://tastile.app/assets/product/product-usecase-og.png">\n` +
 		`<meta name="twitter:card" content="summary_large_image">\n` +
 		`<link rel="icon" href="/favicon.ico" sizes="any">\n` +
 		`<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">\n` +

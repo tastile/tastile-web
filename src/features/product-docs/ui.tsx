@@ -19,28 +19,6 @@ const FEATURE_GROUPS: FeatureId[][] = [
   ["api-clients"],
 ];
 
-const FEATURE_ASSETS: Partial<Record<FeatureId, string>> = {
-  "task-constraints": "/assets/product/constraints-declared.svg",
-  "recurring-generation": "/assets/product/recurring-source.svg",
-  "time-placement": "/assets/product/constraints-to-placement.svg",
-  "execution-lifecycle": "/assets/product/execution-lifecycle.svg",
-  replanning: "/assets/product/replanning-before-after.svg",
-};
-
-function AssetFigure({ src, alt, caption, locale }: { src: string; alt: string; caption: string; locale: ProductDocsLocale }) {
-  const localizedSrc = locale === "ja" ? src.replace(".svg", "-ja.svg") : src;
-  const compactSrc = locale === "ja" ? src.replace(".svg", "-compact-ja.svg") : src.replace(".svg", "-compact.svg");
-  return (
-    <figure className="rounded-2xl bg-surface-0">
-      <picture>
-        <source media="(max-width: 640px)" srcSet={compactSrc} />
-        <img src={localizedSrc} alt={alt} className="block h-auto w-full" />
-      </picture>
-      <figcaption className="px-5 py-3 text-sm text-foreground-muted">{caption}</figcaption>
-    </figure>
-  );
-}
-
 function StatusPill({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "boundary" }) {
   return (
     <span
@@ -269,7 +247,6 @@ export function FeaturePage({
 }) {
   const feature = FEATURE_BY_ID[featureId];
   const t = copy.features[featureId];
-  const asset = FEATURE_ASSETS[featureId];
   return (
     <article className="layout-shell max-w-5xl py-12 lg:py-16">
       <Link href={hrefFor(locale, "/docs")} className="text-sm text-foreground-muted hover:text-foreground">
@@ -291,12 +268,6 @@ export function FeaturePage({
           <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-foreground">{t.sampleCue}</p>
         </div>
       </section>
-
-      {asset ? (
-        <div className="mt-10">
-          <AssetFigure src={asset} alt={t.imageAlt} caption={copy.common.specificationModel} locale={locale} />
-        </div>
-      ) : null}
 
       <div className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-2">
         <RoleList label={copy.common.declareLabel} items={t.declared} />
