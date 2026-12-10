@@ -201,9 +201,9 @@ function style(locale: Locale): string {
   const jpFontFace = locale === "ja" ? `@font-face{font-family:"Tastile Visual JP";src:url(data:font/woff2;base64,${JP_FONT_BASE64}) format("woff2");font-weight:100 900;font-style:normal}` : "";
   return `<style>${jpFontFace}
 text{font-family:${locale === "ja" ? "'Tastile Visual JP', " + FONT : FONT}}.mono{font-family:${MONO}}
-.bg{fill:#f7f8f8}.surface{fill:#ffffff}.surface2{fill:#eef1f4}.text{fill:#17181d}.muted{fill:#4f5562}.subtle{fill:#6e7581}.grid{stroke:#d8dde5}.lane{stroke:#e4e8ec}.primary{fill:#5e6ad2}.primarySoft{fill:#e7e9ff}.success{fill:#0f9f7a}.successSoft{fill:#d8f3ec}.warning{fill:#f59e0b}.warningSoft{fill:#fff1d1}.fixed{fill:#1f232c}.danger{stroke:#ef4444;fill:#ef4444}.none{fill:none}
+.bg{fill:#f7f8f8}.surface{fill:#ffffff}.surface2{fill:#eef1f4}.text{fill:#17181d}.muted{fill:#4f5562}.subtle{fill:#6e7581}.grid{stroke:#d8dde5}.lane{stroke:#e4e8ec}.primary{fill:#5e6ad2}.primarySoft{fill:#e7e9ff}.success{fill:#0f9f7a}.successSoft{fill:#d8f3ec}.warning{fill:#f59e0b}.warningSoft{fill:#fff1d1}text.warningText{fill:#b45309}.fixed{fill:#1f232c}text.onFixed{fill:#ffffff}.danger{stroke:#ef4444;fill:#ef4444}.none{fill:none}
 @media (prefers-color-scheme: dark){
-text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.text{fill:#f7f8f8}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.grid{stroke:#303642}.lane{stroke:#272c36}.primary{fill:#8c95ff}.primarySoft{fill:#272c54}.success{fill:#55c786}.successSoft{fill:#153b2e}.warning{fill:#f0a23c}.warningSoft{fill:#3d2d14}.fixed{fill:#d0d6e0}
+text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.text{fill:#f7f8f8}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.grid{stroke:#303642}.lane{stroke:#272c36}.primary{fill:#8c95ff}.primarySoft{fill:#272c54}.success{fill:#55c786}.successSoft{fill:#153b2e}.warning{fill:#f0a23c}.warningSoft{fill:#3d2d14}text.warningText{fill:#fbbf24}.fixed{fill:#d0d6e0}text.onFixed{fill:#111318}
 }
 </style>`;
 }
@@ -403,14 +403,45 @@ function overviewCompact(locale: Locale): string {
   return parts.join("");
 }
 
+function constraintsDeclaredCompact(locale: Locale): string {
+  const t = TEXT[locale];
+  const width = 600;
+  const height = 940;
+  const y = 190;
+  const h = 610;
+  const bx = 190;
+  const bw = 118;
+  const labelX = 340;
+  const parts = [svgOpen(width, height, t.constraintsDeclaredTitle, t.constraintsDeclaredSubtitle, locale)];
+  parts.push(`<text x="42" y="72" font-size="20" font-weight="760">${esc(t.constraintsDeclaredTitle)}</text>`);
+  parts.push(`<rect class="surface" x="24" y="105" width="552" height="780" rx="24"/>`);
+  for (const tick of ["07:00", "09:00", "11:00", "13:00", "15:00", "17:00"]) {
+    const ty = yFor(tick, y, h);
+    parts.push(`<line class="grid" x1="72" x2="552" y1="${ty}" y2="${ty}"/><text class="subtle mono" x="48" y="${ty + 5}" text-anchor="end" font-size="14">${tick}</text>`);
+  }
+  const items = [
+    { span: { start: "07:00", end: "07:30", cls: "success" }, label: locale === "ja" ? "繰り返し" : "recurrence", color: "#0f9f7a" },
+    { span: { start: "11:00", end: "12:30", cls: "primary" }, label: locale === "ja" ? "90分" : "90 minutes", color: "#5e6ad2" },
+    { span: { start: "13:00", end: "14:00", cls: "fixed" }, label: locale === "ja" ? "固定時間" : "fixed time", color: "#4f5562" },
+  ];
+  for (const item of items) {
+    const pos = ySpan(item.span.start, item.span.end, y, h);
+    parts.push(vBlock(item.span, bx, y, bw, h));
+    const mid = pos.y + pos.height / 2;
+    parts.push(`<line x1="${bx + bw + 8}" x2="${labelX - 12}" y1="${mid}" y2="${mid}" stroke="${item.color}" stroke-width="2" opacity="0.55"/>`);
+    parts.push(`<text x="${labelX}" y="${mid + 5}" font-size="15" font-weight="700" fill="${item.color}">${esc(item.label)}</text>`);
+  }
+  parts.push(deadlineV(72, y, 480, h, t.deadline));
+  parts.push(`<text class="muted" x="42" y="862" font-size="16">${esc(t.constraintsDeclaredSubtitle)}</text>`);
+  parts.push(`<text class="subtle" x="42" y="906" font-size="13" font-weight="700" letter-spacing="1.2">${esc(t.specification)}</text>`);
+  parts.push("</svg>");
+  return parts.join("");
+}
+
 function constraintsDeclared(locale: Locale, compact = false): string {
   const t = TEXT[locale];
   if (compact) {
-    return simpleVerticalAsset(locale, t.constraintsDeclaredTitle, t.constraintsDeclaredSubtitle, [
-      { label: t.recurrenceInput, spans: [{ start: "07:00", end: "07:30", cls: "success" }] },
-      { label: t.duration, spans: [{ start: "11:00", end: "12:30", cls: "primary" }] },
-      { label: t.fixedOccupied, spans: [{ start: "13:00", end: "14:00", cls: "fixed" }] },
-    ], t.deadlineConstraint, true);
+    return constraintsDeclaredCompact(locale);
   }
   const width = 1440;
   const height = 900;
@@ -435,8 +466,8 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   const releaseMid = releaseX.x + releaseX.width / 2;
   parts.push(`<line x1="${releaseX.x}" x2="${releaseX.x + releaseX.width}" y1="${zoomY - 34}" y2="${zoomY - 34}" stroke="#5e6ad2" stroke-width="3"/><line x1="${releaseX.x}" x2="${releaseX.x}" y1="${zoomY - 43}" y2="${zoomY - 25}" stroke="#5e6ad2" stroke-width="3"/><line x1="${releaseX.x + releaseX.width}" x2="${releaseX.x + releaseX.width}" y1="${zoomY - 43}" y2="${zoomY - 25}" stroke="#5e6ad2" stroke-width="3"/>`);
   parts.push(`<text x="${releaseMid}" y="${zoomY - 48}" text-anchor="middle" font-size="20" font-weight="700" fill="#5e6ad2">${esc(t.duration)}</text>`);
-  parts.push(`<text x="${xSpanRange("13:00", "14:00", x, w, "10:30", "14:00").x + 12}" y="${zoomY + 52}" font-size="19" fill="#ffffff">${esc(locale === "ja" ? "固定時間" : "fixed time")}</text>`);
-  parts.push(`<text x="${xSpanRange("13:00", "14:00", x, w, "10:30", "14:00").x + 12}" y="${zoomY - 18}" font-size="18" fill="#4f5562">${esc(locale === "ja" ? "占有であり、空きではない" : "occupied, not empty")}</text>`);
+  parts.push(`<text x="${xSpanRange("13:00", "14:00", x, w, "10:30", "14:00").x + 12}" y="${zoomY + 52}" font-size="19" class="onFixed">${esc(locale === "ja" ? "固定時間" : "fixed time")}</text>`);
+  parts.push(`<text x="${xSpanRange("13:00", "14:00", x, w, "10:30", "14:00").x + 12}" y="${zoomY - 18}" font-size="18" class="muted">${esc(locale === "ja" ? "占有であり、空きではない" : "occupied, not empty")}</text>`);
   parts.push(`<path d="M ${xFor("11:30", x, w)} 272 C ${xFor("11:30", x, w)} 320, ${releaseMid} 350, ${releaseMid} 408" stroke="#5e6ad2" stroke-width="2.5" fill="none" stroke-dasharray="6 7"/>`);
   parts.push(`<text class="muted" x="90" y="748" font-size="19">${esc(t.constraintsDeclaredSubtitle)}</text>`);
   parts.push("</svg>");
@@ -449,7 +480,7 @@ function constraintsToPlacement(locale: Locale, compact = false): string {
     return simpleVerticalAsset(locale, t.placementTitle, t.placementSubtitle, [
       { label: t.constraintsLane, spans: [{ start: "10:20", end: "10:35", cls: "warning" }, { start: "10:35", end: "10:45", cls: "warning", hatch: true }, { start: "10:45", end: "11:10", cls: "warning" }, { start: "13:00", end: "14:00", cls: "fixed" }] },
       { label: t.placementLane, spans: [{ start: "11:00", end: "12:30", cls: "primary", outline: true }, { start: "11:10", end: "12:40", cls: "primary" }] },
-    ], t.deadline);
+    ], t.compactInvariant, true, true);
   }
   const width = 1440;
   const height = 900;
@@ -473,12 +504,13 @@ function constraintsToPlacement(locale: Locale, compact = false): string {
   const fixedX = xFor("13:00", x, w);
   const beforeX = xFor("11:00", x, w);
   const afterX = xFor("11:10", x, w);
-  parts.push(`<text x="${actualX}" y="${y1 - 18}" font-size="17" fill="#b45309">${esc(t.occupiedActual)}</text>`);
-  parts.push(`<text x="${fixedX}" y="${y1 - 18}" font-size="17" fill="#4f5562">${esc(t.fixedStays)}</text>`);
+  parts.push(`<text x="${actualX}" y="${y1 - 18}" font-size="17" class="warningText">${esc(t.occupiedActual)}</text>`);
+  parts.push(`<text x="${fixedX}" y="${y1 - 18}" font-size="17" class="muted">${esc(t.fixedStays)}</text>`);
   parts.push(`<text x="${beforeX + 58}" y="${y2 - 18}" font-size="17" fill="#5e6ad2">${esc(t.movableBefore)}</text>`);
   parts.push(`<text x="${afterX + 14}" y="${y2 + 38}" font-size="17" font-weight="700" fill="#ffffff">${esc(t.movedBlock)}</text>`);
-  parts.push(`<path d="M ${afterX} ${y1 + 70} C ${afterX} 420, ${afterX} 445, ${afterX} ${y2 - 12}" stroke="#5e6ad2" stroke-width="3" fill="none" marker-end="url(#arrow-primary)"/>`);
-  parts.push(`<text x="${afterX + 14}" y="438" font-size="18" fill="#5e6ad2">${esc(t.shift)}</text>`);
+  parts.push(`<line x1="${afterX}" x2="${afterX}" y1="${y1 + 58}" y2="${y2}" stroke="#5e6ad2" stroke-width="2.5" stroke-dasharray="5 7" opacity="0.65"/>`);
+  parts.push(`<line x1="${beforeX}" x2="${afterX}" y1="${y2 - 16}" y2="${y2 - 16}" stroke="#5e6ad2" stroke-width="3"/><line x1="${beforeX}" x2="${beforeX}" y1="${y2 - 24}" y2="${y2 - 8}" stroke="#5e6ad2" stroke-width="3"/><line x1="${afterX}" x2="${afterX}" y1="${y2 - 24}" y2="${y2 - 8}" stroke="#5e6ad2" stroke-width="3"/>`);
+  parts.push(`<text x="${afterX + 14}" y="${y2 + 88}" font-size="18" fill="#5e6ad2">${esc(t.shift)}</text>`);
   parts.push(deadlineH(x, 250, w, 450, t.deadline));
   parts.push("</svg>");
   return parts.join("");
@@ -557,7 +589,7 @@ function executionLifecycle(locale: Locale, compact = false): string {
   ];
   for (const [label, time, dx, dy, anchor] of eventLabels) {
     const tx = xSpanRange(time, time, x, w, "10:00", "11:30").x;
-    parts.push(`<line x1="${tx}" x2="${tx}" y1="${y2 - 20}" y2="${y2 + 82}" stroke="#b45309" stroke-width="2" stroke-dasharray="4 5"/><text x="${tx + dx}" y="${y2 + dy}" text-anchor="${anchor}" font-size="17" fill="#b45309">${esc(label)} ${time}</text>`);
+    parts.push(`<line x1="${tx}" x2="${tx}" y1="${y2 - 20}" y2="${y2 + 82}" stroke="#b45309" stroke-width="2" stroke-dasharray="4 5"/><text x="${tx + dx}" y="${y2 + dy}" text-anchor="${anchor}" font-size="17" class="warningText">${esc(label)} ${time}</text>`);
   }
   const plannedEnd = xSpanRange("11:00", "11:00", x, w, "10:00", "11:30").x;
   const actualEnd = xSpanRange("11:10", "11:10", x, w, "10:00", "11:30").x;
@@ -600,7 +632,7 @@ function replanning(locale: Locale, compact = false): string {
   const fixedPos = xSpanRange("13:00", "14:00", x, w, "10:00", "14:00");
   parts.push(`<text x="${beforeRelease.x + 12}" y="${y1 + 39}" font-size="18" font-weight="700" fill="#5e6ad2">${esc(t.movableBefore)}</text>`);
   parts.push(`<text x="${afterRelease.x + 12}" y="${y2 + 39}" font-size="18" font-weight="700" fill="#ffffff">${esc(t.movedBlock)}</text>`);
-  parts.push(`<text x="${fixedPos.x + 12}" y="${y1 - 14}" font-size="18" fill="#4f5562">${esc(t.fixedStays)}</text>`);
+  parts.push(`<text x="${fixedPos.x + 12}" y="${y1 - 14}" font-size="18" class="muted">${esc(t.fixedStays)}</text>`);
   const shiftX = xSpanRange("11:10", "11:10", x, w, "10:00", "14:00").x;
   parts.push(`<path d="M ${xSpanRange("11:00", "11:00", x, w, "10:00", "14:00").x} ${y1 + 78} C ${xSpanRange("11:00", "11:00", x, w, "10:00", "14:00").x} 430, ${shiftX} 450, ${shiftX} ${y2 - 12}" stroke="#5e6ad2" stroke-width="4" fill="none" marker-end="url(#arrow-primary)"/>`);
   parts.push(`<text x="${shiftX + 12}" y="455" font-size="19" fill="#5e6ad2">${esc(t.shift)}</text>`);
@@ -616,6 +648,7 @@ function simpleVerticalAsset(
   rows: Array<{ label: string; spans: TimeSpan[] }>,
   footer: string,
   showDeadline = false,
+  showShift = false,
 ): string {
   const t = TEXT[locale];
   const width = 600;
@@ -642,6 +675,13 @@ function simpleVerticalAsset(
   });
   if (showDeadline) {
     parts.push(deadlineV(72, y, 480, h, t.deadline));
+  }
+  if (showShift) {
+    const beforeY = yFor("11:00", y, h);
+    const shiftY = yFor("11:10", y, h);
+    const mx = 450;
+    parts.push(`<line x1="${mx}" x2="${mx}" y1="${beforeY}" y2="${shiftY}" stroke="#5e6ad2" stroke-width="2.5"/><line x1="${mx - 6}" x2="${mx}" y1="${beforeY}" y2="${beforeY}" stroke="#5e6ad2" stroke-width="2.5"/><line x1="${mx - 6}" x2="${mx}" y1="${shiftY}" y2="${shiftY}" stroke="#5e6ad2" stroke-width="2.5"/>`);
+    parts.push(`<text x="${mx + 12}" y="${shiftY + 4}" font-size="14" font-weight="700" fill="#5e6ad2">${esc(locale === "ja" ? "+10分" : "+10m")}</text>`);
   }
   parts.push(`<text class="muted" x="42" y="862" font-size="16">${esc(footer)}</text>`);
   parts.push(`<text class="subtle" x="42" y="906" font-size="13" font-weight="700" letter-spacing="1.2">${esc(t.specification)}</text>`);
@@ -674,12 +714,12 @@ function ogSvg(locale: Locale): string {
   const beforeX = xSpanRange("11:00", "11:00", x, w, rangeStart, rangeEnd).x;
   const movedPos = xSpanRange("11:10", "12:40", x, w, rangeStart, rangeEnd);
   const fixedPos = xSpanRange("13:00", "14:00", x, w, rangeStart, rangeEnd);
-  parts.push(`<text x="${xSpanRange("10:20", "10:20", x, w, rangeStart, rangeEnd).x}" y="292" font-size="16" fill="#b45309">${esc(t.occupiedActual)}</text>`);
+  parts.push(`<text x="${xSpanRange("10:20", "10:20", x, w, rangeStart, rangeEnd).x}" y="292" font-size="16" class="warningText">${esc(t.occupiedActual)}</text>`);
   parts.push(`<line x1="${shiftX}" x2="${shiftX}" y1="352" y2="430" stroke="#5e6ad2" stroke-width="2.5" stroke-dasharray="5 6" opacity="0.65"/>`);
   parts.push(`<line x1="${beforeX}" x2="${shiftX}" y1="414" y2="414" stroke="#5e6ad2" stroke-width="3"/><line x1="${beforeX}" x2="${beforeX}" y1="406" y2="422" stroke="#5e6ad2" stroke-width="3"/><line x1="${shiftX}" x2="${shiftX}" y1="406" y2="422" stroke="#5e6ad2" stroke-width="3"/>`);
   parts.push(`<text x="${shiftX + 14}" y="421" font-size="23" font-weight="800" fill="#5e6ad2">${esc(locale === "ja" ? "+10分" : "+10m")}</text>`);
   parts.push(`<text x="${movedPos.x + movedPos.width / 2}" y="464" text-anchor="middle" font-size="22" font-weight="800" fill="#ffffff">${esc(locale === "ja" ? "90分" : "90m")}</text>`);
-  parts.push(`<text x="${fixedPos.x + fixedPos.width / 2}" y="464" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff">${esc(locale === "ja" ? "固定" : "fixed")}</text>`);
+  parts.push(`<text x="${fixedPos.x + fixedPos.width / 2}" y="464" text-anchor="middle" font-size="19" font-weight="800" class="onFixed">${esc(locale === "ja" ? "固定" : "fixed")}</text>`);
   parts.push(deadlineH(x, 275, w, 230, t.deadline));
   parts.push(`<text class="subtle" x="80" y="580" font-size="18">${esc(t.specification)}</text>`);
   parts.push("</svg>");
