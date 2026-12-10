@@ -115,7 +115,7 @@ function style(locale: Locale): string {
   const jpFontFace = locale === "ja" ? `@font-face{font-family:"Tastile Visual JP";src:url(data:font/woff2;base64,${JP_FONT_BASE64}) format("woff2");font-weight:100 900;font-style:normal}` : "";
   return `<style>${jpFontFace}
 text{font-family:${locale === "ja" ? "'Tastile Visual JP', " + FONT : FONT}}.mono{font-family:${MONO}}
-.bg{fill:#f4f5f7}.surface{fill:#ffffff}.surface2{fill:#e8ebef}.grid{stroke:#d8dde5}.muted{fill:#4f5562}.subtle{fill:#6e7581}.primary{fill:#5e6ad2}.success{fill:#0f9f7a}.warning{fill:#f59e0b}.fixedShape{fill:#1f232c}.fixedHole{fill:#f4f5f7}.danger{stroke:#ef4444;fill:#ef4444}text.warningText{fill:#b45309}text.onFixed{fill:#fff}
+.bg{fill:#f4f5f7}.surface{fill:#ffffff}.surface2{fill:#e8ebef}.grid{stroke:#d8dde5}.muted{fill:#4f5562}.subtle{fill:#6e7581}.primary{fill:#5e6ad2}.success{fill:#0b7f66}.warning{fill:#f59e0b}.fixedShape{fill:#1f232c}.fixedHole{fill:#f4f5f7}.danger{stroke:#ef4444;fill:#ef4444}text.warningText{fill:#b45309}text.onFixed{fill:#fff}
 @media (prefers-color-scheme: dark){
 text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.grid{stroke:#303642}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.primary{fill:#8c95ff}.success{fill:#55c786}.warning{fill:#f0a23c}.fixedShape{fill:#d0d6e0}.fixedHole{fill:#111318}text.warningText{fill:#fbbf24}text.onFixed{fill:#111318}
 }
@@ -138,7 +138,7 @@ function titleBlock(locale: Locale, title: string, subtitle: string, width: numb
   const fontSize = compact ? 22 : 30;
   const titleText = text(compact ? 42 : 70, compact ? 64 : 82, title, `font-size="${fontSize}" font-weight="760" letter-spacing="-0.5"`);
   const sub = compact ? "" : text(70, 116, subtitle, 'class="muted" font-size="18"');
-  const pill = compact ? "" : `<g><rect class="surface2" x="${width - 242}" y="48" width="176" height="32" rx="16"/>${text(width - 226, 69, t.specification, 'class="subtle" font-size="13" font-weight="700" letter-spacing="1.2"')}</g>`;
+  const pill = compact ? "" : `<g><rect class="surface2" x="${width - 286}" y="48" width="220" height="32" rx="16"/>${text(width - 266, 69, t.specification, 'class="subtle" font-size="13" font-weight="700" letter-spacing="1.2"')}</g>`;
   return verbal(titleText + sub + pill);
 }
 
@@ -170,6 +170,18 @@ function planned(pos: Rect, y: number, height: number, color = "#6e7581"): strin
 
 function movableGhost(pos: Rect, y: number, height: number, opacity = 0.5): string {
   return rect(pos.x, y, pos.width, height, 10, `fill="url(#hatch-blue)" stroke="#5e6ad2" stroke-width="3" stroke-dasharray="8 7" opacity="${opacity}"`);
+}
+
+function movableGhostOutline(pos: Rect, y: number, height: number, opacity = 0.72): string {
+  return rect(pos.x, y, pos.width, height, 10, `fill="none" stroke="#4f5ed7" stroke-width="3.5" stroke-dasharray="8 7" opacity="${opacity}"`);
+}
+
+function arrowHeadRight(x: number, y: number, color: string): string {
+  return `<path d="M ${x - 10} ${y - 7} L ${x} ${y} L ${x - 10} ${y + 7}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>`;
+}
+
+function arrowHeadUp(x: number, y: number, color: string): string {
+  return `<path d="M ${x - 7} ${y + 10} L ${x} ${y} L ${x + 7} ${y + 10}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/>`;
 }
 
 function movableSolid(pos: Rect, y: number, height: number): string {
@@ -218,7 +230,9 @@ function miniContext(x: number, y: number, width: number, phase: "before" | "aft
     parts.push(rect(after.x, y + 4, after.width, 8, 4, 'fill="#5e6ad2" opacity=".72"'));
   }
   parts.push(rect(fixed.x, y + 4, fixed.width, 8, 4, 'class="fixedShape"'));
-  parts.push(line(scaleX(SAMPLE.deadline, x, width), y - 4, scaleX(SAMPLE.deadline, x, width), y + 20, 'stroke="#ef4444" stroke-width="4" stroke-linecap="round"'));
+  const deadlineX = scaleX(SAMPLE.deadline, x, width);
+  parts.push(line(deadlineX, y - 4, deadlineX, y + 20, 'stroke="#ef4444" stroke-width="4" stroke-linecap="round"'));
+  parts.push(verbal(text(deadlineX - 4, y - 7, SAMPLE.deadline, 'text-anchor="end" font-size="10" fill="#ef4444" font-weight="700"')));
   return parts.join("");
 }
 
@@ -247,12 +261,14 @@ function sequencePanel(x: number, y: number, width: number, height: number, phas
     parts.push(planned(review, laneY, blockH, "#6e7581"));
     parts.push(movableGhost(before, laneY, blockH, 0.5));
     parts.push(observed(a, pause, b, laneY, blockH));
+    parts.push(movableGhostOutline(before, laneY, blockH, 0.76));
     parts.push(pressureAt(b.x + b.width, laneY, blockH));
   } else {
     parts.push(movableGhost(before, laneY, blockH, 0.34));
     parts.push(`<g opacity=".58">${observed(a, pause, b, laneY, blockH)}</g>`);
     parts.push(motionEchoes(before, after, laneY, blockH));
     parts.push(movableSolid(after, laneY, blockH));
+    parts.push(movableGhostOutline(before, laneY, blockH, 0.72));
     parts.push(pressureAt(b.x + b.width, laneY, blockH));
   }
   parts.push(anchored(fixed, laneY, blockH));
@@ -345,9 +361,10 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   const copyX = insetX + (compact ? 240 : 330);
   const copyYs = [sy + 2, sy + 48, sy + 94];
   parts.push(rect(insetX, insetY, compact ? 390 : 520, 150, 18, 'class="surface2" opacity=".82"'));
-  parts.push(rect(sourceX, sy + 42, 54, 54, 10, 'fill="none" stroke="#0f9f7a" stroke-width="4" stroke-dasharray="8 7"'));
+  parts.push(rect(sourceX, sy + 42, 54, 54, 10, 'fill="none" stroke="#0b7f66" stroke-width="4" stroke-dasharray="8 7"'));
   copyYs.forEach((cy, index) => {
-    parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0f9f7a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
+    parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0b7f66" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
+    parts.push(arrowHeadRight(copyX - 3, cy + 16, "#0b7f66"));
     parts.push(rect(copyX, cy, 54, 32, 9, `class="success" opacity="${0.9 - index * 0.16}"`));
   });
   // Deadline is a hard vertical wall crossing the field.
@@ -356,7 +373,7 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   parts.push(verbal([
     text(movable.x + 8, gy + (compact ? 28 : 18), t.release, 'font-size="16" fill="#5e6ad2"'),
     text(fixed.x + 10, gy + (compact ? 194 : 164), t.fixed, 'font-size="15" class="muted"'),
-    text(insetX + 22, insetY + 24, t.week, 'font-size="15" fill="#0f9f7a"'),
+    text(insetX + 22, insetY + 24, t.week, 'font-size="15" class="success"'),
     text(dx - 12, gy + gh + 34, t.deadline, 'text-anchor="end" font-size="16" fill="#ef4444"'),
   ].join("")));
   parts.push("</svg>");
@@ -436,14 +453,22 @@ function recurringSource(locale: Locale, compact = false): string {
   const sourceX = sx - (compact ? 4 : 18);
   const sourceY = sy + sh + (compact ? 72 : 72);
   const targetX = sx + colW * 2;
-  parts.push(rect(sourceX, sourceY, compact ? 96 : 128, 54, 12, 'fill="none" stroke="#0f9f7a" stroke-width="4" stroke-dasharray="9 8"'));
+  parts.push(rect(sourceX, sourceY, compact ? 96 : 128, 54, 12, 'fill="none" stroke="#0b7f66" stroke-width="4" stroke-dasharray="9 8"'));
   for (const col of [1, 3]) {
     const cx = sx + col * colW + colW / 2;
-    parts.push(`<path d="M ${sourceX + (compact ? 96 : 128)} ${sourceY + 27} C ${targetX} ${sourceY + 40}, ${cx} ${sy + sh + 34}, ${cx} ${sy + 385}" fill="none" stroke="#0f9f7a" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10" opacity=".58"/>`);
+    const trunkX = cx - colW / 2 + 4;
+    const copyLeft = cx - colW / 2 + 10;
+    parts.push(`<path d="M ${sourceX + (compact ? 96 : 128)} ${sourceY + 27} C ${targetX} ${sourceY + 40}, ${trunkX} ${sy + sh + 34}, ${trunkX} ${sy + 385}" fill="none" stroke="#0b7f66" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="2 10" opacity=".58"/>`);
+    parts.push(arrowHeadUp(trunkX, sy + 385, "#0b7f66"));
+    parts.push(line(trunkX, sy + 112, trunkX, sy + 352, 'stroke="#0b7f66" stroke-width="2.5" stroke-dasharray="2 8" opacity=".52"'));
+    for (const copyCenterY of [sy + 112, sy + 232, sy + 352]) {
+      parts.push(line(trunkX, copyCenterY, copyLeft - 3, copyCenterY, 'stroke="#0b7f66" stroke-width="2.5" stroke-dasharray="2 6" opacity=".58"'));
+      parts.push(arrowHeadRight(copyLeft - 2, copyCenterY, "#0b7f66"));
+    }
   }
   parts.push(verbal([
-    text(sourceX, sourceY - 18, t.recurrenceInput, 'font-size="16" fill="#0f9f7a" font-weight="700"'),
-    text(sx + colW * 2, sy - 24, t.week, `text-anchor="middle" font-size="${compact ? 14 : 17}" fill="#0f9f7a"`),
+    text(sourceX, sourceY - 18, t.recurrenceInput, 'font-size="16" class="success" font-weight="700"'),
+    text(sx + colW * 2, sy - 24, t.week, `text-anchor="middle" font-size="${compact ? 14 : 17}" class="success"`),
   ].join("")));
   parts.push("</svg>");
   return parts.join("");
@@ -514,9 +539,11 @@ function replanning(locale: Locale, compact = false): string {
       out.push(planned(review, laneY, blockH, "#6e7581"));
       out.push(movableGhost(before, laneY, blockH, 0.3));
       out.push(observed(a, pause, b, laneY, blockH));
+      out.push(movableGhostOutline(before, laneY, blockH, 0.74));
       out.push(pressureAt(b.x + b.width, laneY, blockH));
       out.push(motionEchoes(before, after, laneY, blockH));
       out.push(movableSolid(after, laneY, blockH));
+      out.push(movableGhostOutline(before, laneY, blockH, 0.7));
     }
     out.push(anchored(fixed, laneY, blockH));
     return out.join("");
@@ -558,9 +585,11 @@ function ogSvg(locale: Locale): string {
   parts.push(planned(review, y, h, "#6e7581"));
   parts.push(movableGhost(before, y, h, 0.32));
   parts.push(observed(a, pause, b, y, h));
+  parts.push(movableGhostOutline(before, y, h, 0.78));
   parts.push(pressureAt(b.x + b.width, y, h));
   parts.push(motionEchoes(before, after, y, h));
   parts.push(movableSolid(after, y, h));
+  parts.push(movableGhostOutline(before, y, h, 0.68));
   parts.push(anchored(fixed, y, h));
   parts.push(deadlineWall(scaleX("17:00", x, w), 218, 472));
   parts.push(verbal(text(scaleX("17:00", x, w) - 16, 500, t.deadline, 'text-anchor="end" font-size="17" fill="#ef4444"')));
