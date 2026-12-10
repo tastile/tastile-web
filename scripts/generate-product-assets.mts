@@ -170,7 +170,7 @@ function planned(pos: Rect, y: number, height: number, color = "#6e7581"): strin
 }
 
 function movableGhost(pos: Rect, y: number, height: number, opacity = 0.5): string {
-  return rect(pos.x, y, pos.width, height, 10, `fill="url(#hatch-blue)" stroke="#5e6ad2" stroke-width="3" opacity="${opacity}"`);
+  return rect(pos.x, y, pos.width, height, 10, `fill="url(#hatch-blue)" stroke="#5e6ad2" stroke-width="3" stroke-dasharray="8 7" opacity="${opacity}"`);
 }
 
 function movableSolid(pos: Rect, y: number, height: number): string {
@@ -186,6 +186,41 @@ function observed(posA: Rect, posPause: Rect, posB: Rect, y: number, height: num
 function motionEchoes(before: Rect, after: Rect, y: number, height: number): string {
   const delta = after.x - before.x;
   return [0.25, 0.5, 0.75].map((ratio, index) => rect(before.x + delta * ratio, y + 8, before.width, height - 16, 9, `fill="#5e6ad2" opacity="${0.12 + index * 0.07}"`)).join("");
+}
+
+function pressureAt(tx: number, y: number, height: number): string {
+  const base = y + height + 11;
+  return `<g fill="none" stroke="#d97706" stroke-linecap="round"><path d="M ${tx - 15} ${base} Q ${tx} ${base + 11} ${tx + 15} ${base}" stroke-width="4" opacity=".56"/><path d="M ${tx - 29} ${base + 10} Q ${tx} ${base + 27} ${tx + 29} ${base + 10}" stroke-width="3" opacity=".3"/></g>`;
+}
+
+function sequenceConnector(x: number, y: number, vertical = false): string {
+  if (vertical) {
+    return `<path d="M ${x} ${y} L ${x} ${y + 12} M ${x - 6} ${y + 6} L ${x} ${y + 13} L ${x + 6} ${y + 6}" fill="none" stroke="#5e6ad2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/>`;
+  }
+  return `<path d="M ${x} ${y} L ${x + 12} ${y} M ${x + 6} ${y - 6} L ${x + 13} ${y} L ${x + 6} ${y + 6}" fill="none" stroke="#5e6ad2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".48"/>`;
+}
+
+function miniContext(x: number, y: number, width: number, phase: "before" | "after"): string {
+  const plannedPos = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, x, width);
+  const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, x, width);
+  const after = spanX(SAMPLE.movableAfter.start, SAMPLE.movableAfter.end, x, width);
+  const fixed = spanX(SAMPLE.fixed.start, SAMPLE.fixed.end, x, width);
+  const parts = [rect(x, y, width, 16, 8, 'class="surface2" opacity=".72"')];
+  parts.push(rect(plannedPos.x, y + 4, plannedPos.width, 8, 4, 'fill="none" stroke="#6e7581" stroke-width="1.8" stroke-dasharray="4 4" opacity=".58"'));
+  if (phase === "before") {
+    parts.push(rect(before.x, y + 4, before.width, 8, 4, 'fill="#5e6ad2" opacity=".42"'));
+  } else {
+    const a = spanX(SAMPLE.actualA.start, SAMPLE.actualA.end, x, width);
+    const pause = spanX(SAMPLE.pause.start, SAMPLE.pause.end, x, width);
+    const b = spanX(SAMPLE.actualB.start, SAMPLE.actualB.end, x, width);
+    parts.push(rect(a.x, y + 4, a.width, 8, 3, 'fill="#f59e0b" opacity=".72"'));
+    parts.push(rect(pause.x, y + 4, pause.width, 8, 2, 'fill="#fbf5e8" stroke="#d97706" stroke-width="1"'));
+    parts.push(rect(b.x, y + 4, b.width, 8, 3, 'fill="#f59e0b" opacity=".72"'));
+    parts.push(rect(after.x, y + 4, after.width, 8, 4, 'fill="#5e6ad2" opacity=".72"'));
+  }
+  parts.push(rect(fixed.x, y + 4, fixed.width, 8, 4, 'class="fixedShape"'));
+  parts.push(line(scaleX(SAMPLE.deadline, x, width), y - 4, scaleX(SAMPLE.deadline, x, width), y + 20, 'stroke="#ef4444" stroke-width="4" stroke-linecap="round"'));
+  return parts.join("");
 }
 
 function endMeasure(pos: Rect, y: number): string {
@@ -213,10 +248,13 @@ function sequencePanel(x: number, y: number, width: number, height: number, phas
     parts.push(planned(review, laneY, blockH, "#6e7581"));
     parts.push(movableGhost(before, laneY, blockH, 0.5));
     parts.push(observed(a, pause, b, laneY, blockH));
+    parts.push(pressureAt(b.x + b.width, laneY, blockH));
   } else {
     parts.push(movableGhost(before, laneY, blockH, 0.34));
+    parts.push(`<g opacity=".58">${observed(a, pause, b, laneY, blockH)}</g>`);
     parts.push(motionEchoes(before, after, laneY, blockH));
     parts.push(movableSolid(after, laneY, blockH));
+    parts.push(pressureAt(b.x + b.width, laneY, blockH));
   }
   parts.push(anchored(fixed, laneY, blockH));
   return parts.join("");
@@ -248,6 +286,8 @@ function overviewDesktop(locale: Locale): string {
   parts.push(sequencePanel(70, panelY, panelW, 470, "before"));
   parts.push(sequencePanel(70 + panelW + gap, panelY, panelW, 470, "during"));
   parts.push(sequencePanel(70 + (panelW + gap) * 2, panelY, panelW, 470, "after"));
+  parts.push(sequenceConnector(70 + panelW + 3, panelY + 235));
+  parts.push(sequenceConnector(70 + (panelW + gap) + panelW + 3, panelY + 235));
   const labels = [
     text(112, 805, `${t.review} 10:00–11:00`, 'font-size="15" fill="#6e7581"'),
     text(536, 805, `${t.actual} · ${t.review}`, 'font-size="15" fill="#b45309"'),
@@ -269,6 +309,8 @@ function overviewCompact(locale: Locale): string {
   parts.push(sequencePanel(36, 112, panelW, panelH, "before"));
   parts.push(sequencePanel(36, 418, panelW, panelH, "during"));
   parts.push(sequencePanel(36, 724, panelW, panelH, "after"));
+  parts.push(sequenceConnector(300, 399, true));
+  parts.push(sequenceConnector(300, 705, true));
   parts.push(verbal(text(44, 1056, t.specification, 'class="subtle" font-size="13" font-weight="700" letter-spacing="1.2"')));
   parts.push("</svg>");
   return parts.join("");
@@ -301,12 +343,13 @@ function constraintsDeclared(locale: Locale, compact = false): string {
   const insetX = x + 18;
   const insetY = sy - 22;
   const sourceX = insetX + 22;
-  const copies = [insetX + (compact ? 176 : 214), insetX + (compact ? 254 : 320), insetX + (compact ? 332 : 426)];
-  parts.push(rect(insetX, insetY, compact ? 390 : 520, 118, 18, 'class="surface2" opacity=".82"'));
-  parts.push(rect(sourceX, sy + 12, 54, 42, 10, 'fill="none" stroke="#0f9f7a" stroke-width="4" stroke-dasharray="8 7"'));
-  copies.forEach((ox, index) => {
-    parts.push(`<path d="M ${sourceX + 54} ${sy + 33} C ${sourceX + 82} ${sy + 33}, ${ox - 34} ${sy + 33 + index * 2}, ${ox - 5} ${sy + 33}" fill="none" stroke="#0f9f7a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
-    parts.push(rect(ox, sy + 12, 54, 42, 10, `class="success" opacity="${0.9 - index * 0.16}"`));
+  const copyX = insetX + (compact ? 240 : 330);
+  const copyYs = [sy + 2, sy + 48, sy + 94];
+  parts.push(rect(insetX, insetY, compact ? 390 : 520, 150, 18, 'class="surface2" opacity=".82"'));
+  parts.push(rect(sourceX, sy + 42, 54, 54, 10, 'fill="none" stroke="#0f9f7a" stroke-width="4" stroke-dasharray="8 7"'));
+  copyYs.forEach((cy, index) => {
+    parts.push(`<path d="M ${sourceX + 54} ${sy + 69} C ${sourceX + 96} ${sy + 69}, ${copyX - 54} ${cy + 16}, ${copyX - 5} ${cy + 16}" fill="none" stroke="#0f9f7a" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8" opacity=".58"/>`);
+    parts.push(rect(copyX, cy, 54, 32, 9, `class="success" opacity="${0.9 - index * 0.16}"`));
   });
   // Deadline is a hard vertical wall crossing the field.
   const dx = scaleX("17:00", x, w);
@@ -358,9 +401,11 @@ function constraintsToPlacement(locale: Locale, compact = false): string {
   if (compact) {
     parts.push(placementPanel(36, panelY, 528, false));
     parts.push(placementPanel(36, 500, 528, true));
+    parts.push(sequenceConnector(300, 470, true));
   } else {
     parts.push(placementPanel(100, panelY, 580, false));
     parts.push(placementPanel(760, panelY, 580, true));
+    parts.push(sequenceConnector(714, panelY + 240));
   }
   parts.push(verbal(text(width / 2, height - 48, t.placementSubtitle, `text-anchor="middle" font-size="${compact ? 14 : 17}" class="muted"`)));
   parts.push("</svg>");
@@ -455,6 +500,7 @@ function replanning(locale: Locale, compact = false): string {
     const rangeEnd = "14:00";
     const out = [rect(px, py, pw, ph, 28, 'class="surface" filter="url(#soft)"')];
     out.push(grid(ix, py + 68, iw, ph - 132, ["10:00", "11:00", "12:00", "13:00", "14:00"], rangeStart, rangeEnd, false));
+    out.push(miniContext(ix, py + 32, iw, phase));
     const review = spanX(SAMPLE.reviewBefore.start, SAMPLE.reviewBefore.end, ix, iw, rangeStart, rangeEnd);
     const before = spanX(SAMPLE.movableBefore.start, SAMPLE.movableBefore.end, ix, iw, rangeStart, rangeEnd);
     const after = spanX(SAMPLE.movableAfter.start, SAMPLE.movableAfter.end, ix, iw, rangeStart, rangeEnd);
@@ -469,6 +515,7 @@ function replanning(locale: Locale, compact = false): string {
       out.push(planned(review, laneY, blockH, "#6e7581"));
       out.push(movableGhost(before, laneY, blockH, 0.3));
       out.push(observed(a, pause, b, laneY, blockH));
+      out.push(pressureAt(b.x + b.width, laneY, blockH));
       out.push(motionEchoes(before, after, laneY, blockH));
       out.push(movableSolid(after, laneY, blockH));
     }
@@ -478,9 +525,11 @@ function replanning(locale: Locale, compact = false): string {
   if (compact) {
     parts.push(replanPanel(36, 132, 528, "before"));
     parts.push(replanPanel(36, 500, 528, "after"));
+    parts.push(sequenceConnector(300, 470, true));
   } else {
     parts.push(replanPanel(100, 190, 580, "before"));
     parts.push(replanPanel(760, 190, 580, "after"));
+    parts.push(sequenceConnector(714, 430));
   }
   parts.push(verbal(text(width / 2, height - 48, t.replanningSubtitle, `text-anchor="middle" font-size="${compact ? 14 : 17}" class="muted"`)));
   parts.push("</svg>");
@@ -510,6 +559,7 @@ function ogSvg(locale: Locale): string {
   parts.push(planned(review, y, h, "#6e7581"));
   parts.push(movableGhost(before, y, h, 0.32));
   parts.push(observed(a, pause, b, y, h));
+  parts.push(pressureAt(b.x + b.width, y, h));
   parts.push(motionEchoes(before, after, y, h));
   parts.push(movableSolid(after, y, h));
   parts.push(anchored(fixed, y, h));
