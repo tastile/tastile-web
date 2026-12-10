@@ -34,6 +34,7 @@ const TEXT = {
     movableBefore: "release note · 90m",
     fixedCall: "fixed call",
     actualReview: "actual 10:20–11:10 · pause 10:35–10:45",
+    occupiedActual: "actual 10:20–11:10",
     shift: "+10m shift",
     movedBlock: "re-placed · still 90m",
     fixedStays: "fixed time stays fixed",
@@ -89,6 +90,7 @@ const TEXT = {
     movableBefore: "リリースノート · 90分",
     fixedCall: "固定の通話",
     actualReview: "実績 10:20–11:10 · 中断 10:35–10:45",
+    occupiedActual: "実績 10:20–11:10",
     shift: "+10分の移動",
     movedBlock: "再配置後も90分",
     fixedStays: "固定時間は動かない",
@@ -198,10 +200,10 @@ function hBlockRange(span: TimeSpan, x: number, y: number, width: number, height
 function style(locale: Locale): string {
   const jpFontFace = locale === "ja" ? `@font-face{font-family:"Tastile Visual JP";src:url(data:font/woff2;base64,${JP_FONT_BASE64}) format("woff2");font-weight:100 900;font-style:normal}` : "";
   return `<style>${jpFontFace}
-text{font-family:${locale === "ja" ? "'Tastile Visual JP', " + FONT : FONT};fill:#17181d}.mono{font-family:${MONO}}
+text{font-family:${locale === "ja" ? "'Tastile Visual JP', " + FONT : FONT}}.mono{font-family:${MONO}}
 .bg{fill:#f7f8f8}.surface{fill:#ffffff}.surface2{fill:#eef1f4}.text{fill:#17181d}.muted{fill:#4f5562}.subtle{fill:#6e7581}.grid{stroke:#d8dde5}.lane{stroke:#e4e8ec}.primary{fill:#5e6ad2}.primarySoft{fill:#e7e9ff}.success{fill:#0f9f7a}.successSoft{fill:#d8f3ec}.warning{fill:#f59e0b}.warningSoft{fill:#fff1d1}.fixed{fill:#1f232c}.danger{stroke:#ef4444;fill:#ef4444}.none{fill:none}
 @media (prefers-color-scheme: dark){
-text{fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.text{fill:#f7f8f8}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.grid{stroke:#303642}.lane{stroke:#272c36}.primary{fill:#8c95ff}.primarySoft{fill:#272c54}.success{fill:#55c786}.successSoft{fill:#153b2e}.warning{fill:#f0a23c}.warningSoft{fill:#3d2d14}.fixed{fill:#d0d6e0}
+text:not([fill]){fill:#f7f8f8}.bg{fill:#08090a}.surface{fill:#111318}.surface2{fill:#20242d}.text{fill:#f7f8f8}.muted{fill:#d0d6e0}.subtle{fill:#8a8f98}.grid{stroke:#303642}.lane{stroke:#272c36}.primary{fill:#8c95ff}.primarySoft{fill:#272c54}.success{fill:#55c786}.successSoft{fill:#153b2e}.warning{fill:#f0a23c}.warningSoft{fill:#3d2d14}.fixed{fill:#d0d6e0}
 }
 </style>`;
 }
@@ -256,7 +258,7 @@ function vBlock(span: TimeSpan, x: number, y: number, width: number, height: num
 
 function deadlineH(x: number, y: number, width: number, height: number, label: string): string {
   const tx = xFor("17:00", x, width);
-  return `<line x1="${tx}" x2="${tx}" y1="${y}" y2="${y + height}" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 8"/><text x="${tx - 10}" y="${y + 46}" text-anchor="end" font-size="17" fill="#ef4444">${esc(label)}</text>`;
+  return `<line x1="${tx}" x2="${tx}" y1="${y}" y2="${y + height}" stroke="#ef4444" stroke-width="3" stroke-dasharray="8 8"/><text x="${tx - 10}" y="${y + height - 12}" text-anchor="end" font-size="17" fill="#ef4444">${esc(label)}</text>`;
 }
 
 function deadlineV(x: number, y: number, width: number, height: number, label: string): string {
@@ -336,7 +338,7 @@ function overviewDesktop(locale: Locale): string {
   parts.push(hSampleLane("declared", x, lanes[0].y, w));
   parts.push(hSampleLane("observed", x, lanes[1].y, w));
   parts.push(hSampleLane("executable", x, lanes[2].y, w));
-  parts.push(deadlineH(x, 170, w, 610, t.deadline));
+  parts.push(deadlineH(x, 190, w, 570, t.deadline));
 
   const labels = [
     { x: xFor("07:00", x, w), y: lanes[0].y - 14, text: t.recurring, anchor: "start", color: "#0f9f7a" },
@@ -384,7 +386,16 @@ function overviewCompact(locale: Locale): string {
   parts.push(deadlineV(70, y, 482, h, t.deadline));
   const shiftY = yFor("11:10", y, h);
   parts.push(`<path d="M 356 ${shiftY} C 382 ${shiftY}, 398 ${shiftY}, 424 ${shiftY}" stroke="#5e6ad2" stroke-width="4" fill="none" marker-end="url(#arrow-primary)"/>`);
-  parts.push(`<text x="360" y="${shiftY - 12}" font-size="15" fill="#5e6ad2">${esc(t.shift)}</text>`);
+  const compactBlockLabels = [
+    { x: 138, time: "11:42", text: locale === "ja" ? "ノート 90分" : "draft · 90m", fill: "#5e6ad2" },
+    { x: 308, time: "10:28", text: locale === "ja" ? "実績" : "actual", fill: "#92400e" },
+    { x: 478, time: "11:55", text: locale === "ja" ? "ノート 90分" : "draft · 90m", fill: "#ffffff" },
+    { x: 478, time: "13:30", text: locale === "ja" ? "通話" : "call", fill: "#ffffff" },
+  ];
+  for (const item of compactBlockLabels) {
+    parts.push(`<text x="${item.x}" y="${yFor(item.time, y, h)}" text-anchor="middle" font-size="13" font-weight="700" fill="${item.fill}">${esc(item.text)}</text>`);
+  }
+  parts.push(`<text x="552" y="${shiftY + 5}" text-anchor="end" font-size="14" font-weight="700" fill="#5e6ad2">${esc(t.shift)}</text>`);
   parts.push(`<text class="muted" x="42" y="900" font-size="16">${esc(t.compactInvariant)}</text>`);
   parts.push("</svg>");
   return parts.join("");
@@ -436,8 +447,8 @@ function constraintsToPlacement(locale: Locale, compact = false): string {
   const t = TEXT[locale];
   if (compact) {
     return simpleVerticalAsset(locale, t.placementTitle, t.placementSubtitle, [
-      { label: t.constraintsLane, spans: [{ start: "10:00", end: "11:00", cls: "warningSoft" }, { start: "13:00", end: "14:00", cls: "fixed" }] },
-      { label: t.placementLane, spans: [{ start: "11:00", end: "12:30", cls: "primary" }] },
+      { label: t.constraintsLane, spans: [{ start: "10:20", end: "11:10", cls: "warning" }, { start: "13:00", end: "14:00", cls: "fixed" }] },
+      { label: t.placementLane, spans: [{ start: "11:00", end: "12:30", cls: "primary", outline: true }, { start: "11:10", end: "12:40", cls: "primary" }] },
     ], t.deadline);
   }
   const width = 1440;
@@ -452,12 +463,21 @@ function constraintsToPlacement(locale: Locale, compact = false): string {
   parts.push(laneLabel(t.constraintsLane, 82, y1 - 16));
   parts.push(laneLabel(t.placementLane, 82, y2 - 16));
   parts.push(hBlock({ start: "07:00", end: "07:30", cls: "success" }, x, y1, w, 58));
-  parts.push(hBlock({ start: "10:00", end: "11:00", cls: "warningSoft" }, x, y1, w, 58));
+  parts.push(hBlock({ start: "10:20", end: "11:10", cls: "warning" }, x, y1, w, 58));
   parts.push(hBlock({ start: "13:00", end: "14:00", cls: "fixed" }, x, y1, w, 58));
-  parts.push(hBlock({ start: "11:00", end: "12:30", cls: "primary" }, x, y2, w, 58));
-  parts.push(`<path d="M ${xFor("11:00", x, w)} ${y1 + 70} L ${xFor("11:00", x, w)} ${y2 - 12}" stroke="#5e6ad2" stroke-width="3" marker-end="url(#arrow-primary)"/>`);
-  parts.push(`<text x="${xFor("11:03", x, w)}" y="${y1 + 104}" font-size="19" fill="#5e6ad2">${esc(t.openTime)}</text>`);
-  parts.push(deadlineH(x, 225, w, 510, t.deadline));
+  parts.push(hBlock({ start: "11:00", end: "12:30", cls: "primary", outline: true }, x, y2, w, 58));
+  parts.push(hBlock({ start: "11:10", end: "12:40", cls: "primary" }, x, y2, w, 58));
+  const actualX = xFor("10:20", x, w);
+  const fixedX = xFor("13:00", x, w);
+  const beforeX = xFor("11:00", x, w);
+  const afterX = xFor("11:10", x, w);
+  parts.push(`<text x="${actualX}" y="${y1 - 18}" font-size="17" fill="#b45309">${esc(t.occupiedActual)}</text>`);
+  parts.push(`<text x="${fixedX}" y="${y1 - 18}" font-size="17" fill="#4f5562">${esc(t.fixedStays)}</text>`);
+  parts.push(`<text x="${beforeX + 58}" y="${y2 - 18}" font-size="17" fill="#5e6ad2">${esc(t.movableBefore)}</text>`);
+  parts.push(`<text x="${afterX + 14}" y="${y2 + 38}" font-size="17" font-weight="700" fill="#ffffff">${esc(t.movedBlock)}</text>`);
+  parts.push(`<path d="M ${afterX} ${y1 + 70} C ${afterX} 420, ${afterX} 445, ${afterX} ${y2 - 12}" stroke="#5e6ad2" stroke-width="3" fill="none" marker-end="url(#arrow-primary)"/>`);
+  parts.push(`<text x="${afterX + 14}" y="438" font-size="18" fill="#5e6ad2">${esc(t.shift)}</text>`);
+  parts.push(deadlineH(x, 250, w, 450, t.deadline));
   parts.push("</svg>");
   return parts.join("");
 }
@@ -518,7 +538,7 @@ function executionLifecycle(locale: Locale, compact = false): string {
   const y2 = 500;
   const parts = [svgOpen(width, height, t.executionTitle, t.executionSubtitle, locale), titleBlock(locale, t.executionTitle, t.executionSubtitle, width)];
   parts.push(`<rect class="surface" x="60" y="165" width="1320" height="620" rx="28"/>`);
-  parts.push(`<text class="subtle" x="90" y="215" font-size="16" font-weight="700" letter-spacing="1.6">${esc(locale === "ja" ? "拡大 · 10:00–11:30" : "ZOOM · 10:00–11:30")}</text>`);
+  parts.push(`<text class="subtle" x="90" y="198" font-size="16" font-weight="700" letter-spacing="1.6">${esc(locale === "ja" ? "拡大 · 10:00–11:30" : "ZOOM · 10:00–11:30")}</text>`);
   parts.push(hGridRange(x, 235, w, 445, ["10:00", "10:15", "10:30", "10:45", "11:00", "11:15", "11:30"], "10:00", "11:30"));
   parts.push(laneLabel(t.plannedLane, 82, y1 + 35));
   parts.push(laneLabel(t.actualLane, 82, y2 + 35));
@@ -629,18 +649,24 @@ function ogSvg(locale: Locale): string {
   const t = TEXT[locale];
   const width = 1200;
   const height = 630;
-  const x = 90;
-  const w = 1010;
+  const x = 170;
+  const w = 920;
   const parts = [svgOpen(width, height, t.ogTitle, t.ogClaim, locale)];
   parts.push(`<rect class="surface" width="1200" height="630"/>`);
   parts.push(`<text x="80" y="120" font-size="42" font-weight="800" letter-spacing="-1">${esc(t.ogTitle)}</text>`);
   parts.push(`<text class="muted" x="80" y="168" font-size="25">${esc(t.ogClaim)}</text>`);
   parts.push(hGrid(x, 275, w, 230));
+  parts.push(`<text class="subtle" x="80" y="330" font-size="15" font-weight="700" letter-spacing="1.6">${esc(t.observe)}</text>`);
+  parts.push(`<text class="subtle" x="80" y="460" font-size="15" font-weight="700" letter-spacing="1.6">${esc(t.execute)}</text>`);
   parts.push(hSampleLane("observed", x, 300, w));
   parts.push(hSampleLane("executable", x, 430, w));
   const arrowX = xFor("11:10", x, w);
+  parts.push(`<text x="${xFor("10:20", x, w)}" y="292" font-size="15" fill="#b45309">${esc(t.occupiedActual)}</text>`);
+  parts.push(`<text x="${arrowX + 12}" y="474" font-size="15" font-weight="700" fill="#ffffff">${esc(t.movedBlock)}</text>`);
+  parts.push(`<text x="${xFor("13:30", x, w)}" y="467" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">${esc(locale === "ja" ? "通話" : "call")}</text>`);
   parts.push(`<path d="M ${arrowX} 358 C ${arrowX} 382, ${arrowX} 398, ${arrowX} 424" stroke="#5e6ad2" stroke-width="4" fill="none" marker-end="url(#arrow-primary)"/>`);
-  parts.push(deadlineH(x, 245, w, 285, t.deadline));
+  parts.push(`<text x="${arrowX + 14}" y="398" font-size="16" font-weight="700" fill="#5e6ad2">${esc(t.shift)}</text>`);
+  parts.push(deadlineH(x, 275, w, 230, t.deadline));
   parts.push(`<text class="subtle" x="80" y="580" font-size="18">${esc(t.specification)}</text>`);
   parts.push("</svg>");
   return parts.join("");
