@@ -22,7 +22,7 @@
 - Structured: https://structured.app/
 - Tiimo: https://www.tiimoapp.com/ / https://www.tiimoapp.com/product/focus
 
-実際に取得した同サイズ参照画像は [`references/`](references/) に置く。第三者画像は研究用であり、公開資産へ流用しない。
+参照画像は権利上の制約により公開リポジトリへ残さない。比較は一次資料URLとTastile側画像をローカルで同じ倍率に並べて確認する。
 
 ## 比較から見えた隙間
 
@@ -70,12 +70,6 @@ MotionとSkedPalは、自動配置・優先度・変更時の再調整をすで�
 - 自動再配置そのものではなく、**factとfutureが分かれていることによる信頼**を視覚の中心に置く。
 
 ## 制作物と参照比較
-
-同じ閲覧条件で並べた比較画像は [`comparisons/`](comparisons/) にある。
-
-![Paid products vs selected candidate](comparisons/comparison-paid-promises.png)
-
-![Planner references vs candidates](comparisons/comparison-life-planners.png)
 
 3候補は次の通りである。
 

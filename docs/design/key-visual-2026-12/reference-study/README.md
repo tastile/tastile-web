@@ -10,13 +10,11 @@
 
 ## 成果物の見方
 
-- `references/`: 指定された参考作品の調査用複製と、比較用に1440×900へ正規化した画像
 - `candidates/`: 参照準拠スタディ3点と、そこから発展させたTastile独自候補2点
-- `comparisons/`: 参照作品・スタディ・独自候補・Structured baselineの同縮尺比較
 - `independent-review.md`: 初見評価と製品適合評価の原文
 - `src/render-reference-study.mjs`: 候補・比較画像の再現スクリプト
 
-第三者の参照画像は、指定された比較研究のためだけに置く内部資料であり、Tastileの公開資産や最終キービジュアルへ流用しない。Tastile側の画像は仕様に基づく合成モデルであり、製品画面のスクリーンショット、実エンジンの計測結果、顧客データ、一般提供中のUIではない。
+第三者の参照画像は権利上の制約により公開リポジトリへ残さない。比較は上表の原参照リンクとTastile側画像をローカルで同じ倍率に並べて確認する。Tastile側の画像は仕様に基づく合成モデルであり、製品画面のスクリーンショット、実エンジンの計測結果、顧客データ、一般提供中のUIではない。
 
 ## 固定参照と読み取った表現原理
 
@@ -31,17 +29,13 @@
 
 | スタディ | 同縮尺比較 | 得られた知見 | 残る問題 |
 | --- | --- | --- | --- |
-| [Tiimo study](candidates/study-tiimo.png) | [reference vs study](comparisons/compare-tiimo-study.png) | 中央の実行画面、背面の補助画面、端末の重なりによって「いまやる一件」を主役にできる。Tastileでは背面に生活要求と時間構造を置ける | Tiimoの主役である大きな残り時間表示を移すと、execution controlではなくfocus timerに見える。この構図のまま採用しない |
-| [Things study](candidates/study-things.png) | [reference vs study](comparisons/compare-things-study.png) | 大きく切り取られた傾いたUIは、ソフトウェアを説明資料ではなく欲望の対象として見せる。白地・影・少量の意味色が有効 | この形式は製品画面の中身が弱いと generic SaaS dashboard になる。Tastile独自の時間関係が主役にならなければ採用できない |
-| [Connected-time study](candidates/study-fcp-connected-time.png) | [reference vs study](comparisons/compare-fcp-study.png) | 計画と観測実行を別レーンに置くと、中断が予定の上書きではなく事実として残る。未来配置を接続クリップにすると、移動しても関係が残る | 暗い図版と説明見出しを強めると、不採用になったD4の抽象模式図へ逆戻りする。最終候補へは局所表現だけを移す |
+| [Tiimo study](candidates/study-tiimo.png) | 原参照リンクとローカル同縮尺比較 | 中央の実行画面、背面の補助画面、端末の重なりによって「いまやる一件」を主役にできる。Tastileでは背面に生活要求と時間構造を置ける | Tiimoの主役である大きな残り時間表示を移すと、execution controlではなくfocus timerに見える。この構図のまま採用しない |
+| [Things study](candidates/study-things.png) | 原参照リンクとローカル同縮尺比較 | 大きく切り取られた傾いたUIは、ソフトウェアを説明資料ではなく欲望の対象として見せる。白地・影・少量の意味色が有効 | この形式は製品画面の中身が弱いと generic SaaS dashboard になる。Tastile独自の時間関係が主役にならなければ採用できない |
+| [Connected-time study](candidates/study-fcp-connected-time.png) | 原参照リンクとローカル同縮尺比較 | 計画と観測実行を別レーンに置くと、中断が予定の上書きではなく事実として残る。未来配置を接続クリップにすると、移動しても関係が残る | 暗い図版と説明見出しを強めると、不採用になったD4の抽象模式図へ逆戻りする。最終候補へは局所表現だけを移す |
 
 ## 独自候補の比較
 
-![Original candidate comparison](comparisons/compare-original-candidates.png)
-
 ### Execution Window
-
-![Execution Window evolution](comparisons/compare-evolution-execution-window.png)
 
 中央の白い実行カードを、過去の実行実績と調整後の未来をつなぐ時間リボンが貫く。カード内の小さな時間軸は、19:00–20:30の計画、19:05の開始、19:35–19:45の中断、19:52の現在位置を示す。右側では残りのレポートが金曜19:00の調整後配置へ接続され、黄色い判断カードが用事の期限超過と `defer errands / change report` の選択を示す。グレー片は固定制約と保護された睡眠を示す。
 
@@ -49,13 +43,9 @@
 
 ### Product Crop
 
-![Product Crop evolution](comparisons/compare-evolution-product-crop.png)
-
 Thingsの広告写真に近い、大きく傾いたUI crop。視覚的な迫力はあるが、曜日カードが大きく、初見では週間タスク管理または予定表に読める。Tastile固有の実行制御よりも画面の器が先に立つため、主候補にはしない。大きなcrop、浅い傾き、余白の使い方だけは今後の展開で借用できる。
 
 ### Structured baselineとの差
-
-![Structured baseline comparison](comparisons/compare-structured-baseline.png)
 
 Structuredは、日付を選び、その日の活動を縦の時刻順に読む。Execution Windowは、進行中の行動から始まり、左に観測された実行、右に調整後の配置と人の判断が続く。この視線順の違いが、単なる美しい予定表との差別化である。
 

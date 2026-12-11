@@ -2,23 +2,19 @@
 
 このファイルは、Execution Windowを最終採用候補として扱わず、Tiimo / Things / Final Cut Proそれぞれへ直接対応する3系統のTastile構図を比較するための記録である。#329への展開、Web実装、README反映、重い検証は行わない。
 
-比較対象はすべて1440×900へ正規化し、同じ表示縮尺で並べている。第三者の参照画像は指定比較研究のための内部資料であり、最終公開資産へ流用しない。Tastile側の画像は仕様に基づく合成モデルであり、製品スクリーンショット・実測結果・顧客データ・一般提供UIではない。
+比較は原参照リンクとTastile側画像をローカルで同じ倍率に並べて行う。第三者の参照画像は権利上の制約により公開リポジトリへ残さない。Tastile側の画像は仕様に基づく合成モデルであり、製品スクリーンショット・実測結果・顧客データ・一般提供UIではない。
 
 ## 3系統の同縮尺比較
-
-![Three direct-reference directions](comparisons/compare-directions.png)
 
 ## 系統ごとの参照・借用原理・置換理由
 
 | 系統 | 参照との同縮尺比較 | 借用した表現原理 | Tastileへ置換した理由 |
 | --- | --- | --- | --- |
-| Tiimo line — [execution anchor](directions/direction-tiimo-execution-anchor.png) | [compare](comparisons/compare-direction-tiimo.png) | 実行中の一件を中央・最前面・最大に置き、入力や補助情報を背後の画面へ退ける。暗い実行画面を明るい情報画面で挟み、主従を即座に作る | 円形カウントダウンをそのまま借りるとfocus timerになるため、中央には計画・観測実行・中断・残りを示す横方向のsession mapを置いた。左右にはTastile固有の生活要求・保護時間・未来配置・人の判断を置く |
-| Things line — [execution object](directions/direction-things-execution-object.png) | [compare](comparisons/compare-direction-things.png) | 白い余白の上で、ソフトウェアを大きく切り取った広告物体として扱う。浅い傾き、影、少ない意味色で操作感と品質を見せる | 予定表やタスク一覧ではなく、PLANとFACTを分けたcontinuous-time workspaceを大きく見せる。美しいプランナーに見える場合は棄却条件に従って落とす |
-| Final Cut Pro line — [connected structure](directions/direction-fcp-connected-structure.png) | [compare](comparisons/compare-direction-fcp.png) | 主ストーリーライン、接続クリップ、接続点、現在線、幅を持つ時間ブロックで、移動後も関係が残ることを文章なしで示す | 映像編集UIは借りず、planned session、remaining report、fixed capacity、observed execution、human choiceへ置き換える。Tastileの本質である時間構造と実行事実の保護を最も直接に試す系統 |
+| Tiimo line — [execution anchor](directions/direction-tiimo-execution-anchor.png) | 原参照リンクとローカル同縮尺比較 | 実行中の一件を中央・最前面・最大に置き、入力や補助情報を背後の画面へ退ける。暗い実行画面を明るい情報画面で挟み、主従を即座に作る | 円形カウントダウンをそのまま借りるとfocus timerになるため、中央には計画・観測実行・中断・残りを示す横方向のsession mapを置いた。左右にはTastile固有の生活要求・保護時間・未来配置・人の判断を置く |
+| Things line — [execution object](directions/direction-things-execution-object.png) | 原参照リンクとローカル同縮尺比較 | 白い余白の上で、ソフトウェアを大きく切り取った広告物体として扱う。浅い傾き、影、少ない意味色で操作感と品質を見せる | 予定表やタスク一覧ではなく、PLANとFACTを分けたcontinuous-time workspaceを大きく見せる。美しいプランナーに見える場合は棄却条件に従って落とす |
+| Final Cut Pro line — [connected structure](directions/direction-fcp-connected-structure.png) | 原参照リンクとローカル同縮尺比較 | 主ストーリーライン、接続クリップ、接続点、現在線、幅を持つ時間ブロックで、移動後も関係が残ることを文章なしで示す | 映像編集UIは借りず、planned session、remaining report、fixed capacity、observed execution、human choiceへ置き換える。Tastileの本質である時間構造と実行事実の保護を最も直接に試す系統 |
 
 ## Structured baselineとの差
-
-![Structured baseline vs three directions](comparisons/compare-directions-structured.png)
 
 Structuredは、選んだ一日を縦の時刻順で読む美しいdaily plannerである。3系統はいずれも一日の予定表ではなく、実行中の行動、計画と観測実行の分離、未来配置、固定制約、人の判断を主役にする。ただし、初見で「きれいなプランナー」または「focus timer」に見える系統は、実際の意味が正しくても棄却する。
 
