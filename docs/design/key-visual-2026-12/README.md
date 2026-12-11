@@ -2,9 +2,11 @@
 
 このディレクトリは、#328 のために制作した独立したキービジュアル研究である。Web実装やサイト全体への展開はここでは行わない。現行の三列説明ダッシュボードを改良したものでもない。
 
-## 採用方向
+**現在有効な研究は [`reference-study/`](reference-study/README.md) である。** PR #331 review `6293525227` により、以下の旧D4方向は不採用になった。Tiimo / Things / Final Cut Pro / Structured の実物参照準拠スタディ、Tastile独自候補、同縮尺比較、最新の独立批評は `reference-study/` を見る。旧A–E / D2–D4は不採用へ至った制作記録として残す。
 
-採用方向は **Execution Spiral**（`concept-d4-execution-spiral.png`）とする。
+## 旧採用方向 — 不採用
+
+旧採用方向は **Execution Spiral**（`concept-d4-execution-spiral.png`）だったが、PR #331 review `6293525227` で不採用とされた。
 
 ![Execution Spiral](candidates/concept-d4-execution-spiral.png)
 
@@ -22,7 +24,7 @@
 | [D — Execution Compass](candidates/concept-d-execution-compass.png) | いま取り組んでいる行動 | 製品固有性は最も高いが、時計・活動量計に見え、再配置と人の判断が曖昧。方向だけ採用し、形は改稿。 |
 | [E — Life Field](candidates/concept-e-lifefield.png) | 日常生活の机 | 生活の手触りは最も強く、Tastileが日常を扱うことは伝わる。一方、手帳・習慣化ツールの広告に見え、実行制御の意味は薄い。色調と親しみだけ採用。 |
 | [D2](candidates/concept-d2-execution-spiral.png) / [D3](candidates/concept-d3-execution-spiral.png) | 実行から再配置への時間螺旋 | 独立レビューで方向性が支持されたが、中断表示、移動元と移動先の接続、人の選択肢の分離に欠陥が残った。 |
-| [D4 — Execution Spiral](candidates/concept-d4-execution-spiral.png) | 現在の行動と、実績を受けた未来の調整 | 採用方向。最終的な人間のデザイン受入とは区別する。 |
+| [D4 — Execution Spiral](candidates/concept-d4-execution-spiral.png) | 現在の行動と、実績を受けた未来の調整 | 旧採用方向。review `6293525227` により不採用。暗い同心円と注釈が、従来の言語依存の模式図を再発させた。 |
 
 比較対象の既存画像は [`public/assets/product/product-usecase.png`](../../../public/assets/product/product-usecase.png) である。読み込めば製品仕組みは分かるが、初見ではカレンダーと右側カードが先に入り、独立した視覚作品ではなく説明資料として扱う。
 
@@ -49,7 +51,7 @@
 
 独立した cold review と product-fit review の原文抜粋は [independent-review.md](independent-review.md) に記録した。そこでは誘導なしの第一印象として、Aは「障害物があっても進み続ける」、Bは「触って回したくなる、上質な卓上ガジェット」、Eは「文具の広告みたいだけど、この青い線は何だろう」と読まれた。D系だけが、現在の行動・実行実績・再配置・人の判断を一枚の中に置けた。
 
-D3時点で両 reviewer が「採用方向として成立する」と判断した。D4はその指摘に従い、残り作業であること、中断表示、矢印と移動先の接続、人の選択肢の区別、図版の拡大を修正したものである。これは制作工程上の採用方向であり、最終的な人間のデザイン受入を代替しない。
+D3時点で両 reviewer が「採用方向として成立する」と判断した。D4はその指摘に従い、残り作業であること、中断表示、矢印と移動先の接続、人の選択肢の区別、図版の拡大を修正したものだった。しかし人間レビューで不採用となり、AIレビューだけで採用方向を確定できないことが明示された。最新の参照準拠スタディと批評は [`reference-study/independent-review.md`](reference-study/independent-review.md) に記録する。
 
 ## 制作物の扱い
 
@@ -59,4 +61,4 @@ D3時点で両 reviewer が「採用方向として成立する」と判断し�
 - A/B/C/Eは生成画像を素材にしたコンセプトアート、D系はSVGベースのオリジナル造形である
 - 初期Dに残る `70m active` 表記は探索過程のラベルであり、#327の検証済み事実や公開用fixtureとして扱わない
 - この段階では README、OG、Webサイト、既存 `UseCaseVisual` へ展開しない
-- #329の実装は、この採用方向の人間受入後に別途行う
+- #329の実装は、新しい採用方向の人間受入後に別途行う
