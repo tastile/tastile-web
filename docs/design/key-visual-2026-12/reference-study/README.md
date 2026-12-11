@@ -2,7 +2,9 @@
 
 このディレクトリは、PR #331 review `6293525227` と全面改訂済み #328 に基づく作り直しである。D4 Execution Spiral は不採用とし、暗い同心円や注釈中心の模式図には戻らない。Web実装、サイト全体への展開、#329への反映、統合は行わない。
 
-制作工程上の主候補は **Execution Window**（`candidates/candidate-execution-window.png`）とする。これは人間の最終デザイン受入ではなく、参照作品との実物比較と独立批評を経て、人間レビューへ進める候補を絞った判断である。
+**現在有効な比較選定は [`direction-studies.md`](direction-studies.md) である。** Execution Window は最終採用候補ではなく、Tiimo / Things / Final Cut Pro の表現を混成した先行探索として残す。最新の制作工程では、3つの参照元それぞれに直接対応する3系統のスタディを独立に比較する。
+
+前回の先行探索として残る Execution Window:
 
 ![Execution Window](candidates/candidate-execution-window.png)
 
@@ -69,9 +71,9 @@ Structuredは、日付を選び、その日の活動を縦の時刻順に読む�
 4. 人の判断の理由が見えなかった。黄色い判断カード内に、用事が期限境界を越える小さな競合表示と、実際の選択肢を置いた。
 5. 固定制約が見えなかった。グレー片を時間リボン上へ明示した。
 
-## 採用判断
+## 先行探索の採用判断 — 3系統比較へ置き換え
 
-制作工程上は **Execution Windowを人間レビューへ進める主候補とする**。理由は次の通りである。
+このファイルだけを読んだ段階では、Execution Windowを人間レビューへ進める主候補とした。しかし最新指示により、Execution Windowは最終採用候補として扱わない。混成案を先に選ぶのではなく、Tiimo / Things / Final Cut Proそれぞれへ直接対応する3系統を [`direction-studies.md`](direction-studies.md) で比較する。以下は先行探索で得られた判断材料であり、現行の採用判断ではない。
 
 - 参考作品の名前だけでなく、Tiimo・Things・Final Cut Proの構図原理をスタディ経由で変換している
 - Structuredの一日予定表とは、主役と視線順が異なる
