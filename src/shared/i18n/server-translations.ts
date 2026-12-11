@@ -24,6 +24,7 @@ function get(locale: Locale, path: string): string {
 export function getHeaderTranslations(locale: Locale) {
   return {
     features: get(locale, "marketing.nav.features"),
+    docs: get(locale, "marketing.nav.docs"),
     pricing: get(locale, "marketing.nav.pricing"),
     download: get(locale, "marketing.nav.download"),
     login: get(locale, "marketing.nav.login"),
@@ -34,6 +35,7 @@ export function getHeaderTranslations(locale: Locale) {
 export function getFooterTranslations(locale: Locale) {
   return {
     webApp: get(locale, "marketing.nav.webApp"),
+    docs: get(locale, "marketing.nav.docs"),
     download: get(locale, "marketing.nav.download"),
     pricing: get(locale, "marketing.nav.pricing"),
     privacy: get(locale, "marketing.nav.privacy"),

@@ -86,6 +86,69 @@ const PAGES: readonly PageSpec[] = [
 		localized: true,
 		locales: ALL_LOCALES,
 	},
+	{
+		key: "docs",
+		route: "/docs",
+		module: "src/app/docs/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/sample",
+		route: "/docs/sample",
+		module: "src/app/docs/sample/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/availability",
+		route: "/docs/availability",
+		module: "src/app/docs/availability/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/features/task-constraints",
+		route: "/docs/features/task-constraints",
+		module: "src/app/docs/features/task-constraints/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/features/recurring-generation",
+		route: "/docs/features/recurring-generation",
+		module: "src/app/docs/features/recurring-generation/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/features/time-placement",
+		route: "/docs/features/time-placement",
+		module: "src/app/docs/features/time-placement/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/features/execution-lifecycle",
+		route: "/docs/features/execution-lifecycle",
+		module: "src/app/docs/features/execution-lifecycle/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/features/replanning",
+		route: "/docs/features/replanning",
+		module: "src/app/docs/features/replanning/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
+		key: "docs/features/api-clients",
+		route: "/docs/features/api-clients",
+		module: "src/app/docs/features/api-clients/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
 	// Legal pages are English-only in the app (PAGE_LOCALE = "en"); the static
 	// site mirrors that — a single canonical file per page.
 	{
@@ -119,7 +182,7 @@ const APP_PREFIXES = [
 	"/auth",
 	"/dashboard",
 	"/cli",
-	"/docs",
+	"/docs/api",
 	"/api",
 	"/account",
 ] as const;
@@ -241,6 +304,7 @@ const MENU_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
 function replaceMobileNav(html: string, spec: PageSpec, locale: SiteLocale): string {
 	const openAria = t(locale, "nav.openMenuAria") || "Menu";
 	const links: Array<{ href: string; label: string; primary?: boolean }> = [
+		{ href: "/docs", label: t(locale, "marketing.nav.docs") },
 		{ href: "/pricing", label: t(locale, "marketing.nav.pricing") },
 		{ href: "/download", label: t(locale, "marketing.nav.download") },
 		{ href: "/login", label: t(locale, "marketing.nav.login") },
@@ -310,6 +374,10 @@ function rewriteHrefs(html: string, spec: PageSpec, locale: SiteLocale): string 
 		} else {
 			href = target === "en" ? `/${effective.key}/` : `/${target}/`;
 		}
+		// Keep the explicit language choice visible to the baked locale script.
+		// The static pages have no React hydration, so the LocaleSwitcher's
+		// client-side onClick cannot persist the preference by itself.
+		href = `${href}?lang=${encodeURIComponent(target)}`;
 		return `href="${href}"`;
 	});
 
@@ -331,7 +399,9 @@ function localeScript(spec: PageSpec, locale: SiteLocale): string {
 		`var n=(navigator.languages&&navigator.languages[0])||navigator.language||"";` +
 		`var raw=(q||(m&&decodeURIComponent(m[1]))||n||"").toLowerCase();` +
 		`var loc=raw.indexOf("zh")===0?"zh-CN":raw.indexOf("ja")===0?"ja":raw.indexOf("ko")===0?"ko":raw.indexOf("es")===0?"es":"en";` +
-		`if(loc===${JSON.stringify(locale)})return;` +
+		`var current=${JSON.stringify(locale)};` +
+		`if(loc===current){if(q)document.cookie="NEXT_LOCALE="+encodeURIComponent(loc)+";path=/;max-age=31536000;SameSite=Lax";return;}` +
+		`if(!q&&!m&&current!=="en"){document.cookie="NEXT_LOCALE="+encodeURIComponent(current)+";path=/;max-age=31536000;SameSite=Lax";return;}` +
 		`var page=${JSON.stringify(page)};` +
 		`var href=loc==="en"?(page?"/"+page+"/":"/"):("/"+loc+"/"+(page?page+"/":""));` +
 		`document.cookie="NEXT_LOCALE="+encodeURIComponent(loc)+";path=/;max-age=31536000;SameSite=Lax";` +

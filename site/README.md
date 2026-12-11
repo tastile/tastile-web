@@ -7,7 +7,7 @@ NF04-W05 (tastile-web#256)。製品サイト / LP を Cloudflare Pages Free の�
 
 | 配信先 | 対象パス | 内容 |
 | --- | --- | --- |
-| Cloudflare Pages (本ディレクトリの生成物) | `/`, `/pricing`, `/download`, `/privacy`, `/terms`, `/tokushoho` | 認証・課金・Core API に依存しない公開マーケティングページ |
+| Cloudflare Pages (本ディレクトリの生成物) | `/`, `/pricing`, `/download`, `/docs`, `/docs/sample`, `/docs/availability`, `/docs/features/*`, `/privacy`, `/terms`, `/tokushoho` | 認証・課金・Core API に依存しない公開プロダクト情報 |
 | Next.js アプリ (既存デプロイ) | `/login`, `/auth/*`, `/dashboard`, `/app`, `/cli`, `/docs/api`, `/api/*` | セッション・Better Auth・Stripe・Core API が必要なすべて |
 
 - 静的サイトは `src/app/` の実ページコンポーネントと i18n 辞書を

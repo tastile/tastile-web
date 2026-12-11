@@ -1,0 +1,15 @@
+import { renderProductDocsFrame } from "@/features/product-docs/frame";
+import { DocsSamplePage } from "@/features/product-docs/ui";
+import { getProductDocsCopy } from "@/features/product-docs/copy";
+
+export const metadata = {
+  title: `${getProductDocsCopy("en").sample.title} — Tastile`,
+  description: getProductDocsCopy("en").sample.lead,
+};
+
+export default async function SamplePage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  return await renderProductDocsFrame({
+    searchParams,
+    children: (_locale, copy) => <DocsSamplePage copy={copy} />,
+  });
+}
