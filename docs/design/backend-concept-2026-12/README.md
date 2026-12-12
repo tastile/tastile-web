@@ -50,4 +50,4 @@ bun docs/design/backend-concept-2026-12/src/render-backend-visuals.mjs
 - solver性能、最適性、運用SLA、一般提供状態をこの図版だけで主張しない
 - 現行フロントエンドのUI露出を能力説明の上限にしない一方、未提供のUI機能を提供済みとは見せない
 - #329への展開、README反映、サイト実装はこの制作セットの採用後に判断する
-- 以前のフロントエンド capture / Product Hunt向け画面展示は今回の制作目的に合わないため、active treeからは外した。削除前の状態はgit履歴に残る
+- 以前のフロントエンド capture / Product Hunt向け画面展示は今回の制作目的に合わないため、採用候補からは外した。過去の研究資料として `../key-visual-2026-12/` と `../ph-launch-2026-12/` に残し、履歴rewriteはしない
