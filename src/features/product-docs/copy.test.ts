@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { conceptVisualCopy } from "../public-explanation/visual-copy";
 import { getProductDocsCopy, productDocsCopy } from "./copy";
 import { FEATURES, LIFE_SCENARIO } from "./model";
 
@@ -21,6 +22,8 @@ describe("product docs public content", () => {
     expect(LIFE_SCENARIO.report.total).toBe("4h total");
     expect(LIFE_SCENARIO.practice.cadence).toBe("Tue / Thu 07:10");
     expect(LIFE_SCENARIO.execution.started).toBe("19:12");
+    expect(LIFE_SCENARIO.execution.planned).toBe("Thu 19:00–20:30");
+    expect(LIFE_SCENARIO.execution.active).toBe("70m active");
     expect(LIFE_SCENARIO.adjustment.blocked).toContain("capacity");
   });
 
@@ -32,6 +35,14 @@ describe("product docs public content", () => {
         expect(evidence.href).not.toContain("/issues/");
       }
     }
+  });
+
+  it("keeps Japanese public explanation free of internal implementation jargon", () => {
+    const serialized = JSON.stringify({ docs: productDocsCopy.ja, visual: conceptVisualCopy.ja });
+    expect(serialized).not.toContain("合成fixture");
+    expect(serialized).not.toContain("solver出力");
+    expect(serialized).not.toContain("planning primitive");
+    expect(serialized).not.toContain("placementからexecutionを作る");
   });
 
   it("does not expose internal hosts, credentials, or private issue references in public copy", () => {

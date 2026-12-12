@@ -1,36 +1,35 @@
 import type { Dict, Lang } from "./LandingPage";
 
 export function ConditionBento({ t, lang }: { t: Dict["bento"]; lang: Lang }) {
-  const asset = lang === "ja" ? "/assets/product/constraints-to-placement-ja.svg" : "/assets/product/constraints-to-placement.svg";
-  const compact = lang === "ja" ? "/assets/product/constraints-to-placement-compact-ja.svg" : "/assets/product/constraints-to-placement-compact.svg";
-  const inputs = t.rows.slice(0, 4);
+  const display = lang === "ja" ? "font-[family-name:var(--font-zen-kaku)]" : "font-[family-name:var(--font-outfit)]";
+  const body = lang === "ja" ? "font-[family-name:var(--font-jp)]" : "";
 
   return (
-    <section className="layout-shell py-16 lg:py-24">
-      <div className="max-w-3xl">
-        <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
-        <h2 className="mt-5 text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-4xl">{t.title}</h2>
-        <p className="mt-5 text-lg leading-relaxed text-foreground-muted">{t.intro}</p>
-        <p className="mt-4 text-base leading-relaxed text-foreground-subtle">{t.lead}</p>
+    <section className="layout-shell py-16 lg:py-28">
+      <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+        <div className="lg:col-span-5">
+          <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
+          <h2 className={`mt-3 max-w-[13ch] text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-5xl ${display}`}>{t.title}</h2>
+        </div>
+        <div className="lg:col-span-7">
+          <p className={`max-w-[62ch] text-lg leading-relaxed text-foreground-muted lg:ml-auto ${body}`}>{t.intro}</p>
+          <p className={`mt-3 max-w-[62ch] text-sm leading-relaxed text-foreground-subtle lg:ml-auto ${body}`}>{t.lead}</p>
+        </div>
       </div>
 
-      <figure className="mt-10 rounded-3xl bg-surface-0 p-3 shadow-[0_20px_70px_-42px_rgba(17,18,23,0.25)] sm:p-5">
-        <picture>
-          <source media="(max-width: 640px)" srcSet={compact} />
-          <img src={asset} alt={t.title} className="block h-auto w-full" />
-        </picture>
-        <figcaption className="visual-verbal px-2 pb-2 pt-4 text-sm leading-relaxed text-foreground-muted sm:px-4">
-          {inputs[0] ? <><span className="font-semibold text-foreground">{t.exampleLabel}</span> {inputs[0].example}</> : null}
-        </figcaption>
-      </figure>
-
-      <div className="mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-        {inputs.map((row) => (
-          <div key={row.name} className="pl-5" style={{ borderLeft: "2px solid color-mix(in srgb, var(--primary) 60%, transparent)" }}>
-            <h3 className="text-lg font-semibold text-foreground">{row.name}</h3>
-            <p className="mt-1 text-sm font-medium text-foreground-muted">{row.lede}</p>
-            <p className="mt-2 text-sm leading-relaxed text-foreground-subtle">{row.body}</p>
-          </div>
+      <div className="mt-10 grid gap-x-12 gap-y-8 lg:grid-cols-2">
+        {t.rows.map((row) => (
+          <article key={row.numeral} className="grid grid-cols-[3rem_1fr] gap-4 pt-5">
+            <span className="font-[family-name:var(--font-geist-mono)] text-sm text-foreground-subtle tabular-nums">{row.numeral}</span>
+            <div>
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <h3 className={`text-lg font-semibold tracking-[-0.02em] text-foreground ${display}`}>{row.name}</h3>
+                <p className={`text-sm text-foreground-subtle ${body}`}>{row.lede}</p>
+              </div>
+              <p className={`mt-3 max-w-[62ch] text-sm leading-relaxed text-foreground-muted ${body}`}>{row.body}</p>
+              <p className={`mt-2 max-w-[62ch] text-sm leading-relaxed text-foreground-subtle ${body}`}>{row.example}</p>
+            </div>
+          </article>
         ))}
       </div>
     </section>

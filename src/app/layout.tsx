@@ -41,10 +41,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/product/product-usecase-og.png",
+        url: "/assets/product/tastile-og.png",
         width: 1200,
-        height: 675,
-        alt: "Synthetic life fixture of Tastile resolving requirements, protected time, observed execution, future adjustment, and capacity trade-offs into executable structure.",
+        height: 630,
+        alt: "Tastile execution-control concept: declared life requirements resolved into time structure while facts and human judgment remain distinct.",
       },
     ],
   },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: ROOT_TITLE,
     description: ROOT_DESCRIPTION,
-    images: ["/assets/product/product-usecase-og.png"],
+    images: ["/assets/product/tastile-og.png"],
   },
 };
 

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ExecutionVisual } from "@/features/public-explanation/ExecutionVisual";
+import { ResolutionVisual } from "@/features/public-explanation/ResolutionVisual";
 import type { FeatureDefinition, FeatureId, ProductDocsLocale } from "./model";
 import { FEATURES, FEATURE_BY_ID } from "./model";
 import type { FeatureCopy, ProductDocsCopy } from "./copy";
@@ -18,27 +20,6 @@ const FEATURE_GROUPS: FeatureId[][] = [
   ["execution-lifecycle", "replanning"],
   ["api-clients"],
 ];
-
-const FEATURE_ASSETS: Partial<Record<FeatureId, string>> = {
-  "task-constraints": "/assets/product/constraints-declared.svg",
-  "recurring-generation": "/assets/product/recurring-source.svg",
-  "time-placement": "/assets/product/constraints-to-placement.svg",
-  "execution-lifecycle": "/assets/product/execution-lifecycle.svg",
-  replanning: "/assets/product/replanning-before-after.svg",
-};
-
-function AssetFigure({ src, alt, caption }: { src: string; alt: string; caption: string }) {
-  const compactSrc = src.replace(".svg", "-compact.svg");
-  return (
-    <figure className="rounded-2xl bg-surface-0">
-      <picture>
-        <source media="(max-width: 640px)" srcSet={compactSrc} />
-        <img src={src} alt={alt} className="block h-auto w-full" />
-      </picture>
-      <figcaption className="px-5 py-3 text-sm text-foreground-muted">{caption}</figcaption>
-    </figure>
-  );
-}
 
 function StatusPill({ children, tone = "neutral" }: { children: string; tone?: "neutral" | "boundary" }) {
   return (
@@ -86,9 +67,8 @@ export function ProductDocsShell({
             <Link href={hrefFor(locale, "/docs/availability")} className="hover:text-foreground">
               {copy.nav.availability}
             </Link>
-            <Link href="/docs/api" className="inline-flex items-center gap-1 hover:text-foreground">
+            <Link href={hrefFor(locale, "/docs/api")} className="hover:text-foreground">
               {copy.nav.apiReference}
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
             </Link>
           </nav>
         </div>
@@ -105,26 +85,17 @@ export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale:
     <article className="layout-shell max-w-6xl py-14 lg:py-20">
       <p className="text-sm font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
       <div className="mt-6 max-w-4xl">
-        <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
+        <h1 className="whitespace-pre-line text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-foreground sm:text-5xl">
           {t.title}
         </h1>
         <p className="mt-6 max-w-[64ch] text-lg leading-relaxed text-foreground-muted">{t.lead}</p>
       </div>
 
       <div className="mt-10">
-        <figure className="rounded-2xl bg-surface-0">
-          <picture>
-            <source
-              media="(max-width: 640px)"
-              srcSet={locale === "ja" ? "/assets/product/product-usecase-mobile-ja.png" : "/assets/product/product-usecase-mobile.png"}
-            />
-            <img
-              src={locale === "ja" ? "/assets/product/product-usecase-ja.png" : "/assets/product/product-usecase.png"}
-              alt={t.title}
-              className="block h-auto w-full"
-            />
-          </picture>
-          <figcaption className="px-5 py-3 text-sm text-foreground-muted">{t.sampleTitle}</figcaption>
+        <figure className="rounded-2xl bg-surface-0 px-3 py-4 sm:px-5">
+          <ResolutionVisual lang={locale} variant="compact" className="block h-auto w-full sm:hidden" />
+          <ResolutionVisual lang={locale} variant="full" className="hidden h-auto w-full sm:block" />
+          <figcaption className="px-2 py-3 text-sm text-foreground-muted">{t.sampleTitle}</figcaption>
         </figure>
       </div>
 
@@ -218,7 +189,7 @@ export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale:
           {t.availabilityCta}
         </Link>
         <Link
-          href="/docs/api"
+          href={hrefFor(locale, "/docs/api")}
           className="rounded-2xl bg-surface-0 px-5 py-4 text-sm font-medium text-foreground hover:bg-surface-2"
         >
           {t.apiCta}
@@ -285,7 +256,6 @@ export function FeaturePage({
 }) {
   const feature = FEATURE_BY_ID[featureId];
   const t = copy.features[featureId];
-  const asset = FEATURE_ASSETS[featureId];
   return (
     <article className="layout-shell max-w-5xl py-12 lg:py-16">
       <Link href={hrefFor(locale, "/docs")} className="text-sm text-foreground-muted hover:text-foreground">
@@ -307,12 +277,6 @@ export function FeaturePage({
           <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-foreground">{t.sampleCue}</p>
         </div>
       </section>
-
-      {asset ? (
-        <div className="mt-10">
-          <AssetFigure src={asset} alt={t.imageAlt} caption={copy.common.specificationModel} />
-        </div>
-      ) : null}
 
       <div className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-2">
         <RoleList label={copy.common.declareLabel} items={t.declared} />
@@ -388,133 +352,7 @@ export function FeaturePage({
   );
 }
 
-function minutes(time: string): number {
-  const [hour, minute] = time.split(":").map(Number);
-  return hour * 60 + minute;
-}
-
-const DAY_START = minutes("06:00");
-const DAY_END = minutes("24:00");
-const DAYS = ["Wed", "Thu", "Fri", "Sat"] as const;
-
-function percentInDay(time: string): number {
-  return ((minutes(time) - DAY_START) / (DAY_END - DAY_START)) * 100;
-}
-
-function spanStyle(start: string, end: string): React.CSSProperties {
-  return {
-    left: `${percentInDay(start)}%`,
-    width: `${percentInDay(end) - percentInDay(start)}%`,
-  };
-}
-
-function VerticalBlock({
-  start,
-  end,
-  className,
-  label,
-  outline = false,
-  inset = "inset-x-2",
-}: {
-  start: string;
-  end: string;
-  className: string;
-  label?: string;
-  outline?: boolean;
-  inset?: string;
-}) {
-  return (
-    <span
-      className={`absolute ${inset} flex items-start justify-center overflow-hidden rounded-lg px-1 pt-1 text-[10px] font-semibold leading-none ${className}`}
-      style={{
-        top: `${percentInDay(start)}%`,
-        height: `${percentInDay(end) - percentInDay(start)}%`,
-        ...(outline ? { border: "1.5px dashed currentColor", background: "transparent" } : null),
-      }}
-    >
-      {label ? <span className="truncate">{label}</span> : null}
-    </span>
-  );
-}
-
-function ScenarioDay({
-  label,
-  children,
-  caption,
-  highlight = false,
-}: {
-  label: string;
-  children: React.ReactNode;
-  caption: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div className="min-w-0">
-      <p className={`mb-2 text-center text-xs font-semibold uppercase tracking-[0.14em] ${highlight ? "text-primary" : "text-foreground-subtle"}`}>{label}</p>
-      <div className={`relative h-96 overflow-hidden rounded-2xl ${highlight ? "bg-primary/6 ring-1 ring-primary/20" : "bg-surface-1 ring-1 ring-foreground/5"}`}>
-        {children}
-      </div>
-      <p className="mt-2 min-h-10 text-center text-xs leading-relaxed text-foreground-muted">{caption}</p>
-    </div>
-  );
-}
-
-function LifeStructureDiagram({ copy }: { copy: ProductDocsCopy }) {
-  const t = copy.sample;
-  const report = t.facts[0]?.label ?? "Course report";
-  const errands = t.facts[1]?.label ?? "Errands";
-  const practice = t.facts[2]?.label ?? "Language review";
-  const protectedLabel = copy.sample.timeLegend.fixed;
-  const movableLabel = copy.sample.timeLegend.movable;
-  const actualLabel = copy.sample.timeLegend.actual;
-
-  return (
-    <figure className="rounded-2xl bg-surface-0 p-4 sm:p-5">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" role="img" aria-label={t.imageAlt}>
-        <ScenarioDay label="Wed" caption={`${report} · 19:00–20:00 inside the evening window`}>
-          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
-          <VerticalBlock start="08:10" end="08:50" className="bg-foreground/65 text-background" />
-          <VerticalBlock start="09:00" end="17:00" className="bg-foreground/14 text-foreground" label="work" />
-          <VerticalBlock start="19:00" end="22:00" className="text-primary" outline />
-          <VerticalBlock start="19:00" end="20:00" className="bg-primary text-white" label="report" inset="inset-x-5" />
-          <VerticalBlock start="23:30" end="24:00" className="bg-surface-3/80 text-foreground-muted" />
-        </ScenarioDay>
-        <ScenarioDay label="Thu" caption={`${practice} 07:10–07:40 · ${report} planned 19:00–20:15, observed 19:12–20:32`} highlight>
-          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
-          <VerticalBlock start="07:10" end="07:40" className="bg-success text-white" />
-          <VerticalBlock start="08:10" end="08:50" className="bg-foreground/65 text-background" />
-          <VerticalBlock start="09:00" end="17:00" className="bg-foreground/14 text-foreground" label="work" />
-          <VerticalBlock start="19:00" end="22:00" className="text-primary" outline />
-          <VerticalBlock start="19:00" end="20:15" className="text-primary" label="planned" outline inset="inset-x-4" />
-          <VerticalBlock start="19:12" end="19:35" className="bg-warning text-black" inset="inset-x-7" />
-          <VerticalBlock start="19:35" end="19:45" className="text-warning" outline inset="inset-x-7" />
-          <VerticalBlock start="19:45" end="20:32" className="bg-warning text-black" label="actual" inset="inset-x-7" />
-          <VerticalBlock start="23:30" end="24:00" className="bg-surface-3/80 text-foreground-muted" />
-        </ScenarioDay>
-        <ScenarioDay label="Fri" caption={`${report} · adjusted to 19:00–20:30 before the 23:59 deadline`}>
-          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
-          <VerticalBlock start="08:10" end="08:50" className="bg-foreground/65 text-background" />
-          <VerticalBlock start="09:00" end="17:00" className="bg-foreground/14 text-foreground" label="work" />
-          <VerticalBlock start="19:00" end="22:00" className="text-primary" outline />
-          <VerticalBlock start="19:00" end="20:30" className="bg-primary text-white" label="report" inset="inset-x-5" />
-          <VerticalBlock start="23:30" end="24:00" className="bg-surface-3/80 text-foreground-muted" />
-        </ScenarioDay>
-        <ScenarioDay label="Sat" caption={`${errands} · blocked before 12:00; the trade-off remains human`}>
-          <VerticalBlock start="06:00" end="07:00" className="bg-surface-3/80 text-foreground-muted" label="sleep" />
-          <VerticalBlock start="10:00" end="10:45" className="text-danger" label="blocked" outline />
-        </ScenarioDay>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-foreground-muted">
-        <span><strong className="text-foreground">{protectedLabel}:</strong> work, commute, sleep</span>
-        <span><strong className="text-foreground">{movableLabel}:</strong> report sessions, language review, evening windows</span>
-        <span><strong className="text-foreground">{actualLabel}:</strong> start, pause, resume, finish remain distinct</span>
-      </div>
-      <figcaption className="mt-4 text-sm text-foreground-muted">{t.diagramCaption}</figcaption>
-    </figure>
-  );
-}
-
-export function DocsSamplePage({ copy }: { copy: ProductDocsCopy }) {
+export function DocsSamplePage({ copy, locale }: { copy: ProductDocsCopy; locale: ProductDocsLocale }) {
   const t = copy.sample;
   return (
     <article className="layout-shell max-w-5xl py-12 lg:py-16">
@@ -536,8 +374,17 @@ export function DocsSamplePage({ copy }: { copy: ProductDocsCopy }) {
         </dl>
       </section>
 
-      <div className="mt-10">
-        <LifeStructureDiagram copy={copy} />
+      <div className="mt-10 space-y-8">
+        <figure className="rounded-2xl bg-surface-0 px-3 py-4 sm:px-5">
+          <ResolutionVisual lang={locale} variant="compact" className="block h-auto w-full sm:hidden" />
+          <ResolutionVisual lang={locale} variant="full" className="hidden h-auto w-full sm:block" />
+          <figcaption className="px-2 py-3 text-sm text-foreground-muted">{t.diagramCaption}</figcaption>
+        </figure>
+        <figure className="rounded-2xl bg-surface-0 px-3 py-4 sm:px-5">
+          <ExecutionVisual lang={locale} variant="compact" className="block h-auto w-full sm:hidden" />
+          <ExecutionVisual lang={locale} className="hidden h-auto w-full sm:block" />
+          <figcaption className="px-2 py-3 text-sm text-foreground-muted">{t.boundary}</figcaption>
+        </figure>
       </div>
 
       <section className="mt-12">
@@ -586,7 +433,45 @@ export function DocsAvailabilityPage({ copy, locale }: { copy: ProductDocsCopy; 
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.matrixTitle}</h2>
-        <div className="mt-6 overflow-x-auto rounded-2xl">
+        <div className="mt-6 grid gap-4 md:hidden">
+          {FEATURES.map((feature) => {
+            const featureCopy = copy.features[feature.id];
+            return (
+              <article key={feature.id} className="rounded-2xl bg-surface-0 p-4">
+                <h3 className="text-base font-semibold text-foreground">
+                  <Link href={`${featureHref(feature.id)}?lang=${locale}`} className="hover:text-primary">
+                    {featureCopy.navTitle}
+                  </Link>
+                </h3>
+                <dl className="mt-4 grid gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-medium uppercase tracking-[0.14em] text-foreground-subtle">{t.columns.meaning}</dt>
+                    <dd className="mt-1 leading-relaxed text-foreground-muted">{featureCopy.summary}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium uppercase tracking-[0.14em] text-foreground-subtle">{t.columns.web}</dt>
+                    <dd className="mt-1 leading-relaxed text-foreground-muted">{featureCopy.webStatus}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium uppercase tracking-[0.14em] text-foreground-subtle">{t.columns.api}</dt>
+                    <dd className="mt-1 leading-relaxed text-foreground-muted">{featureCopy.apiStatus}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-medium uppercase tracking-[0.14em] text-foreground-subtle">{t.columns.evidence}</dt>
+                    <dd className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+                      {feature.evidence.slice(0, 2).map((item) => (
+                        <a key={item.href} href={item.href} className="text-foreground hover:text-primary">
+                          {item.kind}
+                        </a>
+                      ))}
+                    </dd>
+                  </div>
+                </dl>
+              </article>
+            );
+          })}
+        </div>
+        <div className="mt-6 hidden overflow-x-auto rounded-2xl md:block">
           <table className="w-full min-w-[56rem] border-collapse bg-surface-0 text-left text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-[0.14em] text-foreground-subtle">
