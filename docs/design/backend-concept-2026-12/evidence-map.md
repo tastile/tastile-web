@@ -1,148 +1,99 @@
-# Backend concept visuals: 意味論・入力・出力の根拠
+# Backend concept v2: 意味論・入力・視覚変数の根拠
 
-この文書は、`out/` の5図版が何を主張し、どのCore仕様または検証済み入出力に支えられているかを対応づける。図版は公開用の説明資料であり、Coreの新しい仕様や性能証明を追加するものではない。
+この文書は、現在の代表図 `concept-overview-v2` と能力図 `execution-adjustment-v2` が、どのCore意味論と入力データに対応するかを示す。図は公開説明のための視覚資料であり、Coreの新しい仕様、solver性能、顧客実績を証明するものではない。
 
-## 1. 図版ごとの意味論
+## 1. 使った公開派生シナリオ
 
-| 図版 | 説明する関係 | 図で表現しているもの | 図で主張しないもの |
-| --- | --- | --- | --- |
-| `concept-overview` | 宣言が発生・配置・実行・再評価へ進む製品概念 | 要求、保護時間、空き容量、生成配置、未配置、feedback loop | 画面デザイン、顧客データ、solver計測値 |
-| `declaration-generation` | 1つのSourceTile宣言から複数のoccurrenceとplacementが生成される関係 | generation、window、duration、split policy、priority、materialize、place | 現在UIに露出している項目だけが能力上限であること |
-| `resolution-placement` | 時間容量・不変条件・失敗理由を含む解決 | fixed commitment、candidate window、容量算術、unplaced output、reason registry | solverが常に最適解を返すこと、未配置を隠さない以外のUI挙動 |
-| `execution-adjustment` | 実行の事実を残したまま未来の配置を調整する関係 | planned time、pauseを含むactual time、active minutes、未来の再構成、自動化境界 | 実行履歴を改ざんして計画に合わせること |
-| `backend-structure` | client/API/domain/storage/workerの責務境界 | command、read model、sync、canonical facts、非同期worker、outbox | 社内運用操作、未公開の管理面、クライアント側でのEffective再計算 |
+図の生活ケースは [`docs/product-public-model.md`](../../product-public-model.md) に基づく specification-shaped example である。実顧客データではない。
 
-## 2. 公開例の入力
-
-時間構造と調整の例は `docs/product-public-model.md` の公開派生モデルに合わせた specification-shaped example である。
-
-- レポート要求: 合計240分、1区画45〜90分、期限は金曜23:59、高優先度
-- 銀行・行政手続き: 45分、土曜12:00まで、低優先度
-- 語学学習: 火曜・木曜07:10から30分
+- report: 合計240分、1区画45〜90分、期限は金曜23:59、高優先度
+- language: 火曜・木曜07:10から30分
+- bank/admin: 45分、土曜12:00まで、低優先度
 - 平日の作業可能帯: 19:00〜22:00
-- 勤務・通勤・睡眠は保護時間として扱う
 - 初期配置: 水曜60分、木曜90分、金曜90分
 - 木曜の実行: 19:12開始、19:35暂停、19:45再開、20:32終了。経過80分、稼働70分
 - 金曜の残要求: 110分。60分+50分へ再構成する
-- 土曜の固定所用: 09:00〜11:30。残り30分では45分の銀行・行政手続きを置けない
+- 土曜の固定所用: 09:00〜11:30。残り30分では45分のbank/adminを置けない
 
-この例は実顧客記録ではない。公開説明のためにCoreの語彙と制約へ写した合成例であり、検証済みAPI出力とは区別する。
+このケースを選んだのは、単発レポートだけでなく、反復生成・固定時間・容量不足・実行後調整を一つの生活構造として扱えるからである。
 
-## 3. Coreの入出力に対応する要素
+## 2. 視覚変数と意味の対応
 
-### 宣言と生成
+| 視覚変数 | 意味 | 図での使用 |
+| --- | --- | --- |
+| 色相 | 対象の同一性 | report=青、language=緑、bank/admin=黄。状態色として青を使い回さない |
+| 明度・彩度 | 宣言と配置の状態 | 薄いfill=declared、濃いfill=placedまたはfact |
+| pattern | 固定・不足・繰り越しなどの特殊状態 | 灰hatch=fixed/pause、赤hatch=shortage、青hatch=carried quantity |
+| 水平長 | 分数 | 各図内で同一の minute scale。conceptは1.5px/min、executionは4px/min |
+| 枠内位置 | 時刻 | 曜日枠内で19:00、07:10、09:00などの位置を比例配置する |
+| 包含・bracket | 量の構成 | `90=70+20`、`50=30+20`、`110=60+50` をbracketで表す |
+| 接続線 | 生成または繰り越し | declared quantityからplacementへ、carried20からfutureへ向かう |
+| axis break | 省略された時間 | Fri 22:00とFri 23:59の間は比例尺で描かず、二重斜線で断絶を示す |
+| row分離 | 不変条件 | plan、fact、quantity、futureを分け、観測済みfactを移動しない |
 
-`declaration-generation` の入力 primitive は、Core APIの source schedule definition に対応する。
+文字は対象名、曜日、時刻、分数、状態を特定する短いラベルに限定している。API schema、長い説明、検証証跡は図へ入れず、この文書とCore docsへ置く。
 
-```text
-required_duration_ms
-generation { kind, at, weekday_mask, excluded_dates, offset_min }
-window { start_offset_ms, end_offset_ms }
-split_policy { kind }
-priority
-```
+## 3. concept-overview-v2 の対応
 
-図の主例は次の意味を持つ。
+### report
 
-- `generation.kind: 1` と `weekday_mask: Tue|Thu` は繰り返し発生を表す
-- `window +10..+70 min` は nominal time からの相対配置可能帯を表す
-- `required_duration_ms: 1800000` は30分の必要時間を表す
-- `split_policy.kind: 0` は分割しないことを表す
-- priorityとhorizonは競合とmaterializationの境界に関わる
+宣言側の青い棒は総量240分を表し、内部の60/90/90は生成後の配置へ対応する量の分割である。配置側では、Wed60、Thu90、Fri90が同じ色と同じminute scaleで evening window 内に置かれる。期限はFri 23:59だが、作業可能帯は22:00までなので、その間はaxis breakで省略する。
 
-図の下部は主例ではなく、検証済みT06 evidenceの独立した explicit-window example である。
+Core意味論では、これはSourceが要求量・条件・期間を持ち、Occurrence/Placementとして具体化される関係に対応する。図は初期配置を示し、solverが常に最適解を返すとは主張しない。
 
-- 入力: `required_duration_ms: 1800000`、`generation.kind: 0`、`at: 2026-11-13T12:15:00Z`、`window: 0..1800000 ms`
-- 出力: occurrence window `2026-11-13T12:15:00Z`〜`2026-11-13T12:45:00Z`
-- 出力: placement start/end も同じ30分、`split_index: 0`、`split_count: 1`、`closed: false`
+### language
 
-参照 evidence: `tastile-core/docs/evidence/2026-11-13-t06-e2e/rerun-1656e47/run-02/04-explicit-source-detail.json`
+宣言側の2つの同形ブロックは、 Tue/Thu に反復する30分の要求を表す。配置側では07:00枠内で07:10にoffsetされた同形同色の30分blockが2回現れる。反復規則から複数のoccurrenceが生成されることを、形と反復位置で示している。API語彙は図へ入れない。
 
-### 時間構造の解決と未配置
+### bank/admin
 
-`resolution-placement` は v1 resolution pipeline を圧縮して示す。
+Sat 09:00〜12:00の枠内では、09:00〜11:30のfixed commitmentが150分を占有し、残りは30分である。下部の比較棒は45分要求をamber outlineで示し、利用可能な30分と不足する15分を同じminute scaleで並べる。黄色いplaced fillを使わないのは、30分だけが実際に配置されたと誤読させないためである。
 
-1. 基準定義を読む
-2. 有効なChangeSetを収集する
-3. layer / rank / ID順に並べる
-4. ChangeOperationをKeyごとにまとめる
-5. Parameter Registryの規則でKeyを解決する
-6. Plan / Span / Insideへ復元する
-7. 全体不変条件を検証する
-8. `state`、`violations`、`resolutionHash`を生成する
+Core意味論では、required duration が available duration を超えた場合に未配置として扱う関係に対応する。図は配置不能の理由を視覚化するが、失敗理由enumやJSON schemaは図へ入れず、Core API docsへ残す。
 
-土曜の例は capacity failure を示す。
+## 4. execution-adjustment-v2 の対応
 
-```text
-180分のcandidate window − 150分のfixed commitment = 30分available
-45分required > 30分available
-```
+### plan / fact / quantity / future
 
-図の output shape はCore APIの unplaced/blocked occurrence shapeに対応する。
+- plan行: ThuとFriに同じ90分の配置があった
+- fact行: Thuは19:12〜19:35の23分、10分のpause、19:45〜20:32の47分を観測した。`23+47=70`
+- quantity lane: 時刻位置から独立した作業量として `70+20=90` を示し、未実行20を分離する
+- future行: 金曜の元の90に未実行20が加わり、全体110分となる。再構成後は `60+50` であり、50の内側は `30+20` である
 
-```text
-reason
-required_duration_ms
-available_duration_ms
-blocked_at
-conflicting_source_tile_id
-```
+この構図は、実行済みの事実を改ざんせず、未実行部分だけを未来へ繰り越すCoreの境界を示す。観測済みのpauseや終了時刻は移動しない。carried20は量なので、Thuの時間frameから外したquantity laneに置いている。
 
-`INSUFFICIENT_CAPACITY`、`LIMIT_CONFLICT`、`PRIORITY_TIE_CONFLICT` の数値語彙は v1 APIの公開契約である。AT-151/152では `PRIORITY_TIE_CONFLICT` が数値2として返り、勝った peer の `conflicting_source_tile_id` が read model / command response に出ることを確認している。土曜例の `null` は peer競合ではなく容量不足を意味する specification-shaped value である。
+### 検証済みevidenceとの関係
 
-### 実行事実と調整
+T08 evidenceでは、Core上でstart / pause / resume / finish / reloadの実行ライフサイクルが検証され、pause/resume/reloadで実行IDが変わらず、finish後に `state=2`、`finish_kind=0` となった。この検証結果は、planとexecution factを分離して記録できるCore実装が存在する裏付けである。図中の合成時刻そのものをsolver実測として扱うものではない。
 
-`execution-adjustment` は計画と事実を別オブジェクトとして扱う。
+参照: `tastile-core/docs/evidence/2026-11-13-t08-fresh-db/head-7e22029/README.md`
 
-- plan: 木曜19:00〜20:30の90分
-- fact: 19:12開始、19:35暂停、19:45再開、20:32終了
-- active time: 23分+47分=70分
-- remaining: 90−70=20分
-- future: 20分carry + 金曜元来の90分 = 110分
-- split: 60分+50分。各区画は45〜90分の制約内
+T06 evidenceでは、explicit windowを持つ30分のsourceが30分のoccurrenceとplacementになる入出力が確認されている。この検証結果は、宣言から時間区間が具体化されるCore入出力の裏付けである。languageの反復例そのものをsolver実測として扱うものではない。
 
-下部の lifecycle evidence はT08で検証された start / pause / resume / finish / reload の一事例である。実行IDが pause/resume/reload で変わらず、finish後に `state=2`、`finish_kind=0` となったことが確認済みのCore evidenceである。図はその事実を用いるが、UIの履歴表示が既に完成しているとは主張しない。
+参照: `tastile-core/docs/evidence/2026-11-13-t06-e2e/rerun-1656e47/run-02/04-explicit-source-detail.json`
 
-参照 evidence: `tastile-core/docs/evidence/2026-11-13-t08-fresh-db/head-7e22029/README.md`
+## 5. 参照作品との実物比較
 
-### Backend構造
-
-`backend-structure` は `crates-v1` の責務境界を示す。
-
-- clients: Web / Android / Desktop / CLI。宣言、実行操作、read model / syncの利用面
-- api crate: transport、validation、scope、command envelope、read model endpoint
-- domain crate: source schedule、materialization、resolver、execution runtime、flow/decision
-- storage + PostgreSQL: canonical facts、domain events、outbox
-- worker crate: bounded asynchronous passes、due work、prompts / notifications
-
-command envelopeの形は `expectedRevision`、`idempotencyKey`、`occurredAt`、`payload`、resultの `APPLIED / ALREADY_APPLIED / ACCEPTED`、errorの numeric kindと `violations[]` を示す。図ではschemaを点線でAPI経路へ関連づけ、schema自体がactorとして動くように見せない。
-
-CoreだけがEffectiveを導出し、clientは画面用に再計算しない。read modelとsyncはcanonical factsの投影であり、client-side stateを正本にしない。
-
-## 4. 参照した説明原理
-
-第三者の説明箇所は表現原理の参照であり、図面や文言を複写したものではない。研究用に取得した画像・HTMLは `.tmp/backend-visual-references/` に置き、git管理対象にしていない。
-
-| 参照 | 具体的な説明箇所 | 借用した原理 | Tastileでの置換 |
+| 参照 | 実物から借りた原理 | v2での置換 | 混ぜないもの |
 | --- | --- | --- | --- |
-| [Inngest `step.run`](https://www.inngest.com/docs/durable-execution/primitives/step-run) | durable stepがretry・保存結果・副作用境界を持つ説明 | 組合せ可能なprimitiveと作用を分解する | SourceTileの generation/window/duration/split/priority を入力primitiveとして分解 |
-| [OR-Tools Job Shop](https://developers.google.com/optimization/scheduling/job_shop) / [Scheduling overview](https://developers.google.com/optimization/scheduling) | 時間資源と区間制約を持つscheduleを具体解として説明する | 色、時間尺度、区間長から解を読む | fixed commitment、candidate window、remaining capacity、generated placementを同じ時間尺度へ置く |
-| [Temporal Saga Pattern](https://docs.temporal.io/design-patterns/saga-pattern) | 正常系、失敗、補償、処理境界を段階的に説明する | 現象・イベント・処理境界を分ける | planとexecution facts、API/domain/storage/workerの責務を分離する |
-| [Timefold Score Analysis](https://docs.timefold.ai/timefold-solver/latest/constraints-and-score/understanding-the-score) / [Constraints and score overview](https://docs.timefold.ai/timefold-solver/latest/constraints-and-score/overview) | scoreを分解し、どの制約が破られたかを説明する | 制約、解、解けない理由、変更応答を正直に見せる | 未配置理由、required/available duration、失敗語彙、ユーザー判断を明示する |
+| [OR-Tools Job Shop](https://developers.google.com/optimization/scheduling/job_shop) | 色・位置・長さが解そのものを担う。連続した時間尺度で区間を比較する | report、language、bankの分数を同一minute scaleで描き、量の保存と不足を長さで示す | OR-Toolsのmachine/job構造、solverアルゴリズム、最適化性能の主張 |
+| [Temporal EDA / Saga](https://temporal.io/product) / [Saga pattern](https://docs.temporal.io/design-patterns/saga-pattern) | 現象・イベント・処理・補償を行や色で分け、対応関係を追えるようにする | plan/fact/quantity/futureを分離し、factを保ったままfutureだけを再構成する | Temporalのreplay、耐障害性、SAGAそのものをTastileが提供するという主張 |
+| [Inngest durable execution / steps](https://www.inngest.com/platform/durable-execution) | 組合せ可能なprimitiveと作用を分解して説明する | generation、期限、反復、分割、実行記録を独立した視覚変数へ分解する | Inngestのコード記法、step retry semantics、そのままのUI表現 |
+| [Timefold constraint optimization / explainability](https://timefold.ai/constraint-optimization) | 制約、解、解けない理由を利用者の問題へ接続する | bank/adminのrequired45、available30、shortage15を同じ尺度で示す | Timefoldのscore体系、制約最適化エンジンの同等性主張 |
 
-## 5. 正直さの境界
+研究用に参照画像とHTMLを `.tmp/backend-visual-references/` へ一時取得し、実寸で比較した。第三者素材はgit管理対象にせず、公開図へ複写していない。
 
-- 図中の生活例は specification-shaped example であり、実顧客データではない
-- T06/T08の引用はCore evidenceに存在する入出力である
-- 図はsolver性能、最適性、レイテンシ、収益性を証明しない
-- 図は現行フロントエンドの画面到達範囲を示さない
-- 未実装のUIや公開提供済み機能を、図の存在だけで主張しない
-- 第三者参照は原理の出典リンクに限定し、画像や図面を再配布しない
+## 6. 独立批評の証拠
 
-## 6. 再現方法
+- [初回批評](reviews/relation-visual-review-initial.md): 色規則と数量包含を公開 blocker、接続追跡・時間省略・bank誤読などをmajorとして指摘
+- [最終批評](reviews/relation-visual-review-final.md): blockerとmajorの解消を確認し、「全体として採用。公開 blocker は残っていません。major 残存なし。悪化なし。」と判定
+
+最終批評でも minor は残る。縮小時のreport接続線の密集、bank比較棒のouter grouping、future側 `90` bracketの欠如、図ごとの30分尺の違い、診断版が完全な非文字診断ではないことである。これらは採用後の次回修正候補であり、既存Passを根拠に採用したわけではない。
+
+## 7. 再現方法
 
 ```bash
-bun docs/design/backend-concept-2026-12/src/render-backend-visuals.mjs
+bun docs/design/backend-concept-2026-12/src/render-relation-visuals.mjs
 ```
 
-SVGとPNGを `out/` へ生成する。編集可能な正本は `src/render-backend-visuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。ローカルのPlaywright Chromiumパスがある場合はそれを使い、ない場合はPlaywrightが解決するbrowserを使う。
+実行すると4組のSVG/PNGを `out/` へ生成する。編集可能な正本は `src/render-relation-visuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
