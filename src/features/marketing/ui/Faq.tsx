@@ -9,7 +9,7 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
   const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
-    <section className="relative overflow-hidden py-24 lg:py-32">
+    <section className="relative overflow-hidden py-16 lg:py-20">
       <div className="layout-shell relative z-10">
         <header className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
@@ -21,10 +21,10 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
           </p>
         </header>
 
-        <div className="mt-16">
-          <ol>
+        <div className="mt-10">
+          <ol className="grid gap-x-12 lg:grid-cols-2">
             {t.items.map((item, i) => (
-              <li key={item.q} className="relative py-8">
+              <li key={item.q} className="relative py-6">
                 <div className="grid gap-3 sm:grid-cols-[4rem_1fr] sm:gap-6">
                   <div className="flex items-start gap-3">
                     <span className={`${mono} text-sm text-foreground-subtle tabular-nums`}>

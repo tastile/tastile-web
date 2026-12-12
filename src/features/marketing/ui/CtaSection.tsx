@@ -11,7 +11,7 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
   const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
-    <section className="layout-shell relative overflow-hidden pt-20 pb-24 lg:pt-32 lg:pb-40">
+    <section className="layout-shell relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28">
       <div className="relative z-10">
         <div className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
@@ -56,7 +56,7 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
         </div>
 
         {/* Footer micro-info. */}
-        <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-2 pt-12 text-caption font-medium uppercase tracking-[0.22em] text-foreground-subtle">
+        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 pt-12 text-caption font-medium uppercase tracking-[0.22em] text-foreground-subtle">
           <span className={display}>{t.freeTierNote}</span>
           <span className={`${mono} text-foreground-muted`}>·</span>
           <span className={display}>{t.cancelNote}</span>

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { CapabilityOverviewVisual, FeatureCapabilityVisual } from "@/features/public-explanation/CapabilityVisuals";
+import { CapabilityOverviewVisual, FeatureCapabilityVisual, HomeCapabilityVisual } from "@/features/public-explanation/CapabilityVisuals";
 import { ExecutionVisual } from "@/features/public-explanation/ExecutionVisual";
 import { ResolutionVisual } from "@/features/public-explanation/ResolutionVisual";
 import type { FeatureDefinition, FeatureId, ProductDocsLocale } from "./model";
@@ -215,15 +215,18 @@ function FeatureIndexRow({
   return (
     <Link
       href={`${featureHref(feature.id)}?lang=${locale}`}
-      className="group grid gap-3 py-5 lg:grid-cols-[0.32fr_0.48fr_0.2fr] lg:items-baseline"
+      className="group grid gap-4 py-5 lg:grid-cols-[0.34fr_0.48fr_0.18fr] lg:items-center"
     >
+      <span className="overflow-hidden rounded-2xl bg-surface-0 px-2 py-2 ring-1 ring-border transition-colors group-hover:ring-border">
+        <HomeCapabilityVisual featureId={feature.id} lang={locale} className="h-auto w-full" />
+      </span>
       <span>
         <span className="block text-xs font-medium uppercase tracking-[0.16em] text-foreground-subtle">{copy.navTitle}</span>
         <span className="mt-1 block text-lg font-semibold leading-snug text-foreground group-hover:text-primary">
           {copy.question}
         </span>
+        <span className="mt-2 block text-sm leading-relaxed text-foreground-muted">{copy.summary}</span>
       </span>
-      <span className="text-sm leading-relaxed text-foreground-muted">{copy.summary}</span>
       <span className="inline-flex items-center gap-1 text-sm font-medium text-foreground group-hover:text-primary lg:justify-self-end">
         {readLabel}
         <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -274,7 +277,6 @@ export function FeaturePage({
       <figure className="mt-10 rounded-[1.75rem] bg-surface-0 px-3 py-4 ring-1 ring-border sm:px-6 sm:py-6">
         <FeatureCapabilityVisual featureId={featureId} lang={locale} variant="compact" className="capability-detail-visual block h-auto w-full sm:hidden" />
         <FeatureCapabilityVisual featureId={featureId} lang={locale} className="capability-detail-visual hidden h-auto w-full sm:block" />
-        <figcaption className="px-2 pt-3 text-sm leading-relaxed text-foreground-muted">{t.sampleCue}</figcaption>
       </figure>
 
       <section className="mt-10 flex gap-4">

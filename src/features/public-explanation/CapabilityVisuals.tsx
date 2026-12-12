@@ -180,19 +180,6 @@ function TimePlacementVisual({ lang, className = "" }: { lang: PublicExplanation
   return (
     <svg className={className} viewBox="0 0 760 500" role="img" aria-label={c.aria}>
       <Defs id="place" />
-      <Label x={34} y={40}>{c.resource}</Label>
-      <rect x="260" y="70" width="440" height="110" rx="22" fill={surface} stroke={line} strokeWidth="1.6" />
-      <T x={276} y={99} size="11" weight={700} fill={subtle}>18:00</T>
-      <T x={684} y={99} size="11" weight={700} fill={subtle} anchor="end">22:00</T>
-      <rect x="425" y="105" width="55" height="52" fill={`url(#placeHatch)`} stroke={gray} strokeWidth="1.4" />
-      <T x={452} y="174" size="10" weight={850} fill={muted} anchor="middle">{c.fixed}</T>
-      <T x={288} y="135" size="10" weight={750} fill={subtle} anchor="middle">{`30 ${c.open}`}</T>
-      <rect x="315" y="105" width="110" height="52" rx="11" fill={blue} />
-      <T x={370} y="135" size="12" weight={850} fill="white" anchor="middle">60</T>
-      <rect x="480" y="105" width="82" height="52" rx="11" fill={mint} />
-      <T x={521} y="135" size="12" weight={850} fill="white" anchor="middle">45</T>
-      <rect x="562" y="105" width="118" height="52" rx="11" fill="transparent" stroke={line} strokeWidth="1.4" strokeDasharray="5 5" />
-      <T x={621} y="135" size="10" weight={750} fill={subtle} anchor="middle">{`75 ${c.open}`}</T>
       {[
         [c.meal, blue, 82],
         [c.laundry, mint, 158],
@@ -203,17 +190,52 @@ function TimePlacementVisual({ lang, className = "" }: { lang: PublicExplanation
           <T x={52} y={(y as number) + 32} size="13.5" weight={850} fill={color as string}>{label as string}</T>
         </g>
       ))}
-      <Arrow x1={230} y1={108} x2={315} y2={130} color={blue} marker="placeArrow" />
-      <Arrow x1={230} y1={184} x2={480} y2={130} color={mint} marker="placeArrow" />
-      <Arrow x1={230} y1={260} x2={430} y2={330} color={amber} marker="placeArrow" />
-      <rect x="286" y="292" width="220" height="56" rx="16" fill={amberLight} stroke={amber} strokeWidth="1.8" />
-      <T x={396} y="316" size="13" weight={850} fill={amber} anchor="middle">{c.clean}</T>
-      <T x={396} y="338" size="11.5" weight={800} fill={red} anchor="middle">{c.unplaced}</T>
-      <path d="M 430 348 C 488 380, 584 378, 640 354" fill="none" stroke={red} strokeWidth="2.4" strokeDasharray="6 5" markerEnd="url(#placeArrow)" />
-      <rect x="510" y="302" width="190" height="52" rx="16" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.7" />
-      <T x={605} y="325" size="10.5" weight={850} fill={red} anchor="middle">{c.reason}</T>
-      <T x={286} y={382} size="12" weight={750} fill={muted}>{c.output}</T>
-      <T x={380} y={456} size="14.5" weight={750} fill={muted} anchor="middle">{c.note}</T>
+
+      <Label x={260} y={40}>{c.resource}</Label>
+      <rect x="260" y="70" width="432" height="112" rx="22" fill={surface} stroke={line} strokeWidth="1.6" />
+      <T x={260} y={98} size="11" weight={700} fill={subtle}>18:00</T>
+      <T x={692} y={98} size="11" weight={700} fill={subtle} anchor="end">22:00</T>
+
+      <rect x="260" y="108" width="162" height="50" rx="10" fill="transparent" stroke={blue} strokeWidth="1.5" strokeDasharray="5 5" />
+      <T x={341} y="138" size="11" weight={850} fill={blue} anchor="middle">{c.open90}</T>
+
+      <rect x="422" y="108" width="54" height="50" fill={`url(#placeHatch)`} stroke={gray} strokeWidth="1.4" />
+      <T x={449} y="176" size="9.8" weight={850} fill={muted} anchor="middle">{c.fixed}</T>
+
+      <rect x="476" y="108" width="108" height="50" rx="10" fill={blue} />
+      <T x={530} y="138" size="12" weight={850} fill="white" anchor="middle">60</T>
+      <rect x="584" y="108" width="81" height="50" rx="10" fill={mint} />
+      <T x={624} y="138" size="12" weight={850} fill="white" anchor="middle">45</T>
+      <rect x="665" y="108" width="27" height="50" rx="8" fill="transparent" stroke={amber} strokeWidth="1.4" strokeDasharray="4 4" />
+      <T x={679} y="137" size="8.5" weight={800} fill={amber} anchor="middle">15</T>
+
+      <T x={341} y="92" size="9.8" weight={800} fill={subtle} anchor="middle">90</T>
+      <T x={584} y="92" size="9.8" weight={800} fill={subtle} anchor="middle">120</T>
+
+      <path d="M 230 108 C 238 62, 272 52, 330 52 H 498 C 520 52, 530 76, 530 108" fill="none" stroke={blue} strokeWidth="2.4" strokeDasharray="6 7" opacity="0.72" markerEnd="url(#placeArrow)" />
+      <path d="M 230 184 C 318 224, 520 224, 610 170 C 618 165, 622 161, 624 158" fill="none" stroke={mint} strokeWidth="2.4" strokeDasharray="6 7" opacity="0.72" markerEnd="url(#placeArrow)" />
+      <Arrow x1={230} y1={260} x2={278} y2={302} color={amber} marker="placeArrow" />
+
+      <rect x="260" y="278" width="206" height="66" rx="17" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.8" />
+      <T x={363} y="304" size="12.5" weight={900} fill={red} anchor="middle">{c.unplaced}</T>
+      <T x={363} y="328" size="10.8" weight={800} fill={red} anchor="middle">{c.continuous}</T>
+
+      <rect x="492" y="278" width="200" height="66" rx="17" fill={surface} stroke={amber} strokeWidth="1.7" />
+      <T x={592} y="304" size="12.5" weight={900} fill={amber} anchor="middle">{c.fragments}</T>
+      <T x={592} y="328" size="11.5" weight={800} fill={muted} anchor="middle">{c.reason}</T>
+      <path d="M 466 311 C 476 311, 480 311, 490 311" fill="none" stroke={red} strokeWidth="2.2" strokeDasharray="5 5" markerEnd="url(#placeArrow)" />
+
+      <T x={260} y={382} size="11.5" weight={850} fill={subtle}>105</T>
+      <rect x="306" y="366" width="189" height="20" rx="8" fill="transparent" stroke={red} strokeWidth="1.8" strokeDasharray="5 4" />
+      <T x={505} y={382} size="11" weight={800} fill={red}>{c.continuous}</T>
+
+      <T x={260} y={422} size="11.5" weight={850} fill={subtle}>90 + 15</T>
+      <rect x="326" y="406" width="162" height="20" rx="7" fill={blueLight} stroke={blue} strokeWidth="1.3" />
+      <rect x="504" y="406" width="27" height="20" rx="7" fill={amberLight} stroke={amber} strokeWidth="1.3" />
+      <T x={541} y={422} size="11" weight={800} fill={muted}>{c.fragments}</T>
+
+      <T x={260} y={456} size="12" weight={750} fill={muted}>{c.output}</T>
+      <T x={380} y={482} size="14.5" weight={750} fill={muted} anchor="middle">{c.note}</T>
     </svg>
   );
 }
@@ -380,7 +402,12 @@ function BackendApiVisual({ lang, className = "" }: { lang: PublicExplanationLoc
         </g>
       ))}
       <T x={34} y={424} size="13" weight={800} fill={subtle}>{c.clients}</T>
-      <T x={380} y={514} size="14.5" weight={750} fill={muted} anchor="middle">{c.note}</T>
+      <line x1="520" y1="474" x2="520" y2="492" stroke={amber} strokeWidth="2" />
+      <line x1="604" y1="474" x2="604" y2="492" stroke={amber} strokeWidth="2" />
+      <line x1="688" y1="474" x2="688" y2="492" stroke={amber} strokeWidth="2" />
+      <path d="M 688 492 H 122 V 342" fill="none" stroke={amber} strokeWidth="2.4" strokeDasharray="7 6" markerEnd="url(#backendArrow)" />
+      <T x={380} y={486} size="10.5" weight={850} fill={amber} anchor="middle">{c.commandInput}</T>
+      <T x={380} y={524} size="14.5" weight={750} fill={muted} anchor="middle">{c.note}</T>
     </svg>
   );
 }
@@ -606,27 +633,40 @@ function TimePlacementCompact({ lang, className = "" }: { lang: PublicExplanatio
         </g>
       ))}
       <T x="210" y="218" size="12.5" weight={900} fill={subtle} anchor="middle" letterSpacing={1.4}>{c.resource}</T>
-      <rect x="38" y="238" width="344" height="104" rx="20" fill={surface} stroke={line} strokeWidth="1.4" />
-      <T x="54" y="264" size="9.5" weight={700} fill={subtle}>18:00</T>
-      <T x="366" y="264" size="9.5" weight={700} fill={subtle} anchor="end">22:00</T>
-      <T x="79" y="300" size="9.5" weight={750} fill={subtle} anchor="middle">{`30 ${c.open}`}</T>
-      <rect x="100" y="274" width="86" height="40" rx="10" fill={blue} />
-      <T x="143" y="299" size="11" weight={850} fill="white" anchor="middle">60</T>
-      <rect x="186" y="274" width="43" height="40" fill={`url(#placeCompactHatch)`} stroke={gray} strokeWidth="1.2" />
-      <rect x="229" y="274" width="64" height="40" rx="10" fill={mint} />
-      <T x="261" y="299" size="11" weight={850} fill="white" anchor="middle">45</T>
-      <rect x="293" y="274" width="73" height="40" rx="10" fill="transparent" stroke={line} strokeWidth="1.2" strokeDasharray="5 5" />
-      <T x="329" y="299" size="9.5" weight={750} fill={subtle} anchor="middle">{`75 ${c.open}`}</T>
+      <rect x="42" y="238" width="336" height="104" rx="20" fill={surface} stroke={line} strokeWidth="1.4" />
+      <T x="42" y="264" size="9.5" weight={700} fill={subtle}>18:00</T>
+      <T x="378" y="264" size="9.5" weight={700} fill={subtle} anchor="end">22:00</T>
+      <T x="105" y="252" size="8.8" weight={800} fill={subtle} anchor="middle">90</T>
+      <T x="294" y="252" size="8.8" weight={800} fill={subtle} anchor="middle">120</T>
+      <rect x="42" y="274" width="126" height="40" rx="10" fill="transparent" stroke={blue} strokeWidth="1.2" strokeDasharray="4 4" />
+      <T x="105" y="299" size="10" weight={850} fill={blue} anchor="middle">{c.open90}</T>
+      <rect x="168" y="274" width="42" height="40" fill={`url(#placeCompactHatch)`} stroke={gray} strokeWidth="1.2" />
+      <rect x="210" y="274" width="84" height="40" rx="10" fill={blue} />
+      <T x="252" y="299" size="11" weight={850} fill="white" anchor="middle">60</T>
+      <rect x="294" y="274" width="63" height="40" rx="10" fill={mint} />
+      <T x="326" y="299" size="11" weight={850} fill="white" anchor="middle">45</T>
+      <rect x="357" y="274" width="21" height="40" rx="7" fill="transparent" stroke={amber} strokeWidth="1.2" strokeDasharray="4 4" />
+      <T x="367" y="299" size="7.5" weight={850} fill={amber} anchor="middle">15</T>
       <T x="210" y="334" size="10" weight={800} fill={muted} anchor="middle">{c.fixed}</T>
-      <rect x="38" y="376" width="164" height="64" rx="16" fill={amberLight} stroke={amber} strokeWidth="1.7" />
-      <T x="120" y="402" size="11" weight={850} fill={amber} anchor="middle">{c.clean}</T>
-      <T x="120" y="425" size="11" weight={900} fill={red} anchor="middle">{c.unplaced}</T>
-      <path d="M 202 408 C 232 408, 236 408, 260 408" fill="none" stroke={red} strokeWidth="2" strokeDasharray="5 5" markerEnd="url(#placeCompactArrow)" />
-      <rect x="264" y="376" width="118" height="64" rx="16" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.6" />
-      <T x="323" y="401" size="9.5" weight={850} fill={red} anchor="middle">90m</T>
-      <T x="323" y="424" size="8.5" weight={850} fill={red} anchor="middle">{c.reasonCompact}</T>
-      <T x="210" y="486" size="11.5" weight={800} fill={muted} anchor="middle">{c.output}</T>
-      <T x="210" y="584" size="12" weight={800} fill={muted} anchor="middle">{c.shortNote}</T>
+
+      <rect x="38" y="376" width="164" height="76" rx="16" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.7" />
+      <T x="120" y="402" size="10.5" weight={850} fill={red} anchor="middle">{c.unplaced}</T>
+      <T x="120" y="431" size="8.8" weight={850} fill={red} anchor="middle">{c.continuous}</T>
+      <path d="M 202 414 C 232 414, 236 414, 260 414" fill="none" stroke={red} strokeWidth="2" strokeDasharray="5 5" markerEnd="url(#placeCompactArrow)" />
+      <rect x="264" y="376" width="118" height="76" rx="16" fill={surface} stroke={amber} strokeWidth="1.6" />
+      <T x="323" y="403" size="9.5" weight={850} fill={amber} anchor="middle">{c.reasonCompact}</T>
+      <T x="323" y="428" size="8.5" weight={850} fill={muted} anchor="middle">{c.reason}</T>
+
+      <T x="54" y="492" size="9.5" weight={850} fill={subtle}>105</T>
+      <rect x="82" y="478" width="147" height="18" rx="7" fill="transparent" stroke={red} strokeWidth="1.5" strokeDasharray="4 4" />
+      <T x="238" y="492" size="8.5" weight={800} fill={red}>{c.continuous}</T>
+      <T x="54" y="528" size="9.5" weight={850} fill={subtle}>90+15</T>
+      <rect x="104" y="514" width="126" height="18" rx="7" fill={blueLight} stroke={blue} strokeWidth="1.2" />
+      <rect x="242" y="514" width="21" height="18" rx="6" fill={amberLight} stroke={amber} strokeWidth="1.2" />
+      <T x="272" y="528" size="8.5" weight={800} fill={muted}>{c.reasonCompact}</T>
+
+      <T x="210" y="558" size="11.5" weight={800} fill={muted} anchor="middle">{c.output}</T>
+      <T x="210" y="592" size="12" weight={800} fill={muted} anchor="middle">{c.shortNote}</T>
     </svg>
   );
 }
@@ -773,28 +813,440 @@ function BackendApiCompact({ lang, className = "" }: { lang: PublicExplanationLo
           <T x={x as number} y="646" size="10.5" weight={800} fill={muted} anchor="middle">{label as string}</T>
         </g>
       ))}
+      <path d="M 92 658 C 42 652, 22 520, 22 340 C 22 160, 42 100, 76 86" fill="none" stroke={amber} strokeWidth="2.1" strokeDasharray="6 6" markerEnd="url(#backendCompactArrow)" />
+      <T x="210" y="674" size="8.5" weight={850} fill={amber} anchor="middle">{c.commandInput}</T>
     </svg>
   );
 }
 
-export function FeatureCapabilityVisual({ featureId, lang, variant = "full", className = "" }: {
+
+
+export function HomeCapabilityMobileVisual({ featureId, lang, className = "" }: {
   featureId: "task-constraints" | "recurring-generation" | "time-placement" | "execution-lifecycle" | "replanning" | "api-clients";
+  lang: PublicExplanationLocale;
+  className?: string;
+}) {
+  const c = capabilityVisualCopy[lang];
+  if (featureId === "task-constraints") {
+    const v = c.requirements;
+    const chips = [v.total, v.segment, v.window, v.deadline, v.priority, v.fixed];
+    return (
+      <svg className={className} viewBox="0 0 420 320" role="img" aria-label={v.aria}>
+        <Defs id="homeReqMobile" />
+        {chips.map((label, index) => {
+          const x = index % 2 === 0 ? 30 : 220;
+          const y = 28 + Math.floor(index / 2) * 48;
+          const color = [blue, mint, violet, amber, red, gray][index];
+          return (
+            <g key={label}>
+              <rect x={x} y={y} width="170" height="34" rx="14" fill={surface} stroke={color} strokeWidth="1.6" />
+              <T x={x + 85} y={y + 22} size="10.5" weight={850} fill={color} anchor="middle">{label}</T>
+            </g>
+          );
+        })}
+        <path d="M 105 172 C 130 190, 154 194, 180 198 M 315 172 C 290 190, 266 194, 240 198" fill="none" stroke={blue} strokeWidth="1.8" opacity="0.7" markerEnd="url(#homeReqMobileArrow)" />
+        <rect x="120" y="190" width="180" height="54" rx="20" fill={blueLight} stroke={blue} strokeWidth="2" />
+        <T x="210" y="213" size="13" weight={900} fill={blue} anchor="middle">{v.activity}</T>
+        <T x="210" y="234" size="9" weight={800} fill={muted} anchor="middle">{v.composed}</T>
+        <rect x="88" y="264" width="244" height="36" rx="14" fill={surface} stroke={blue} strokeWidth="1.5" />
+        <rect x="104" y="274" width="58" height="16" rx="6" fill={blue} />
+        <rect x="168" y="274" width="76" height="16" rx="6" fill={blue} opacity="0.82" />
+        <T x="133" y="286" size="8.5" weight={850} fill="white" anchor="middle">60</T>
+        <T x="206" y="286" size="8.5" weight={850} fill="white" anchor="middle">90</T>
+        <T x="314" y="286" size="8.5" weight={800} fill={violet} anchor="end">19–22</T>
+      </svg>
+    );
+  }
+  if (featureId === "recurring-generation") {
+    const v = c.recurring;
+    return (
+      <svg className={className} viewBox="0 0 420 300" role="img" aria-label={v.aria}>
+        <Defs id="homeRecMobile" />
+        <rect x="92" y="24" width="236" height="56" rx="20" fill={mintLight} stroke={mint} strokeWidth="1.9" />
+        <T x="210" y="48" size="12.5" weight={900} fill={mint} anchor="middle">{v.source}</T>
+        <T x="210" y="69" size="9.5" weight={800} fill={muted} anchor="middle">{v.rule}</T>
+        {[0, 1, 2, 3].map((i) => {
+          const x = 74 + i * 90;
+          const skipped = i === 3;
+          return (
+            <g key={i}>
+              <path d={`M 210 80 C 210 108, ${x} 104, ${x} 126`} fill="none" stroke={skipped ? gray : mint} strokeWidth="1.7" strokeDasharray={skipped ? "4 5" : undefined} opacity={skipped ? 0.5 : 0.75} markerEnd="url(#homeRecMobileArrow)" />
+              <circle cx={x} cy="150" r="20" fill={skipped ? "transparent" : mint} stroke={mint} strokeWidth="1.8" strokeDasharray={skipped ? "4 4" : undefined} opacity={skipped ? 0.58 : 1} />
+              <T x={x} y="155" size="9.5" weight={900} fill={skipped ? muted : "white"} anchor="middle">{i % 2 === 0 ? v.tue : v.thu}</T>
+              {i < 3 ? <rect x={x - 24} y="184" width="48" height="14" rx="6" fill={blue} opacity="0.88" /> : null}
+            </g>
+          );
+        })}
+        <path d="M 74 118 H 260" stroke={mint} strokeWidth="2" strokeDasharray="5 5" />
+        <T x="167" y="111" size="9" weight={850} fill={mint} anchor="middle">{v.period}</T>
+        <T x="344" y="218" size="8.5" weight={800} fill={subtle} anchor="middle">{v.skipped}</T>
+        <T x="210" y="264" size="10.5" weight={800} fill={muted} anchor="middle">{v.shortNote}</T>
+      </svg>
+    );
+  }
+  if (featureId === "time-placement") {
+    const v = c.placement;
+    return (
+      <svg className={className} viewBox="0 0 420 310" role="img" aria-label={v.aria}>
+        <Defs id="homePlaceMobile" />
+        <T x="42" y="34" size="10.5" weight={900} fill={subtle} letterSpacing={1.2}>{v.resource}</T>
+        <rect x="42" y="48" width="336" height="82" rx="19" fill={surface} stroke={line} strokeWidth="1.4" />
+        <T x="42" y="68" size="8.5" weight={700} fill={subtle}>18:00</T>
+        <T x="378" y="68" size="8.5" weight={700} fill={subtle} anchor="end">22:00</T>
+        <rect x="42" y="78" width="126" height="32" rx="8" fill="transparent" stroke={blue} strokeWidth="1.2" strokeDasharray="4 4" />
+        <T x="105" y="99" size="8.5" weight={850} fill={blue} anchor="middle">{v.open90}</T>
+        <rect x="168" y="78" width="42" height="32" fill={`url(#homePlaceMobileHatch)`} stroke={gray} strokeWidth="1.2" />
+        <rect x="210" y="78" width="84" height="32" rx="8" fill={blue} />
+        <T x="252" y="99" size="9.5" weight={850} fill="white" anchor="middle">60</T>
+        <rect x="294" y="78" width="63" height="32" rx="8" fill={mint} />
+        <T x="326" y="99" size="9.5" weight={850} fill="white" anchor="middle">45</T>
+        <rect x="357" y="78" width="21" height="32" rx="6" fill="transparent" stroke={amber} strokeWidth="1.2" strokeDasharray="4 4" />
+        <T x="367" y="99" size="7" weight={850} fill={amber} anchor="middle">15</T>
+        <rect x="42" y="158" width="164" height="64" rx="16" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.6" />
+        <T x="124" y="181" size="10" weight={900} fill={red} anchor="middle">{v.unplaced}</T>
+        <T x="124" y="205" size="7.8" weight={800} fill={red} anchor="middle">{v.continuous}</T>
+        <rect x="230" y="158" width="148" height="64" rx="16" fill={surface} stroke={amber} strokeWidth="1.5" />
+        <T x="304" y="181" size="9.5" weight={900} fill={amber} anchor="middle">{v.fragments}</T>
+        <T x="304" y="205" size="7.8" weight={800} fill={muted} anchor="middle">{v.reason}</T>
+        <path d="M 206 190 C 214 190, 218 190, 228 190" fill="none" stroke={red} strokeWidth="1.8" strokeDasharray="4 4" markerEnd="url(#homePlaceMobileArrow)" />
+        <T x="210" y="278" size="10.5" weight={800} fill={muted} anchor="middle">{v.shortNote}</T>
+      </svg>
+    );
+  }
+  if (featureId === "execution-lifecycle") {
+    const v = c.execution;
+    return (
+      <svg className={className} viewBox="0 0 420 300" role="img" aria-label={v.aria}>
+        <Defs id="homeExecMobile" />
+        <T x="46" y="36" size="10.5" weight={900} fill={subtle} letterSpacing={1.2}>{v.facts}</T>
+        <rect x="54" y="54" width="312" height="30" rx="12" fill="transparent" stroke={blue} strokeWidth="1.6" strokeDasharray="6 5" />
+        <T x="210" y="48" size="9.5" weight={850} fill={blue} anchor="middle">{v.plan}</T>
+        <rect x="76" y="112" width="80" height="32" rx="9" fill={blue} />
+        <T x="116" y="133" size="9.5" weight={850} fill="white" anchor="middle">23</T>
+        <rect x="156" y="112" width="36" height="32" rx="9" fill={amberLight} stroke={amber} strokeWidth="1.5" />
+        <T x="174" y="133" size="8" weight={850} fill={amber} anchor="middle">{v.pause}</T>
+        <rect x="192" y="112" width="164" height="32" rx="9" fill={blue} />
+        <T x="274" y="133" size="9.5" weight={850} fill="white" anchor="middle">47</T>
+        <T x="76" y="166" size="8.5" weight={700} fill={subtle}>19:12</T>
+        <T x="356" y="166" size="8.5" weight={700} fill={subtle} anchor="end">20:32</T>
+        <rect x="54" y="198" width="150" height="54" rx="16" fill={blueLight} stroke={blue} strokeWidth="1.5" />
+        <T x="129" y="221" size="9" weight={850} fill={blue} anchor="middle">{v.counted}</T>
+        <T x="129" y="241" size="8" weight={750} fill={muted} anchor="middle">{v.derived}</T>
+        <rect x="224" y="198" width="142" height="54" rx="16" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.5" />
+        <T x="295" y="232" size="12" weight={950} fill={red} anchor="middle">{v.unmet}</T>
+        <path d="M 356 128 C 382 128, 384 198, 366 216" fill="none" stroke={blue} strokeWidth="1.7" markerEnd="url(#homeExecMobileArrow)" />
+      </svg>
+    );
+  }
+  if (featureId === "replanning") {
+    const v = c.replanning;
+    return (
+      <svg className={className} viewBox="0 0 420 310" role="img" aria-label={v.aria}>
+        <Defs id="homeReplanMobile" />
+        <rect x="96" y="22" width="228" height="42" rx="18" fill={amberLight} stroke={amber} strokeWidth="1.8" />
+        <T x="210" y="48" size="10.5" weight={900} fill={amber} anchor="middle">{v.change}</T>
+        {[0, 1].map((panel) => {
+          const x = 30 + panel * 190;
+          return (
+            <g key={panel}>
+              <T x={x + 4} y="90" size="9.5" weight={900} fill={subtle}>{panel === 0 ? v.before : v.after}</T>
+              <rect x={x} y="100" width="170" height="112" rx="18" fill={surface} stroke={line} strokeWidth="1.4" />
+              <rect x={x + 14} y="120" width="64" height="30" rx="9" fill={`url(#homeReplanMobileHatch)`} stroke={gray} strokeWidth="1.2" />
+              {panel === 0 ? (
+                <g>
+                  <rect x={x + 88} y="120" width="54" height="30" rx="9" fill={blue} />
+                  <rect x={x + 14} y="164" width="82" height="26" rx="9" fill={mint} opacity="0.88" />
+                  <rect x={x + 104} y="164" width="40" height="26" rx="9" fill={violet} opacity="0.88" />
+                </g>
+              ) : (
+                <g>
+                  <rect x={x + 88} y="120" width="42" height="30" rx="9" fill={`url(#homeReplanMobileHatch)`} stroke={amber} strokeWidth="1.4" />
+                  <rect x={x + 14} y="164" width="62" height="26" rx="9" fill={blue} opacity="0.92" />
+                  <rect x={x + 84} y="164" width="46" height="26" rx="9" fill={mint} opacity="0.9" />
+                  <rect x={x + 136} y="164" width="24" height="26" rx="8" fill="color-mix(in srgb, var(--danger) 14%, transparent)" stroke={red} strokeWidth="1.3" />
+                </g>
+              )}
+            </g>
+          );
+        })}
+        <path d="M 324 56 C 366 72, 382 82, 386 98" fill="none" stroke={amber} strokeWidth="1.9" strokeDasharray="5 5" markerEnd="url(#homeReplanMobileArrow)" />
+        <rect x="70" y="238" width="280" height="42" rx="18" fill="color-mix(in srgb, var(--danger) 10%, var(--surface-1))" stroke={red} strokeWidth="1.5" />
+        <T x="210" y="264" size="10.5" weight={850} fill={red} anchor="middle">{v.decision}</T>
+      </svg>
+    );
+  }
+  const v = c.backend;
+  return (
+    <svg className={className} viewBox="0 0 420 340" role="img" aria-label={v.aria}>
+      <Defs id="homeBackendMobile" />
+      {[v.declarations, v.facts, v.changes].map((label, index) => {
+        const x = 28 + index * 128;
+        const color = [blue, mint, amber][index];
+        return (
+          <g key={label}>
+            <rect x={x} y="24" width="112" height="38" rx="14" fill={surface} stroke={color} strokeWidth="1.5" />
+            <T x={x + 56} y="48" size="9.5" weight={850} fill={color} anchor="middle">{label}</T>
+            <path d={`M ${x + 56} 62 C ${x + 56} 82, 210 78, 210 100`} fill="none" stroke={color} strokeWidth="1.4" opacity="0.65" />
+          </g>
+        );
+      })}
+      <rect x="126" y="98" width="168" height="96" rx="24" fill={blueLight} stroke={blue} strokeWidth="1.9" />
+      <T x="210" y="132" size="16" weight={950} fill={blue} anchor="middle">Core</T>
+      <T x="210" y="160" size="9" weight={850} fill={blue} anchor="middle">{v.derive}</T>
+      <rect x="52" y="216" width="146" height="46" rx="15" fill={blueLight} stroke={blue} strokeWidth="1.5" />
+      <T x="125" y="244" size="9.5" weight={900} fill={blue} anchor="middle">{v.effective}</T>
+      <rect x="222" y="216" width="146" height="46" rx="15" fill={mintLight} stroke={mint} strokeWidth="1.5" />
+      <T x="295" y="244" size="9.5" weight={900} fill={mint} anchor="middle">{v.readModel}</T>
+      <path d="M 178 194 C 154 202, 140 206, 128 216 M 242 194 C 266 202, 280 206, 292 216" fill="none" stroke={blue} strokeWidth="1.7" markerEnd="url(#homeBackendMobileArrow)" />
+      {["web", "native", "API"].map((label, index) => {
+        const x = 88 + index * 122;
+        return (
+          <g key={label}>
+            <path d={`M ${index === 0 ? 125 : index === 1 ? 210 : 295} 262 C ${index === 0 ? 125 : index === 1 ? 210 : 295} 282, ${x} 278, ${x} 292`} fill="none" stroke={line} strokeWidth="1.3" markerEnd="url(#homeBackendMobileArrow)" />
+            <rect x={x - 38} y="292" width="76" height="28" rx="11" fill={surface} stroke={line} strokeWidth="1.1" />
+            <T x={x} y="311" size="8.5" weight={800} fill={muted} anchor="middle">{label}</T>
+          </g>
+        );
+      })}
+      <path d="M 88 320 C 34 310, 22 210, 24 122 C 25 82, 46 66, 76 62" fill="none" stroke={amber} strokeWidth="1.9" strokeDasharray="5 5" markerEnd="url(#homeBackendMobileArrow)" />
+      <T x="210" y="334" size="9" weight={850} fill={amber} anchor="middle">{v.commandInput}</T>
+    </svg>
+  );
+}
+
+export function HomeCapabilityVisual({ featureId, lang, className = "" }: {
+  featureId: "task-constraints" | "recurring-generation" | "time-placement" | "execution-lifecycle" | "replanning" | "api-clients";
+  lang: PublicExplanationLocale;
+  className?: string;
+}) {
+  const c = capabilityVisualCopy[lang];
+  if (featureId === "task-constraints") {
+    const v = c.requirements;
+    const chips = [v.total, v.segment, v.window, v.deadline, v.priority, v.fixed];
+    return (
+      <svg className={className} viewBox="0 0 640 300" role="img" aria-label={v.aria}>
+        <Defs id="homeReq" />
+        {chips.map((label, index) => {
+          const y = 34 + index * 38;
+          const color = [blue, mint, violet, amber, red, gray][index];
+          return (
+            <g key={label}>
+              <rect x="26" y={y} width="164" height="28" rx="12" fill={surface} stroke={color} strokeWidth="1.5" />
+              <T x="108" y={y + 19} size="9.5" weight={850} fill={color} anchor="middle">{label}</T>
+              <path d={`M 190 ${y + 14} C 218 ${y + 14}, 220 142, 250 142`} fill="none" stroke={color} strokeWidth="1.5" opacity="0.65" markerEnd="url(#homeReqArrow)" />
+            </g>
+          );
+        })}
+        <rect x="252" y="94" width="150" height="96" rx="26" fill={blueLight} stroke={blue} strokeWidth="2" />
+        <T x="327" y="134" size="15" weight={900} fill={blue} anchor="middle">{v.activity}</T>
+        <T x="327" y="162" size="9.5" weight={800} fill={muted} anchor="middle">{v.composed}</T>
+        <Arrow x1={402} y1={142} x2={456} y2={142} color={blue} marker="homeReqArrow" dashed={false} width={2.5} />
+        <rect x="458" y="66" width="154" height="152" rx="24" fill={surface} stroke={blue} strokeWidth="1.8" />
+        <T x="535" y="96" size="10.5" weight={900} fill={blue} anchor="middle">{v.output}</T>
+        <rect x="482" y="122" width="106" height="20" rx="7" fill={violetLight} stroke={violet} strokeWidth="1.2" />
+        <T x="535" y="136" size="8.5" weight={800} fill={violet} anchor="middle">19:00–22:00</T>
+        <rect x="488" y="158" width="42" height="22" rx="7" fill={blue} />
+        <rect x="536" y="158" width="52" height="22" rx="7" fill={blue} opacity="0.82" />
+        <T x="509" y="173" size="8.5" weight={850} fill="white" anchor="middle">60</T>
+        <T x="562" y="173" size="8.5" weight={850} fill="white" anchor="middle">90</T>
+        <T x="320" y="270" size="10.5" weight={750} fill={muted} anchor="middle">{v.shortNote}</T>
+      </svg>
+    );
+  }
+  if (featureId === "recurring-generation") {
+    const v = c.recurring;
+    return (
+      <svg className={className} viewBox="0 0 640 300" role="img" aria-label={v.aria}>
+        <Defs id="homeRec" />
+        <rect x="32" y="94" width="150" height="86" rx="24" fill={mintLight} stroke={mint} strokeWidth="2" />
+        <T x="107" y="130" size="13" weight={900} fill={mint} anchor="middle">{v.source}</T>
+        <T x="107" y="156" size="9.5" weight={800} fill={muted} anchor="middle">{v.rule}</T>
+        {[0, 1, 2, 3].map((i) => {
+          const x = 264 + i * 76;
+          const skipped = i === 3;
+          return (
+            <g key={i}>
+              <path d={`M 182 137 C 218 137, 222 ${92 + i * 36}, ${x} ${92 + i * 36}`} fill="none" stroke={skipped ? gray : mint} strokeWidth="1.7" strokeDasharray={skipped ? "4 5" : undefined} opacity={skipped ? 0.5 : 0.78} markerEnd="url(#homeRecArrow)" />
+              <circle cx={x + 24} cy={92 + i * 36} r="17" fill={skipped ? "transparent" : mint} stroke={mint} strokeWidth="1.7" strokeDasharray={skipped ? "4 4" : undefined} opacity={skipped ? 0.55 : 1} />
+              <T x={x + 24} y={96 + i * 36} size="8.5" weight={900} fill={skipped ? muted : "white"} anchor="middle">{i % 2 === 0 ? v.tue : v.thu}</T>
+              {i < 3 ? <rect x={x + 6} y={118 + i * 36} width="36" height="10" rx="4" fill={blue} opacity="0.86" /> : null}
+            </g>
+          );
+        })}
+        <T x="404" y="46" size="10" weight={900} fill={mint} anchor="middle">{v.generated}</T>
+        <T x="500" y="238" size="9.5" weight={800} fill={subtle}>{v.skipped}</T>
+        <rect x="260" y="242" width="40" height="16" rx="6" fill={mint} />
+        <T x="308" y="255" size="9" weight={800} fill={muted}>{v.occurrence}</T>
+        <rect x="382" y="242" width="40" height="16" rx="6" fill={blue} />
+        <T x="430" y="255" size="9" weight={800} fill={muted}>{v.placed}</T>
+        <T x="320" y="284" size="10.5" weight={750} fill={muted} anchor="middle">{v.shortNote}</T>
+      </svg>
+    );
+  }
+  if (featureId === "time-placement") {
+    const v = c.placement;
+    return (
+      <svg className={className} viewBox="0 0 640 300" role="img" aria-label={v.aria}>
+        <Defs id="homePlace" />
+        <T x="34" y="42" size="10.5" weight={900} fill={subtle} letterSpacing={1.2}>{v.resource}</T>
+        <rect x="148" y="58" width="384" height="82" rx="20" fill={surface} stroke={line} strokeWidth="1.5" />
+        <T x="148" y="80" size="9" weight={700} fill={subtle}>18:00</T>
+        <T x="532" y="80" size="9" weight={700} fill={subtle} anchor="end">22:00</T>
+        <rect x="148" y="90" width="144" height="32" rx="8" fill="transparent" stroke={blue} strokeWidth="1.2" strokeDasharray="4 4" />
+        <T x="220" y="111" size="8.5" weight={850} fill={blue} anchor="middle">{v.open90}</T>
+        <rect x="292" y="90" width="48" height="32" fill={`url(#homePlaceHatch)`} stroke={gray} strokeWidth="1.2" />
+        <rect x="340" y="90" width="96" height="32" rx="8" fill={blue} />
+        <T x="388" y="111" size="9.5" weight={850} fill="white" anchor="middle">60</T>
+        <rect x="436" y="90" width="72" height="32" rx="8" fill={mint} />
+        <T x="472" y="111" size="9.5" weight={850} fill="white" anchor="middle">45</T>
+        <rect x="508" y="90" width="24" height="32" rx="6" fill="transparent" stroke={amber} strokeWidth="1.2" strokeDasharray="4 4" />
+        <T x="520" y="110" size="7" weight={850} fill={amber} anchor="middle">15</T>
+        <T x="340" y="132" size="8.5" weight={800} fill={muted} anchor="middle">{v.fixed}</T>
+        <rect x="34" y="166" width="190" height="54" rx="16" fill="color-mix(in srgb, var(--danger) 12%, var(--surface-1))" stroke={red} strokeWidth="1.6" />
+        <T x="129" y="188" size="10" weight={900} fill={red} anchor="middle">{v.unplaced}</T>
+        <T x="129" y="209" size="8.2" weight={800} fill={red} anchor="middle">{v.continuous}</T>
+        <rect x="256" y="166" width="180" height="54" rx="16" fill={surface} stroke={amber} strokeWidth="1.5" />
+        <T x="346" y="188" size="10" weight={900} fill={amber} anchor="middle">{v.fragments}</T>
+        <T x="346" y="209" size="8.2" weight={800} fill={muted} anchor="middle">{v.reason}</T>
+        <path d="M 224 193 C 236 193, 242 193, 254 193" fill="none" stroke={red} strokeWidth="1.8" strokeDasharray="4 4" markerEnd="url(#homePlaceArrow)" />
+        <T x="320" y="266" size="10.5" weight={750} fill={muted} anchor="middle">{v.shortNote}</T>
+      </svg>
+    );
+  }
+  if (featureId === "execution-lifecycle") {
+    const v = c.execution;
+    return (
+      <svg className={className} viewBox="0 0 640 300" role="img" aria-label={v.aria}>
+        <Defs id="homeExec" />
+        <T x="42" y="52" size="10.5" weight={900} fill={subtle} letterSpacing={1.2}>{v.facts}</T>
+        <rect x="64" y="76" width="360" height="30" rx="12" fill="transparent" stroke={blue} strokeWidth="1.6" strokeDasharray="6 5" />
+        <T x="244" y="68" size="9.5" weight={850} fill={blue} anchor="middle">{v.plan}</T>
+        <rect x="88" y="130" width="92" height="30" rx="9" fill={blue} />
+        <T x="134" y="150" size="9" weight={850} fill="white" anchor="middle">23</T>
+        <rect x="180" y="130" width="40" height="30" rx="9" fill={amberLight} stroke={amber} strokeWidth="1.5" />
+        <T x="200" y="150" size="8" weight={850} fill={amber} anchor="middle">{v.pause}</T>
+        <rect x="220" y="130" width="188" height="30" rx="9" fill={blue} />
+        <T x="314" y="150" size="9" weight={850} fill="white" anchor="middle">47</T>
+        <line x1="88" y1="176" x2="408" y2="176" stroke={line} strokeWidth="1.2" />
+        <T x="88" y="194" size="8.5" weight={700} fill={subtle}>19:12</T>
+        <T x="408" y="194" size="8.5" weight={700} fill={subtle} anchor="end">20:32</T>
+        <rect x="466" y="64" width="138" height="150" rx="22" fill={blueLight} stroke={blue} strokeWidth="1.7" />
+        <T x="535" y="94" size="9.5" weight={900} fill={blue} anchor="middle">{v.rule}</T>
+        <T x="535" y="126" size="9.5" weight={800} fill={muted} anchor="middle">{v.required}</T>
+        <T x="535" y="154" size="9" weight={850} fill={blue} anchor="middle">{v.counted}</T>
+        <T x="535" y="188" size="13" weight={950} fill={red} anchor="middle">{v.unmet}</T>
+        <path d="M 408 145 C 432 145, 438 128, 462 128" fill="none" stroke={blue} strokeWidth="1.8" markerEnd="url(#homeExecArrow)" />
+        <T x="320" y="270" size="10.5" weight={750} fill={muted} anchor="middle">{v.shortNote}</T>
+      </svg>
+    );
+  }
+  if (featureId === "replanning") {
+    const v = c.replanning;
+    return (
+      <svg className={className} viewBox="0 0 640 300" role="img" aria-label={v.aria}>
+        <Defs id="homeReplan" />
+        <rect x="228" y="20" width="184" height="38" rx="17" fill={amberLight} stroke={amber} strokeWidth="1.8" />
+        <T x="320" y="44" size="10" weight={900} fill={amber} anchor="middle">{v.change}</T>
+        {[0, 1].map((panel) => {
+          const x = 34 + panel * 310;
+          return (
+            <g key={panel}>
+              <T x={x + 10} y="88" size="10" weight={900} fill={subtle}>{panel === 0 ? v.before : v.after}</T>
+              <rect x={x} y="100" width="270" height="116" rx="20" fill={surface} stroke={line} strokeWidth="1.4" />
+              <rect x={x + 20} y="122" width="82" height="32" rx="10" fill={`url(#homeReplanHatch)`} stroke={gray} strokeWidth="1.2" />
+              <T x={x + 61} y="142" size="8.5" weight={850} fill={muted} anchor="middle">{v.finished}</T>
+              {panel === 0 ? (
+                <g>
+                  <rect x={x + 114} y="122" width="74" height="32" rx="10" fill={blue} />
+                  <rect x={x + 20} y="166" width="108" height="26" rx="9" fill={mint} opacity="0.88" />
+                  <rect x={x + 138} y="166" width="52" height="26" rx="9" fill={violet} opacity="0.88" />
+                </g>
+              ) : (
+                <g>
+                  <rect x={x + 114} y="122" width="54" height="32" rx="10" fill={`url(#homeReplanHatch)`} stroke={amber} strokeWidth="1.5" />
+                  <rect x={x + 20} y="166" width="82" height="26" rx="9" fill={blue} opacity="0.92" />
+                  <rect x={x + 112} y="166" width="64" height="26" rx="9" fill={mint} opacity="0.9" />
+                  <rect x={x + 188} y="166" width="44" height="26" rx="9" fill="color-mix(in srgb, var(--danger) 14%, transparent)" stroke={red} strokeWidth="1.4" />
+                </g>
+              )}
+            </g>
+          );
+        })}
+        <path d="M 412 42 C 480 46, 552 62, 552 96" fill="none" stroke={amber} strokeWidth="2" strokeDasharray="5 5" markerEnd="url(#homeReplanArrow)" />
+        <rect x="188" y="236" width="264" height="38" rx="17" fill="color-mix(in srgb, var(--danger) 10%, var(--surface-1))" stroke={red} strokeWidth="1.4" />
+        <T x="320" y="260" size="10.5" weight={850} fill={red} anchor="middle">{v.decision}</T>
+      </svg>
+    );
+  }
+  const v = c.backend;
+  return (
+    <svg className={className} viewBox="0 0 640 300" role="img" aria-label={v.aria}>
+      <Defs id="homeBackend" />
+      {[v.declarations, v.facts, v.changes].map((label, index) => {
+        const y = 54 + index * 62;
+        const color = [blue, mint, amber][index];
+        return (
+          <g key={label}>
+            <rect x="30" y={y} width="132" height="38" rx="14" fill={surface} stroke={color} strokeWidth="1.5" />
+            <T x="96" y={y + 24} size="9.5" weight={850} fill={color} anchor="middle">{label}</T>
+            <Arrow x1={162} y1={y + 19} x2={238} y2={140} color={color} marker="homeBackendArrow" width={1.7} />
+          </g>
+        );
+      })}
+      <rect x="240" y="70" width="142" height="142" rx="28" fill={blueLight} stroke={blue} strokeWidth="2" />
+      <T x="311" y="116" size="18" weight={950} fill={blue} anchor="middle">Core</T>
+      <T x="311" y="148" size="9.5" weight={850} fill={blue} anchor="middle">{v.materialize}</T>
+      <T x="311" y="172" size="9.5" weight={850} fill={blue} anchor="middle">{v.resolve}</T>
+      <T x="311" y="196" size="9.5" weight={850} fill={blue} anchor="middle">{v.derive}</T>
+      <rect x="430" y="64" width="156" height="52" rx="17" fill={blueLight} stroke={blue} strokeWidth="1.5" />
+      <T x="508" y="95" size="10.5" weight={900} fill={blue} anchor="middle">{v.effective}</T>
+      <rect x="430" y="134" width="156" height="52" rx="17" fill={mintLight} stroke={mint} strokeWidth="1.5" />
+      <T x="508" y="165" size="10.5" weight={900} fill={mint} anchor="middle">{v.readModel}</T>
+      <Arrow x1={382} y1={126} x2={430} y2={92} color={blue} marker="homeBackendArrow" dashed={false} width={2.2} />
+      <Arrow x1={382} y1={160} x2={430} y2={160} color={mint} marker="homeBackendArrow" dashed={false} width={2.2} />
+      {["web", "native", "API"].map((label, index) => {
+        const x = 438 + index * 62;
+        return (
+          <g key={label}>
+            <path d={`M 508 186 C 508 214, ${x} 210, ${x} 228`} fill="none" stroke={line} strokeWidth="1.4" markerEnd="url(#homeBackendArrow)" />
+            <rect x={x - 25} y="228" width="50" height="28" rx="11" fill={surface} stroke={line} strokeWidth="1.1" />
+            <T x={x} y="247" size="8.5" weight={800} fill={muted} anchor="middle">{label}</T>
+          </g>
+        );
+      })}
+      <path d="M 562 256 H 22 V 197 H 28" fill="none" stroke={amber} strokeWidth="2" strokeDasharray="6 5" markerEnd="url(#homeBackendArrow)" />
+      <T x="322" y="284" size="8.5" weight={850} fill={amber} anchor="middle">{v.commandInput}</T>
+    </svg>
+  );
+}
+
+type CapabilityFeatureId = "task-constraints" | "recurring-generation" | "time-placement" | "execution-lifecycle" | "replanning" | "api-clients";
+type CapabilityVisualComponent = (props: { lang: PublicExplanationLocale; className?: string }) => React.ReactElement;
+
+const FULL_CAPABILITY_VISUALS: Record<CapabilityFeatureId, CapabilityVisualComponent> = {
+  "task-constraints": RequirementsConstraintsVisual,
+  "recurring-generation": RecurringGenerationVisual,
+  "time-placement": TimePlacementVisual,
+  "execution-lifecycle": ExecutionCompletionVisual,
+  replanning: ReplanningDecisionVisual,
+  "api-clients": BackendApiVisual,
+};
+
+const COMPACT_CAPABILITY_VISUALS: Record<CapabilityFeatureId, CapabilityVisualComponent> = {
+  "task-constraints": RequirementsConstraintsCompact,
+  "recurring-generation": RecurringGenerationCompact,
+  "time-placement": TimePlacementCompact,
+  "execution-lifecycle": ExecutionCompletionCompact,
+  replanning: ReplanningDecisionCompact,
+  "api-clients": BackendApiCompact,
+};
+
+export function FeatureCapabilityVisual({ featureId, lang, variant = "full", className = "" }: {
+  featureId: CapabilityFeatureId;
   lang: PublicExplanationLocale;
   variant?: "full" | "compact";
   className?: string;
 }) {
-  if (variant === "compact") {
-    if (featureId === "task-constraints") return <RequirementsConstraintsCompact lang={lang} className={className} />;
-    if (featureId === "recurring-generation") return <RecurringGenerationCompact lang={lang} className={className} />;
-    if (featureId === "time-placement") return <TimePlacementCompact lang={lang} className={className} />;
-    if (featureId === "execution-lifecycle") return <ExecutionCompletionCompact lang={lang} className={className} />;
-    if (featureId === "replanning") return <ReplanningDecisionCompact lang={lang} className={className} />;
-    return <BackendApiCompact lang={lang} className={className} />;
-  }
-  if (featureId === "task-constraints") return <RequirementsConstraintsVisual lang={lang} className={className} />;
-  if (featureId === "recurring-generation") return <RecurringGenerationVisual lang={lang} className={className} />;
-  if (featureId === "time-placement") return <TimePlacementVisual lang={lang} className={className} />;
-  if (featureId === "execution-lifecycle") return <ExecutionCompletionVisual lang={lang} className={className} />;
-  if (featureId === "replanning") return <ReplanningDecisionVisual lang={lang} className={className} />;
-  return <BackendApiVisual lang={lang} className={className} />;
+  const Component = (variant === "compact" ? COMPACT_CAPABILITY_VISUALS : FULL_CAPABILITY_VISUALS)[featureId];
+  return <Component lang={lang} className={className} />;
 }

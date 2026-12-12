@@ -249,7 +249,7 @@ export const productDocsCopy: Record<ProductDocsLocale, ProductDocsCopy> = {
         summary:
           "Tastile resolves where executable work can exist inside windows and around protected time. Empty space can mean rest, freedom, or unused capacity.",
         sampleCue:
-          "Report sessions fit inside weekday evening windows. Sleep, commute, and work remain structural boundaries rather than gaps to consume.",
+          "A fixed call splits one evening into 90 and 120 minute openings. Meal prep and laundry fit into the 120 minute opening, but the remaining 90-minute and 15-minute fragments cannot hold one continuous 105-minute deep clean.",
         declared: ["Required duration and completion shape", "Usable windows and fixed commitments", "Priority and deadline"],
         systemDoes: ["Creates or projects placements from occurrences", "Keeps movable placements distinct from fixed or protected time", "Exposes capacity limits when no valid placement exists"],
         humanChooses: ["Whether empty time should remain empty", "Which requirement wins when capacity is insufficient", "Manual placement or detachment where the client exposes it"],
@@ -480,7 +480,7 @@ export const productDocsCopy: Record<ProductDocsLocale, ProductDocsCopy> = {
         question: "生活を埋め尽くさずに要求を時間へ置くには",
         title: "配置はカレンダー装飾を超えた解決結果です。",
         summary: "Tastileは利用可能時間と保護時間の関係から、実行可能な仕事をどこへ置けるかを解決します。空白は休息・自由・未使用容量を意味しえます。",
-        sampleCue: "レポートは平日夜の利用可能時間に入ります。睡眠・通勤・勤務は埋めるべき隙間にせず、構造上の境界として扱います。",
+        sampleCue: "固定の通話が夜の空きを90分と120分に分けます。夕食準備と洗濯は120分側へ入りますが、残った90分+15分の断片には連続105分の大掃除が入りません。",
         declared: ["必要な時間と完了の形", "利用可能時間と固定予定", "優先度と期限"],
         systemDoes: ["発生から配置を作成または投影する", "可動な配置と固定・保護時間を区別する", "有効な配置がない場合は容量限界を示す"],
         humanChooses: ["空白を空白のまま残すか", "容量不足時にどの要求を優先するか", "クライアントが許す範囲での手動配置や自動調整からの切り離し"],
