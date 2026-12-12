@@ -32,35 +32,35 @@ The public product documentation is static content served without requiring sign
 
 Tastile is not represented here as unrestricted general availability or as a currently purchasable product. Sign-up can be constrained by invitation or capacity policy; billing, distribution, and general-availability claims require separate verification.
 
-## Development
-
-Prerequisites: Bun 1.4.2 or newer. Secret values are managed through Infisical; do not create a local `.env` file.
-
-```bash
-bun install
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000). For production API smoke tests, use `bun run dev:prod` and read [`docs/dev-prod-api-switch.md`](docs/dev-prod-api-switch.md).
-
-Fast validation:
-
-```bash
-bun run check
-```
-
-Release-level validation:
-
-```bash
-bun run check:release
-```
-
-Regenerate product visual assets:
-
-```bash
-bun run assets:generate
-```
-
-## Repository contract
-
-Read [`AGENTS.md`](AGENTS.md) before changing architecture or domain code. This repository is the Web thin client: business rules belong to `tastile-core`, and client state changes follow the command/event/reducer path. Keep commits focused and do not introduce alternate state models that bypass that flow.
+## Development
+
+Prerequisites: Bun 1.4.2 or newer. Secret values are managed through Infisical; do not create a local `.env` file.
+
+```bash
+bun install
+bun dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). For production API smoke tests, use `bun run dev:prod` and read [`docs/dev-prod-api-switch.md`](docs/dev-prod-api-switch.md).
+
+Fast validation:
+
+```bash
+bun run check
+```
+
+Release-level validation:
+
+```bash
+bun run check:release
+```
+
+Regenerate product visual assets:
+
+```bash
+bun run assets:generate
+```
+
+## Repository contract
+
+Read [`AGENTS.md`](AGENTS.md) before changing architecture or domain code. This repository is the Web thin client: business rules belong to `tastile-core`, and client state changes follow the command/event/reducer path. Keep commits focused and do not introduce alternate state models that bypass that flow.
