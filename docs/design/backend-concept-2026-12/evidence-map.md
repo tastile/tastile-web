@@ -1,99 +1,105 @@
-# Backend concept v2: 意味論・入力・視覚変数の根拠
+# Explanation units: Core意味論・入力・参照比較の根拠
 
-この文書は、現在の代表図 `concept-overview-v2` と能力図 `execution-adjustment-v2` が、どのCore意味論と入力データに対応するかを示す。図は公開説明のための視覚資料であり、Coreの新しい仕様、solver性能、顧客実績を証明するものではない。
+この文書は、`explanation-units.html` にある代表説明と実行能力説明が、何を説明し、どこまでをCoreの根拠として扱うかを示す。対象読者は、公開説明の妥当性をレビューする人である。
 
-## 1. 使った公開派生シナリオ
+## 1. 説明単位と問い
 
-図の生活ケースは [`docs/product-public-model.md`](../../product-public-model.md) に基づく specification-shaped example である。実顧客データではない。
-
-- report: 合計240分、1区画45〜90分、期限は金曜23:59、高優先度
-- language: 火曜・木曜07:10から30分
-- bank/admin: 45分、土曜12:00まで、低優先度
-- 平日の作業可能帯: 19:00〜22:00
-- 初期配置: 水曜60分、木曜90分、金曜90分
-- 木曜の実行: 19:12開始、19:35暂停、19:45再開、20:32終了。経過80分、稼働70分
-- 金曜の残要求: 110分。60分+50分へ再構成する
-- 土曜の固定所用: 09:00〜11:30。残り30分では45分のbank/adminを置けない
-
-このケースを選んだのは、単発レポートだけでなく、反復生成・固定時間・容量不足・実行後調整を一つの生活構造として扱えるからである。
-
-## 2. 視覚変数と意味の対応
-
-| 視覚変数 | 意味 | 図での使用 |
+| 説明単位 | 問い | 答えるべき意味 |
 | --- | --- | --- |
-| 色相 | 対象の同一性 | report=青、language=緑、bank/admin=黄。状態色として青を使い回さない |
-| 明度・彩度 | 宣言と配置の状態 | 薄いfill=declared、濃いfill=placedまたはfact |
-| pattern | 固定・不足・繰り越しなどの特殊状態 | 灰hatch=fixed/pause、赤hatch=shortage、青hatch=carried quantity |
-| 水平長 | 分数 | 各図内で同一の minute scale。conceptは1.5px/min、executionは4px/min |
-| 枠内位置 | 時刻 | 曜日枠内で19:00、07:10、09:00などの位置を比例配置する |
-| 包含・bracket | 量の構成 | `90=70+20`、`50=30+20`、`110=60+50` をbracketで表す |
-| 接続線 | 生成または繰り越し | declared quantityからplacementへ、carried20からfutureへ向かう |
-| axis break | 省略された時間 | Fri 22:00とFri 23:59の間は比例尺で描かず、二重斜線で断絶を示す |
-| row分離 | 不変条件 | plan、fact、quantity、futureを分け、観測済みfactを移動しない |
+| 代表説明 | 金曜までに4時間のレポート、火木朝の語学、土曜午前の用事がある。利用者は何を入れ、Tastileは何を返すか。 | 利用者は最終予定ではなく必要量・期限・反復・使える時間帯・固定時間を宣言する。Coreは発生と配置を解決し、配置だけでなく保護時間と置けない理由も返す。 |
+| 実行能力説明 | 90分の予定を70分しか実行できなかった。Tastileは事実をどう残し、何を自動で決めないか。 | 実行の開始・中断・再開・終了は事実として保持される。Coreは実働量と完了条件の差を導出するが、不足の意味や翌日への扱いを推測しない。 |
 
-文字は対象名、曜日、時刻、分数、状態を特定する短いラベルに限定している。API schema、長い説明、検証証跡は図へ入れず、この文書とCore docsへ置く。
+どちらも画像に加え、見出し、問い、視覚、局所注釈、結果の意味を一つの閲覧単位として作った。説明文章は、図だけでは確定できない条件と判断境界を担う。この分担が今回の中心である。
 
-## 3. concept-overview-v2 の対応
+## 2. 使った例とその地位
 
-### report
+代表説明の統合例は `docs/product-public-model.md` から派生した合成fixtureである。
 
-宣言側の青い棒は総量240分を表し、内部の60/90/90は生成後の配置へ対応する量の分割である。配置側では、Wed60、Thu90、Fri90が同じ色と同じminute scaleで evening window 内に置かれる。期限はFri 23:59だが、作業可能帯は22:00までなので、その間はaxis breakで省略する。
+- report: 合計240分、1回45〜90分、期限 Fri 23:59、平日19:00–22:00を使える
+- language: 30分、火曜・木曜、07:10開始
+- bank/admin: 45分、期限 Sat 12:00、候補は土曜09:00–12:00
+- 固定・保護: 勤務、通勤、睡眠、既に決まった所用
+- reportの配置例: Wed60 / Thu90 / Fri90
+- 土曜の固定所用: 09:00–11:30、残り30分
 
-Core意味論では、これはSourceが要求量・条件・期間を持ち、Occurrence/Placementとして具体化される関係に対応する。図は初期配置を示し、solverが常に最適解を返すとは主張しない。
+`Wed60 / Thu90 / Fri90` は制約を満たす配置例であって、唯一解、最適解、実測solver出力ではない。図内と本文の両方にその旨を置いた。ここで主張するのは変換関係である。最適性ではない。優先度は同じ時間資源を争う候補の処理順を決めるが、この例のreportとbank/adminは直接競合しないため、report配分やbank不可の原因として描いていない。
 
-### language
+実行能力説明は旧来の240分統合例から独立させた。`資料作成90分` を木曜19:00–20:30に配置し、19:12開始、19:35–19:45中断、20:32終了という合成イベントを使う。実働量は `23+47=70` で、完了条件90との差は20である。木曜20:32以降に空きがあっても、20分を自動で翌日へ足す根拠はCore仕様から示せないため、今回の図は自動繰越しを描かない。
 
-宣言側の2つの同形ブロックは、 Tue/Thu に反復する30分の要求を表す。配置側では07:00枠内で07:10にoffsetされた同形同色の30分blockが2回現れる。反復規則から複数のoccurrenceが生成されることを、形と反復位置で示している。API語彙は図へ入れない。
+## 3. Core意味論との対応
 
-### bank/admin
+対応は次の通りである。
 
-Sat 09:00〜12:00の枠内では、09:00〜11:30のfixed commitmentが150分を占有し、残りは30分である。下部の比較棒は45分要求をamber outlineで示し、利用可能な30分と不足する15分を同じminute scaleで並べる。黄色いplaced fillを使わないのは、30分だけが実際に配置されたと誤読させないためである。
+| 図の要素 | Core意味論 | 根拠と提供状態の区別 |
+| --- | --- | --- |
+| 宣言が具体の発生になる | SourceTileは必要時間、生成、配置window、分割、priorityを持ち、具体の時間区間を直接持たない。 | `tastile-core/v1/00-glossary.md`、`v1/02-core-entities.md` の仕様。T06 evidenceではexplicit windowを持つ30分sourceが30分occurrenceとplacementになる入出力を確認済み。図の反復例そのものは実測ではない。 |
+| 総量の分割と配置 | TimeRequirementはrequiredとpreferredを分け、配置・分割・候補比較へ使う。 | `tastile-core/v1/13-completion.md` の仕様。240分の配分は仕様形の例であり、solver実測や最適性証明ではない。 |
+| 優先度 | 配置候補は `priority DESC, source_tile_id ASC` で処理する。 | `tastile-core/v1/09-nesting-and-flow.md`、`v1/10-invariants.md`、AT-149/150の仕様・受入条件。図では競合しない例なので、因果を効果として見せていない。 |
+| 固定・保護時間 | fixed/busy spanと保護対象は自動配置で静かに置き換えない。 | `v1/09-nesting-and-flow.md`、`v1/10-invariants.md` の仕様。利用者が変更・固定した配置の保護は仕様上の境界として説明し、UI提供済みとは主張しない。 |
+| 置けない理由 | 未配置理由を暗黙の失踪ではなく明示する。 | `v1/09` のplacement failureと`v1/10` §19。図ではrequired45・available30・shortage15を同じ尺度で示し、failure enumやschemaは本文へ残さない。 |
+| 実行の事実 | Execution開始時にPlacementから解決された意味をBasisへ固定し、開始・中断・再開・終了を実行履歴として保持する。 | `v1/13-completion.md`、T08 evidence。T08ではstart/pause/resume/finish/reloadが検証され、finish後の状態遷移を確認済み。図の合成時刻は実測値ではない。 |
+| 完了評価 | ACTIVE_SEGMENTの合計をrequiredと比較し、CompletionResultを導出する。 | `v1/13-completion.md`。図では時刻laneと量laneを分け、70+20=90を算術として示す。 |
+| 完了後の不変性 | finished executionを持つPlacementはread-onlyであり、mutationを拒否する。 | `v1/10-invariants.md` §16–19。図ではplan/fact/evaluationを分離し、終了済みの事実を動かさない。 |
+| 判断がCoreへ戻る | 利用者の判断は新しい宣言・変更として扱い、未来の未確定部分を再評価する。 | `v1/04-change-set.md`、`v1/07-resolution.md`、`v1/09` の仕様境界。不足20分を自動繰越しする実測根拠とは扱わない。 |
 
-Core意味論では、required duration が available duration を超えた場合に未配置として扱う関係に対応する。図は配置不能の理由を視覚化するが、失敗理由enumやJSON schemaは図へ入れず、Core API docsへ残す。
+## 4. 視覚変数と言語補助の分担
 
-## 4. execution-adjustment-v2 の対応
+分担は次の通りである。
 
-### plan / fact / quantity / future
+| 視覚変数 | 意味 |
+| --- | --- |
+| 色相 | 宣言の同一性。report=青、language=緑、bank/admin=黄。 |
+| 明度と塗り | 宣言、配置、観測事実の状態差。 |
+| 水平長 | 分数。各図内で同じminute scaleを使う。 |
+| 枠内位置 | 曜日と時刻。 |
+| hatch | fixed、pause、不足などの特殊状態。 |
+| 接続線 | 宣言から生成・配置への対応、または不可理由への対応。 |
+| lane分離 | plan、fact、evaluationを混ぜないこと。 |
+| bracket | required90に対するactive70とunmet20の量関係。 |
 
-- plan行: ThuとFriに同じ90分の配置があった
-- fact行: Thuは19:12〜19:35の23分、10分のpause、19:45〜20:32の47分を観測した。`23+47=70`
-- quantity lane: 時刻位置から独立した作業量として `70+20=90` を示し、未実行20を分離する
-- future行: 金曜の元の90に未実行20が加わり、全体110分となる。再構成後は `60+50` であり、50の内側は `30+20` である
+短い言語補助は、図だけでは決まらない条件と限界を示す。具体的には、fixture性、配置例の非唯一性、優先度の作用範囲、利用者へ残る判断、自動繰越しを主張しないことを局所注釈または本文へ置いた。API enum、schema、検証ログは図へ入れず、この文書とCore docsへ分離する。
 
-この構図は、実行済みの事実を改ざんせず、未実行部分だけを未来へ繰り越すCoreの境界を示す。観測済みのpauseや終了時刻は移動しない。carried20は量なので、Thuの時間frameから外したquantity laneに置いている。
+## 5. 参照ページとの実物比較
 
-### 検証済みevidenceとの関係
+比較対象は4系統である。
 
-T08 evidenceでは、Core上でstart / pause / resume / finish / reloadの実行ライフサイクルが検証され、pause/resume/reloadで実行IDが変わらず、finish後に `state=2`、`finish_kind=0` となった。この検証結果は、planとexecution factを分離して記録できるCore実装が存在する裏付けである。図中の合成時刻そのものをsolver実測として扱うものではない。
+研究用に参照ページの実物画像・HTMLを `.tmp/backend-visual-references/` へ一時取得して比較した。比較は形だけでなく、説明順と情報量も対象にした。第三者素材はgit管理せず、公開図へ複写していない。
 
-参照: `tastile-core/docs/evidence/2026-11-13-t08-fresh-db/head-7e22029/README.md`
+| 参照 | 実物の説明順序と情報量 | 借用した原理 | Tastileへ置換したもの | 採用しなかったもの |
+| --- | --- | --- | --- | --- |
+| OR-Tools Job Shop | 問題、データ表、解のGantt図の順で、図が解そのものを担う。情報密度は高い。 | 色・位置・長さを解の検証に使い、分数を同じ尺度で比較する。 | report分割、bankの45対30、実行の70対20。 | machine/job構造、solver性能や最適性の主張。 |
+| Temporal EDA / Saga | 概念説明からイベントや処理の因果図へ進み、行や色で責務を分ける。文章量は概念ごとに伴う。 | plan/fact/evaluationを分け、事実を保ったまま派生評価を見せる。 | 実行laneの分離と判断境界。 | replay、Saga、分散システム保証の借用。 |
+| Inngest durable execution | プロダクト文脈、コード/ステップ、作用の説明を組み合わせ、primitiveを分解する。 | 宣言、発生、配置、実行、評価を独立した意味として分解する。 | Coreの処理段階。 | コード記法やstep retry semantics。 |
+| Timefold constraint optimization / explainability | 制約、解、説明可能性を利用者の問題へ接続する。ページ全体は文章量が多い。 | 置けない理由を量の比較として示し、単なる空白にしない。 | bank/adminの不足15。 | score体系や最適化エンジン同等性の主張。 |
 
-T06 evidenceでは、explicit windowを持つ30分のsourceが30分のoccurrenceとplacementになる入出力が確認されている。この検証結果は、宣言から時間区間が具体化されるCore入出力の裏付けである。languageの反復例そのものをsolver実測として扱うものではない。
+比較結果、Tastileの説明単位は参照ページ全体より情報量を絞り、README抜粋サイズの `問い→視覚→意味→限界` にした。OR-Toolsのように図へ全データ表を写さず、Temporal/Inngestのように処理の因果を分け、Timefoldのように不可理由を具体的量で示す構成を採用した。
 
-参照: `tastile-core/docs/evidence/2026-11-13-t06-e2e/rerun-1656e47/run-02/04-explicit-source-detail.json`
+## 6. 独立批評と修正結果
 
-## 5. 参照作品との実物比較
+批評は三段階だった。
 
-| 参照 | 実物から借りた原理 | v2での置換 | 混ぜないもの |
-| --- | --- | --- | --- |
-| [OR-Tools Job Shop](https://developers.google.com/optimization/scheduling/job_shop) | 色・位置・長さが解そのものを担う。連続した時間尺度で区間を比較する | report、language、bankの分数を同一minute scaleで描き、量の保存と不足を長さで示す | OR-Toolsのmachine/job構造、solverアルゴリズム、最適化性能の主張 |
-| [Temporal EDA / Saga](https://temporal.io/product) / [Saga pattern](https://docs.temporal.io/design-patterns/saga-pattern) | 現象・イベント・処理・補償を行や色で分け、対応関係を追えるようにする | plan/fact/quantity/futureを分離し、factを保ったままfutureだけを再構成する | Temporalのreplay、耐障害性、SAGAそのものをTastileが提供するという主張 |
-| [Inngest durable execution / steps](https://www.inngest.com/platform/durable-execution) | 組合せ可能なprimitiveと作用を分解して説明する | generation、期限、反復、分割、実行記録を独立した視覚変数へ分解する | Inngestのコード記法、step retry semantics、そのままのUI表現 |
-| [Timefold constraint optimization / explainability](https://timefold.ai/constraint-optimization) | 制約、解、解けない理由を利用者の問題へ接続する | bank/adminのrequired45、available30、shortage15を同じ尺度で示す | Timefoldのscore体系、制約最適化エンジンの同等性主張 |
+独立批評は実装者とは別のtesting agentが、実ブラウザで `explanation-units.html` を開いて行った。無関係な人間レビューではないため、採用証明にせず、人間レビュー用の独立観察として扱う。
 
-研究用に参照画像とHTMLを `.tmp/backend-visual-references/` へ一時取得し、実寸で比較した。第三者素材はgit管理対象にせず、公開図へ複写していない。
+初回 Pass A では、宣言→Core配置と実行後の判断返却は読めた一方、report配分の選択理由、優先度の因果、実行イベントの入力元、判断後の還流が不足すると指摘された。これを受け、配置例の非唯一性、優先度の作用範囲、clientイベント、判断が新しい宣言・変更として戻る境界、保護された配置の扱いを局所注釈と本文へ追加した。
 
-## 6. 独立批評の証拠
+Pass B ではbank接続線がfixed区間に重なるmajorが残ったため、線を比較棒の下側へ迂回させた。最終確認では blocker / major は残らず、「人間レビューへ提出できる」と判定された。詳細と抜粋は `reviews/explanation-units-review.md` に記録した。
 
-- [初回批評](reviews/relation-visual-review-initial.md): 色規則と数量包含を公開 blocker、接続追跡・時間省略・bank誤読などをmajorとして指摘
-- [最終批評](reviews/relation-visual-review-final.md): blockerとmajorの解消を確認し、「全体として採用。公開 blocker は残っていません。major 残存なし。悪化なし。」と判定
+## 7. 残る限界
 
-最終批評でも minor は残る。縮小時のreport接続線の密集、bank比較棒のouter grouping、future側 `90` bracketの欠如、図ごとの30分尺の違い、診断版が完全な非文字診断ではないことである。これらは採用後の次回修正候補であり、既存Passを根拠に採用したわけではない。
+未解決点も残る。
 
-## 7. 再現方法
+- `Wed60 / Thu90 / Fri90` は制約を満たす一例であり、Coreの最適化方針や実測性能を説明しない。
+- この統合例ではreportとbank/adminが直接競合しないため、priorityの効果は因果デモではなく語義説明に留まる。
+- `ACTIVE_SEGMENT` はCore用語との対応のため括弧内に残っている。公開本文化では平易な語へ置き換える余地がある。
+- 利用者判断がCoreへ戻るループは本文で説明し、図上の還流線にはしていない。
+- T06/T08はCore機構の存在と入出力の裏付けだが、合成fixtureの数値そのものやsolver性能の実測ではない。この区別を残す。
+
+## 8. 再現方法
+
+再現は1コマンドである。
 
 ```bash
-bun docs/design/backend-concept-2026-12/src/render-relation-visuals.mjs
+bun docs/design/backend-concept-2026-12/src/render-explanation-units.mjs
 ```
 
-実行すると4組のSVG/PNGを `out/` へ生成する。編集可能な正本は `src/render-relation-visuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
+`out/explanation-units.html`、2つの説明単位画像、全ページ画像を再生成する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
