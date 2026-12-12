@@ -28,7 +28,7 @@
 | [D2](candidates/concept-d2-execution-spiral.png) / [D3](candidates/concept-d3-execution-spiral.png) | 実行から再配置への時間螺旋 | 独立レビューで方向性が支持されたが、中断表示、移動元と移動先の接続、人の選択肢の分離に欠陥が残った。 |
 | [D4 — Execution Spiral](candidates/concept-d4-execution-spiral.png) | 現在の行動と、実績を受けた未来の調整 | 旧採用方向。review `6293525227` により不採用。暗い同心円と注釈が、従来の言語依存の模式図を再発させた。 |
 
-比較対象の既存画像は [`public/assets/product/product-usecase.png`](../../../public/assets/product/product-usecase.png) である。読み込めば製品仕組みは分かるが、初見ではカレンダーと右側カードが先に入り、独立した視覚作品ではなく説明資料として扱う。
+比較対象の旧README画像は [`reference-study/materials/product-usecase.png`](reference-study/materials/product-usecase.png) として研究資料内に保持している。読み込めば製品仕組みは分かるが、初見ではカレンダーと右側カードが先に入り、独立した視覚作品ではなく説明資料として扱う。
 
 ## 参考作品から借りた表現原理
 

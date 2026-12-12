@@ -1,49 +1,90 @@
-# Tastile
+# tastile-web
 
-Tastile is an execution-control system for everyday life. You declare intentions, requirements, time constraints, and what actually happened; Tastile resolves them into executable time structure, keeps current execution visible, and adjusts future placements when reality diverges.
+Browser-based companion for the Tastile execution-control system.
 
-It is not a task-list or calendar replacement. A calendar is only one view of the resolved time structure. Tastile's product boundary is the connection between life requirements, protected time, observed execution, remaining capacity, and the trade-offs a person still has to choose.
+This repository is a thin frontend client for the Tastile execution-control system. The source of truth for the broader system is `tastile-core` (backend API). `tastile-web` provides a browser/PWA interface for task I/O, notifications, and project management, plus web surfaces such as billing and dashboard access.
 
-![Synthetic life fixture: a course report requiring four total hours is resolved across weekday evening windows while work, commute, language practice, and sleep remain protected. A Thursday execution starts late, pauses, resumes, and finishes; remaining report work moves inside future windows, while low-priority errands surface a capacity conflict before Saturday noon.](public/assets/product/product-usecase.png)
+## Repository Goals
 
-The image is a synthetic public fixture grounded in the v1 contract and current client evidence. It is not a production account screenshot, customer data, measured solver output, or a promise that every planning primitive is editable in every client.
+- Keep the web client aligned with Tastile's command/event/reducer architecture
+- Make the repository reproducible for a fresh clone without tribal knowledge
+- Maintain a clear quality gate for contributors before code is merged or deployed
+- Keep the public download route pointed at the current desktop installer manifest
 
-## Main capabilities
+## Tech Stack
 
-- Declare life requirements with duration, completion shape, deadline, priority, recurrence, time windows, and fixed commitments.
-- Generate occurrences from recurring sources without manually copying future instances.
-- Resolve executable placements inside usable capacity while protecting work, commute, sleep, and other fixed structure.
-- Record execution as observed facts — start, pause, resume, finish — instead of overwriting the plan.
-- Adjust future movable placements when reality changes, and expose blocked or insufficient capacity instead of pretending everything fits.
-- Keep the human/system boundary explicit: Tastile resolves structure; people choose priority trade-offs, deferral, shortening, and replacement.
+- Next.js 16 App Router
+- React 19
+- TypeScript
+- Better Auth (account auth) + tastile-core API (root `architecture/` が platform の正本)
+- Vitest
+- Playwright
+- Tailwind CSS v4
 
-Client and API exposure are intentionally bounded. In particular, pause and resume are part of the v1 API contract but are not described as generally operable Web controls today. Availability, verification evidence, and distribution boundaries are documented instead of inferred from schema names.
+## Project Layout
 
-## Public documentation and usage conditions
+```text
+src/
+  app/          Next.js routes and API handlers
+  components/   Reusable UI
+  lib/
+    core/       Commands, events, reducers, validation
+    domain/     Domain types
+    hooks/      Execution engine integration
+    storage/    tastile-core API persistence
+scripts/        Repository automation
+e2e/            Playwright coverage
+```
 
-- Product documentation: `/docs`
-- Public synthetic life scenario: `/docs/sample`
-- Implementation and availability matrix: `/docs/availability`
-- API reference: `/docs/api` when the application service is running
-- Product model and scenario source: [`docs/product-public-model.md`](docs/product-public-model.md)
-- Visual asset source and review criteria: [`public/assets/product/README.md`](public/assets/product/README.md)
+## Prerequisites
 
-The public product documentation is static content served without requiring sign-in, Core API availability, or a database connection. The authenticated application, its routes, data model, invite or capacity policy, and existing client surfaces remain separate and are not reduced by the public documentation layer.
+- Node.js 24.0.0 or newer
+- Bun 1.4.2 or newer
 
-Tastile is not represented here as unrestricted general availability or as a currently purchasable product. Sign-up can be constrained by invitation or capacity policy; billing, distribution, and general-availability claims require separate verification.
 
-## Development
+## Environment
 
-Prerequisites: Bun 1.4.2 or newer. Secret values are managed through Infisical; do not create a local `.env` file.
+Secret values are stored only in the self-hosted Infisical project configured in
+`.infisical.json`. Sign in once with `infisical login`; `bun dev`, `bun run dev:staging`,
+and `bun run dev:prod` fetch the selected environment's `/tastile/web` secrets at startup.
+If Infisical authentication or retrieval fails, the command exits without starting Next.js.
+Do not create a local `.env` file. To recover a local environment file for a tool that
+requires one, run `../scripts/restore-infisical-env.ps1 -Repository web -Environment
+<development|staging|production>` from this directory, then remove the generated file when
+finished. `.env.example` contains only the blank key schema and is regenerated by that helper.
+
+Desktop download and versioning are resolved from the public installer manifest by default
+
+- `TASTILE_DESKTOP_MANIFEST_URL` optionally overrides the manifest URL
+- `NEXT_PUBLIC_TASTILE_DESKTOP_VERSION` and `TASTILE_DESKTOP_VERSION` are kept only for compatibility
+
+## Installation
 
 ```bash
 bun install
+```
+
+## Development
+
+Run the app locally:
+
+```bash
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). For production API smoke tests, use `bun run dev:prod` and read [`docs/dev-prod-api-switch.md`](docs/dev-prod-api-switch.md).
+Open [http://localhost:3000](http://localhost:3000).
 
-Fast validation:
+### Pointing dev at the production API
+
+To smoke-test the dev server against the public prod API (`https://api.tastile.app`)
+without a separate deployment, run `bun run dev:prod` or edit the canonical
+the API endpoint for the process started by Infisical.
+See [`docs/dev-prod-api-switch.md`](./docs/dev-prod-api-switch.md) for the
+variables, auth caveats, and troubleshooting.
+
+## Quality Gates
+
+Fast local validation:
 
 ```bash
 bun run check
@@ -55,12 +96,45 @@ Release-level validation:
 bun run check:release
 ```
 
-Regenerate product visual assets:
+This runs:
+
+- ESLint
+- TypeScript type checking
+- Vitest unit tests
+- Production build
+
+Run browser coverage separately:
 
 ```bash
-bun run assets:generate
+bun run test:e2e
 ```
 
-## Repository contract
+## Contribution Expectations
 
-Read [`AGENTS.md`](AGENTS.md) before changing architecture or domain code. This repository is the Web thin client: business rules belong to `tastile-core`, and client state changes follow the command/event/reducer path. Keep commits focused and do not introduce alternate state models that bypass that flow.
+- Read `AGENTS.md` before changing domain or architecture code
+- Prefer focused commits
+- Do not introduce alternate state models that bypass the command/event/reducer flow
+- Keep `/dashboard` as the main authenticated web surface unless there is a clear product reason otherwise
+- Run `bun run check` before opening a PR
+
+## Current Constraints
+
+- Some architecture alignment work is still in progress; active hardening items are tracked as GitHub Issues (durable work state, ADR-0009)
+- The web app uses tastile-core API for execution
+
+## Deployment
+
+Cloud deployment is currently **stopped** — the project runs local-first
+per the root HARNESS §6 decision (2026-11-14). The formal-release target
+is **not AWS**: ADR-0025 adopts a self-hosted Ubuntu VM + Docker Compose
+stack behind Caddy + Cloudflare Tunnel (zero additional cloud cost),
+which supersedes the earlier Cloud Run direction (ADR-0014 lives only on
+a stale release line). See `AGENTS.md` and the root ADRs for the
+canonical platform decision.
+
+When cloud deployment resumes, the minimum pre-deploy checklist is:
+
+```bash
+bun run check:release
+bun run test:e2e
+```

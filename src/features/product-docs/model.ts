@@ -136,3 +136,4 @@ export const LIFE_SCENARIO = {
     humanChoice: "defer errands or change the report plan",
   },
 } as const;
+

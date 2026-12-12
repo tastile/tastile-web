@@ -425,11 +425,6 @@ function documentShell(opts: {
 		`<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
 		`<title>${escapeHtml(title)}</title>\n` +
 		`<meta name="description" content="${escapeHtml(description)}">\n` +
-		`<meta property="og:title" content="${escapeHtml(title)}">\n` +
-		`<meta property="og:description" content="${escapeHtml(description)}">\n` +
-		`<meta property="og:type" content="website">\n` +
-		`<meta property="og:image" content="https://tastile.app/assets/product/product-usecase-og.png">\n` +
-		`<meta name="twitter:card" content="summary_large_image">\n` +
 		`<link rel="icon" href="/favicon.ico" sizes="any">\n` +
 		`<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">\n` +
 		`<link rel="apple-touch-icon" href="/icon-192.png">\n` +
@@ -591,10 +586,6 @@ function copyAssets(): void {
 	for (const file of ["favicon.ico", "icon-192.png", "icon-512.png"]) {
 		const src = join(REPO_ROOT, "public", file);
 		if (existsSync(src)) cpSync(src, join(DIST_DIR, file));
-	}
-	const productAssets = join(REPO_ROOT, "public", "assets", "product");
-	if (existsSync(productAssets)) {
-		cpSync(productAssets, join(DIST_DIR, "assets", "product"), { recursive: true });
 	}
 }
 

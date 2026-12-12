@@ -341,7 +341,7 @@ const comparisonSpecs = [
     ['Tastile: execution control and protected facts', path.join(candidateDir, 'candidate-execution-window.png')],
   ]],
   ['compare-original-candidates.png', 'Original candidate comparison', [
-    ['Existing rejected explanatory dashboard', path.join(root, 'public/assets/product/product-usecase.png')],
+    ['Existing rejected explanatory dashboard', path.join(baseDir, 'materials/product-usecase.png')],
     ['Candidate: execution window', path.join(candidateDir, 'candidate-execution-window.png')],
     ['Candidate: product crop', path.join(candidateDir, 'candidate-product-crop.png')],
   ]],
