@@ -270,14 +270,14 @@
   --text-input--font-weight: var(--text-weight-normal);
 
   /* Fonts */
-  --font-sans: "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-sans: "Noto Sans JP", "Noto Sans CJK JP", "Noto Sans KR", "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  --font-jp: "YakuHanJP", "Noto Sans JP", "Hiragino Sans",
+  --font-jp: "YakuHanJP", "Noto Sans JP", "Noto Sans CJK JP", "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-  --font-zen-kaku: "Zen Kaku Gothic New", "Noto Sans JP", "Hiragino Sans",
-    sans-serif;
-  --font-jp-heading: "Zen Kaku Gothic New", "YakuHanJP", "Noto Sans JP",
+  --font-zen-kaku: "Zen Kaku Gothic New", "Noto Sans JP", "Noto Sans CJK JP",
     "Hiragino Sans", sans-serif;
+  --font-jp-heading: "Zen Kaku Gothic New", "YakuHanJP", "Noto Sans JP",
+    "Noto Sans CJK JP", "Hiragino Sans", sans-serif;
 }
 
 /* ============================================

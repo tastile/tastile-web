@@ -449,9 +449,6 @@ function documentShell(opts: {
 		`<link rel="icon" href="/favicon.ico" sizes="any">\n` +
 		`<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">\n` +
 		`<link rel="apple-touch-icon" href="/icon-192.png">\n` +
-		`<link rel="preconnect" href="https://fonts.googleapis.com">\n` +
-		`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n` +
-		`<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">\n` +
 		`<link rel="stylesheet" href="/assets/site.css">\n` +
 		`<script>${themeScript}</script>\n` +
 		localeScript(spec, locale) +

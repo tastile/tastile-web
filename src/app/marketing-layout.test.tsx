@@ -78,11 +78,18 @@ describe("marketing page layout consistency", () => {
 			"utf8",
 		);
 
+		const staticBuildScript = readFileSync(
+			join(process.cwd(), "scripts/build-site.mts"),
+			"utf8",
+		);
+
 		expect(globalsCss).not.toContain("var(--font-inter)");
 		expect(globalsCss).not.toContain("var(--font-geist-mono)");
 		expect(globalsCss).toContain(
-			'--font-sans: "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;',
+			'--font-sans: "Noto Sans JP", "Noto Sans CJK JP", "Noto Sans KR", "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;',
 		);
+		expect(staticBuildScript).not.toContain("fonts.googleapis.com");
+		expect(staticBuildScript).not.toContain("fonts.gstatic.com");
 		expect(rootLayout).not.toContain("Mock font variables");
 		expect(rootLayout).toContain('from "next/font/google"');
 		expect(rootLayout).toContain('Zen_Kaku_Gothic_New');
