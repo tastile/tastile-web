@@ -11,7 +11,7 @@
  *   - Static (this script): /, /pricing, /download, /privacy, /terms,
  *     /tokushoho — pure content, no session, no Core API.
  *   - Next.js app (unchanged): /login, /auth/*, /dashboard, /app, /cli,
- *     /docs/api, /api/* — anything that needs auth, billing, or Core.
+ *     /api/* — anything that needs auth, billing, or Core.
  *
  * The generator reuses the real page components and i18n dictionaries via
  * `react-dom/server` `renderToStaticMarkup`. `next/*` imports are shimmed
@@ -108,6 +108,13 @@ const PAGES: readonly PageSpec[] = [
 		locales: ALL_LOCALES,
 	},
 	{
+		key: "docs/api",
+		route: "/docs/api",
+		module: "src/app/docs/api/page.tsx",
+		localized: true,
+		locales: ALL_LOCALES,
+	},
+	{
 		key: "docs/features/task-constraints",
 		route: "/docs/features/task-constraints",
 		module: "src/app/docs/features/task-constraints/page.tsx",
@@ -182,7 +189,6 @@ const APP_PREFIXES = [
 	"/auth",
 	"/dashboard",
 	"/cli",
-	"/docs/api",
 	"/api",
 	"/account",
 ] as const;
@@ -347,6 +353,16 @@ function rewriteHrefs(html: string, spec: PageSpec, locale: SiteLocale): string 
 	let out = html.replace(/href="(\/[^"?#]*)"/g, (_m, path: string) => {
 		const normalized = path.replace(/\/+$/, "") || "/";
 
+		if (
+			normalized.startsWith("/assets/") ||
+			normalized === "/favicon.ico" ||
+			normalized === "/icon-192.png" ||
+			normalized === "/icon-512.png" ||
+			normalized === "/openapi.yaml"
+		) {
+			return `href="${normalized}"`;
+		}
+
 		if (APP_PREFIXES.some((p) => normalized === p || normalized.startsWith(`${p}/`))) {
 			return `href="${APP_ORIGIN}${normalized}"`;
 		}
@@ -425,12 +441,14 @@ function documentShell(opts: {
 		`<meta name="viewport" content="width=device-width, initial-scale=1">\n` +
 		`<title>${escapeHtml(title)}</title>\n` +
 		`<meta name="description" content="${escapeHtml(description)}">\n` +
+		`<meta property="og:title" content="${escapeHtml(title)}">\n` +
+		`<meta property="og:description" content="${escapeHtml(description)}">\n` +
+		`<meta property="og:type" content="website">\n` +
+		`<meta property="og:image" content="https://tastile.app/assets/product/tastile-og.png">\n` +
+		`<meta name="twitter:card" content="summary_large_image">\n` +
 		`<link rel="icon" href="/favicon.ico" sizes="any">\n` +
 		`<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">\n` +
 		`<link rel="apple-touch-icon" href="/icon-192.png">\n` +
-		`<link rel="preconnect" href="https://fonts.googleapis.com">\n` +
-		`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n` +
-		`<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">\n` +
 		`<link rel="stylesheet" href="/assets/site.css">\n` +
 		`<script>${themeScript}</script>\n` +
 		localeScript(spec, locale) +
@@ -583,9 +601,15 @@ async function buildCss(): Promise<void> {
 // ---------------------------------------------------------------------------
 
 function copyAssets(): void {
-	for (const file of ["favicon.ico", "icon-192.png", "icon-512.png"]) {
+	for (const file of ["favicon.ico", "icon-192.png", "icon-512.png", "openapi.yaml"]) {
 		const src = join(REPO_ROOT, "public", file);
 		if (existsSync(src)) cpSync(src, join(DIST_DIR, file));
+	}
+	const productAssetDir = join(DIST_DIR, "assets", "product");
+	mkdirSync(productAssetDir, { recursive: true });
+	for (const file of ["tastile-og.png", "tastile-explanation-readme.png"]) {
+		const src = join(REPO_ROOT, "public", "assets", "product", file);
+		if (existsSync(src)) cpSync(src, join(productAssetDir, file));
 	}
 }
 

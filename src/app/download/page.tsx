@@ -65,8 +65,8 @@ const COPY: Record<
 > = {
 	en: {
 		title: "Get Tastile",
-		body: "Tastile is available on the web today, with native apps for Windows and Android on the way. Pick the channel that fits how you work.",
-		cta: "Open the web app",
+		body: "Distribution channels are shown only when their current route is valid. Application access can depend on invitation or capacity conditions.",
+		cta: "Check availability",
 		channelsHeading: "Download channels",
 		privacyNote:
 			"Tastile only requests the permissions each platform requires. See our",
@@ -76,13 +76,13 @@ const COPY: Record<
 			web: {
 				name: "Web app",
 				description:
-					"The canonical surface. Works in any modern browser — no install needed.",
+					"The browser surface. Availability depends on current sign-up and access conditions.",
 				action: "Open app",
 			},
 			desktop: {
 				name: "Desktop for Windows",
 				description:
-					"Native app with OS-level scheduling, tray resident mode, and notifications. Distributed via Microsoft Store.",
+					"Windows distribution is planned through Microsoft Store. The store link appears only when published.",
 				action: "Microsoft Store",
 			},
 			cli: {
@@ -94,15 +94,15 @@ const COPY: Record<
 			android: {
 				name: "Android",
 				description:
-					"Mobile companion for reviewing your day and capturing quick inputs.",
+					"Android distribution is in preparation. The Google Play link appears only when published.",
 				action: "Google Play",
 			},
 		},
 	},
 	ja: {
 		title: "Tastile を入手",
-		body: "Tastile は現在 Web で利用でき、Windows / Android のネイティブアプリを順次提供します。使い方に合った配布チャネルを選んでください。",
-		cta: "Web アプリを開く",
+		body: "現在有効な配布経路だけを案内します。アプリ利用は招待または人数上限の条件に従います。",
+		cta: "提供条件を見る",
 		channelsHeading: "ダウンロードチャネル",
 		privacyNote: "Tastile が要求するのは各プラットフォームに必要な権限のみです。詳しくは",
 		privacyLink: "プライバシーポリシー",
@@ -111,13 +111,13 @@ const COPY: Record<
 			web: {
 				name: "Web アプリ",
 				description:
-					"正規の surface です。モダンブラウザでそのまま使え、インストール不要です。",
+					"ブラウザで利用する surface です。利用可否は現在の登録・アクセス条件に従います。",
 				action: "アプリを開く",
 			},
 			desktop: {
 				name: "Desktop（Windows）",
 				description:
-					"OS レベルのスケジューリング、トレイ常駐、通知を備えたネイティブアプリ。Microsoft Store で配布します。",
+					"Windows 向け配布は Microsoft Store を予定しています。公開された場合だけストアリンクを表示します。",
 				action: "Microsoft Store",
 			},
 			cli: {
@@ -129,15 +129,15 @@ const COPY: Record<
 			android: {
 				name: "Android",
 				description:
-					"1日の振り返りとクイック入力のためのモバイルコンパニオンです。",
+					"Android 配布は準備中です。公開された場合だけ Google Play へのリンクを表示します。",
 				action: "Google Play",
 			},
 		},
 	},
 	"zh-CN": {
 		title: "获取 Tastile",
-		body: "Tastile 现已在网页端提供，并将陆续推出 Windows 与 Android 原生应用。请选择适合您的获取渠道。",
-		cta: "打开网页应用",
+		body: "仅显示当前有效的分发渠道。应用访问可能受邀请或容量条件限制。",
+		cta: "查看使用条件",
 		channelsHeading: "下载渠道",
 		privacyNote: "Tastile 仅申请各平台所需的权限。详见我们的",
 		privacyLink: "隐私政策",
@@ -145,13 +145,13 @@ const COPY: Record<
 		channels: {
 			web: {
 				name: "网页应用",
-				description: "正版界面，现代浏览器即可使用，无需安装。",
+				description: "浏览器界面。是否可用取决于当前注册与访问条件。",
 				action: "打开应用",
 			},
 			desktop: {
 				name: "Windows 桌面版",
 				description:
-					"具备 OS 级调度、托盘常驻与通知的原生应用，通过 Microsoft Store 分发。",
+					"Windows 版本计划通过 Microsoft Store 分发。只有发布后才会显示商店链接。",
 				action: "Microsoft Store",
 			},
 			cli: {
@@ -161,15 +161,15 @@ const COPY: Record<
 			},
 			android: {
 				name: "Android",
-				description: "用于回顾每日安排与快速录入的移动伴侣。",
+				description: "Android 分发正在准备中。只有发布后才会显示 Google Play 链接。",
 				action: "Google Play",
 			},
 		},
 	},
 	ko: {
 		title: "Tastile 받기",
-		body: "Tastile은 현재 웹에서 사용할 수 있으며 Windows 및 Android 네이티브 앱이 순차 제공될 예정입니다. 사용 방식에 맞는 채널을 선택하세요.",
-		cta: "웹 앱 열기",
+		body: "현재 유효한 배포 경로만 안내합니다. 앱 접근은 초대 또는 인원 조건에 따를 수 있습니다.",
+		cta: "이용 조건 보기",
 		channelsHeading: "다운로드 채널",
 		privacyNote: "Tastile은 각 플랫폼에 필요한 권한만 요청합니다. 자세한 내용은",
 		privacyLink: "개인정보 처리방침",
@@ -177,13 +177,13 @@ const COPY: Record<
 		channels: {
 			web: {
 				name: "웹 앱",
-				description: "정식 화면입니다. 최신 브라우저에서 설치 없이 바로 사용할 수 있습니다.",
+				description: "브라우저 surface입니다. 이용 가능 여부는 현재 가입 및 접근 조건을 따릅니다.",
 				action: "앱 열기",
 			},
 			desktop: {
 				name: "Windows 데스크톱",
 				description:
-					"OS 수준 스케줄링, 트레이 상주, 알림을 지원하는 네이티브 앱입니다. Microsoft Store로 배포됩니다.",
+					"Windows 배포는 Microsoft Store를 통해 준비 중입니다. 공개된 경우에만 스토어 링크를 표시합니다.",
 				action: "Microsoft Store",
 			},
 			cli: {
@@ -193,15 +193,15 @@ const COPY: Record<
 			},
 			android: {
 				name: "Android",
-				description: "하루를 돌아보고 빠르게 입력할 수 있는 모바일 컴패니언입니다.",
+				description: "Android 배포는 준비 중입니다. 공개된 경우에만 Google Play 링크를 표시합니다.",
 				action: "Google Play",
 			},
 		},
 	},
 	es: {
 		title: "Obtener Tastile",
-		body: "Tastile está disponible en la web hoy, con aplicaciones nativas para Windows y Android en camino. Elige el canal que mejor se adapte a tu forma de trabajar.",
-		cta: "Abrir la aplicación web",
+		body: "Solo se muestran canales de distribución actualmente válidos. El acceso puede depender de invitaciones o capacidad.",
+		cta: "Ver disponibilidad",
 		channelsHeading: "Canales de descarga",
 		privacyNote:
 			"Tastile solo solicita los permisos que cada plataforma requiere. Consulta nuestra",
@@ -211,13 +211,13 @@ const COPY: Record<
 			web: {
 				name: "Aplicación web",
 				description:
-					"La superficie oficial. Funciona en cualquier navegador moderno, sin instalación.",
+					"La superficie de navegador. La disponibilidad depende de las condiciones actuales de registro y acceso.",
 				action: "Abrir app",
 			},
 			desktop: {
 				name: "Desktop para Windows",
 				description:
-					"Aplicación nativa con programación a nivel de SO, modo residente en bandeja y notificaciones. Se distribuye vía Microsoft Store.",
+					"La distribución para Windows está prevista mediante Microsoft Store. El enlace aparecerá solo cuando esté publicado.",
 				action: "Microsoft Store",
 			},
 			cli: {
@@ -229,7 +229,7 @@ const COPY: Record<
 			android: {
 				name: "Android",
 				description:
-					"Compañero móvil para revisar tu día y capturar entradas rápidas.",
+					"La distribución de Android está en preparación. El enlace de Google Play aparecerá solo cuando esté publicado.",
 				action: "Google Play",
 			},
 		},
@@ -292,7 +292,7 @@ export default async function DownloadPage({
 							radius="xl"
 							rightSection={<ArrowUpRight size={16} />}
 							component="a"
-							href="/login"
+							href="/docs/availability"
 							className="inline-block rounded-full bg-surface-1 px-6 py-2 text-sm font-medium text-foreground hover:bg-surface-2"
 						>
 							{copy.cta}

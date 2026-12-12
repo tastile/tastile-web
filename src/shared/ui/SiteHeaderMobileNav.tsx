@@ -1,9 +1,4 @@
-"use client";
-
-import { useTranslation } from "@/shared/i18n/use-translation";
-import { Button, Drawer } from "@mantine/core";
-import { useDisclosure } from "@mantine/hooks";
-import { Menu, X } from "lucide-react";
+import { Menu } from "lucide-react";
 import Link from "next/link";
 
 interface SiteHeaderMobileNavProps {
@@ -13,64 +8,41 @@ interface SiteHeaderMobileNavProps {
     download: string;
     login: string;
     getStarted: string;
+    menuTitle: string;
+    openMenuAria: string;
   };
   hideAuth?: boolean;
 }
 
 export function SiteHeaderMobileNav({ translations, hideAuth }: SiteHeaderMobileNavProps) {
-  const { t } = useTranslation();
-  const [opened, { open, close }] = useDisclosure(false);
-
   return (
-    <>
-      <Button
-        type="button"
-        variant="subtle"
-        size="sm"
-        aria-label={t("nav.openMenuAria")}
-        onClick={open}
-        className="sm:hidden inline-flex items-center justify-center rounded-md p-1.5 text-foreground-muted hover:bg-surface-2 hover:text-foreground"
+    <details className="group relative sm:hidden">
+      <summary
+        role="button"
+        aria-label={translations.openMenuAria}
+        className="inline-flex cursor-pointer list-none items-center justify-center rounded-md p-1.5 text-foreground-muted hover:bg-surface-2 hover:text-foreground [&::-webkit-details-marker]:hidden"
       >
         <Menu className="size-5" />
-      </Button>
-
-      <Drawer
-        opened={opened}
-        onClose={close}
-        position="right"
-        size="min(18rem, 90vw)"
-        withCloseButton
-        closeButtonProps={{
-          icon: <X className="size-4" />,
-          "aria-label": t("nav.closeMenuAria"),
-        }}
-        title={t("nav.menuTitle")}
-        transitionProps={{ transition: "slide-left", duration: 240 }}
-        overlayProps={{ backgroundOpacity: 0.4, blur: 2 }}
-        classNames={{ content: "rounded-l-md" }}
-        lockScroll
-        trapFocus
-        closeOnEscape
-        closeOnClickOutside
-      >
+      </summary>
+      <div className="absolute right-0 top-10 z-50 w-64 rounded-xl bg-surface-0 p-3 shadow-[0_18px_60px_-28px_rgba(17,18,23,0.32)]">
+        <p className="px-3 pb-2 text-caption font-medium uppercase tracking-[0.18em] text-foreground-subtle">
+          {translations.menuTitle}
+        </p>
         <nav className="flex flex-col gap-1">
           <Link
             href="/docs"
-            onClick={close}
             className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
           >
             {translations.docs}
           </Link>
           <Link
             href="/pricing"
-            onClick={close}
             className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
           >
             {translations.pricing}
           </Link>
           <Link
             href="/download"
-            onClick={close}
             className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
           >
             {translations.download}
@@ -79,14 +51,12 @@ export function SiteHeaderMobileNav({ translations, hideAuth }: SiteHeaderMobile
             <>
               <Link
                 href="/login"
-                onClick={close}
                 className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
               >
                 {translations.login}
               </Link>
               <Link
-                href="/login"
-                onClick={close}
+                href="/docs"
                 className="mt-2 rounded-full bg-foreground px-4 py-2 text-center text-sm font-medium text-background hover:bg-interactive-hover"
               >
                 {translations.getStarted}
@@ -94,7 +64,7 @@ export function SiteHeaderMobileNav({ translations, hideAuth }: SiteHeaderMobile
             </>
           )}
         </nav>
-      </Drawer>
-    </>
+      </div>
+    </details>
   );
 }

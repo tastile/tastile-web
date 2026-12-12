@@ -10,14 +10,6 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
 
   return (
     <section className="relative overflow-hidden py-24 lg:py-32">
-      {/* Background giant numeral. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute top-12 right-[-2rem] z-0 select-none"
-      >
-        <p className={`mkt-giant-numeral ${mono}`}>05</p>
-      </div>
-
       <div className="layout-shell relative z-10">
         <header className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
@@ -29,21 +21,8 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
           </p>
         </header>
 
-        {/* FAQ with sticky giant "?" on the left + numbered list on the right. */}
-        <div className="mt-16 grid gap-12 lg:grid-cols-[12rem_1fr] lg:gap-20">
-          <div className="hidden lg:block">
-            <p aria-hidden className="mkt-faq-marker select-none">
-              ?
-            </p>
-            <div className="mt-8 flex items-center gap-2 text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
-              <span className={`${mono} tabular-nums`}>
-                {String(t.items.length).padStart(2, "0")}
-              </span>
-              <span>{t.countSuffix}</span>
-            </div>
-          </div>
-
-          <ol className="mkt-timeline relative">
+        <div className="mt-16">
+          <ol>
             {t.items.map((item, i) => (
               <li key={item.q} className="relative py-8">
                 <div className="grid gap-3 sm:grid-cols-[4rem_1fr] sm:gap-6">
@@ -51,11 +30,6 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
                     <span className={`${mono} text-sm text-foreground-subtle tabular-nums`}>
                       {String(i + 1).padStart(2, "0")}
                     </span>
-                    <span
-                      className={`mt-2 inline-block size-2 rounded-full ${
-                        i === 0 ? "bg-primary mkt-pulse-dot" : "bg-surface-2"
-                      }`}
-                    />
                   </div>
                   <div>
                     <details className="mkt-details group">

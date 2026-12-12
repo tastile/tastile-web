@@ -1,23 +1,18 @@
-"use client";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ApiReferencePage } from "@/features/product-docs/api-reference";
+import { renderProductDocsFrame } from "@/features/product-docs/frame";
 
-import { useEffect, useRef } from "react";
+export const metadata = {
+  title: "Tastile v1 API reference",
+  description: "Server-rendered public reference for the canonical Tastile v1 OpenAPI contract.",
+};
 
-export default function ApiDocsPage() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!ref.current) return;
-
-    const script = document.createElement("script");
-    script.id = "api-reference";
-    script.type = "application/json";
-    script.dataset.url = "/api/openapi";
-    ref.current.appendChild(script);
-
-    const scalar = document.createElement("script");
-    scalar.src = "https://cdn.jsdelivr.net/npm/@scalar/api-reference";
-    ref.current.appendChild(scalar);
-  }, []);
-
-  return <div ref={ref} className="min-h-dvh" />;
+export default async function ApiDocsPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
+  const specText = await readFile(join(process.cwd(), "openapi.json"), "utf8");
+  const spec = JSON.parse(specText) as Parameters<typeof ApiReferencePage>[0]["spec"];
+  return await renderProductDocsFrame({
+    searchParams,
+    children: (locale) => <ApiReferencePage spec={spec} locale={locale} />,
+  });
 }

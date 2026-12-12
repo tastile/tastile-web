@@ -1,155 +1,54 @@
-import { Circle } from "lucide-react";
 import type { Dict, Lang } from "./LandingPage";
+import { ExecutionVisual } from "@/features/public-explanation/ExecutionVisual";
 
 export function Manifesto({ t, lang }: { t: Dict["manifesto"]; lang: Lang }) {
-  const isJa = lang === "ja";
-  const display = isJa
-    ? "font-[family-name:var(--font-zen-kaku)]"
-    : "font-[family-name:var(--font-outfit)]";
-  const body = isJa ? "font-[family-name:var(--font-jp)]" : "";
-  const mono = "font-[family-name:var(--font-geist-mono)]";
-
-  const kindColor: Record<string, string> = {
-    tile: "text-foreground",
-    adjust: "text-primary",
-    overflow: "text-primary",
-    break: "text-foreground-muted",
-  };
+  const display = lang === "ja" ? "font-[family-name:var(--font-zen-kaku)]" : "font-[family-name:var(--font-outfit)]";
+  const body = lang === "ja" ? "font-[family-name:var(--font-jp)]" : "";
 
   return (
-    <section className="relative overflow-hidden py-24 lg:py-32">
-      {/* Background giant numeral. */}
-      <div aria-hidden className="pointer-events-none absolute top-12 left-[-2rem] z-0 select-none">
-        <p className={`mkt-giant-numeral ${mono}`}>03</p>
-      </div>
-
-      <div className="layout-shell relative z-10">
-        <header className="max-w-3xl">
-          <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
-            {t.eyebrow}
-          </p>
-          <h2 className={`mt-3 mkt-display-2 text-foreground ${display}`}>
-            <span className="block">{t.title[0]}</span>
-            <span className="block text-primary">{t.title[1]}</span>
-          </h2>
-          <p className={`mt-6 max-w-[64ch] text-lg leading-relaxed text-foreground-muted ${body}`}>
-            {t.lead}
-          </p>
-        </header>
-
-        {/* Comparison: two stacked full-width blocks, not parallel cards. */}
-        <div className="mt-16">
-          {/* Left — old way. */}
-          <div className="grid gap-6 pb-12 lg:grid-cols-[10rem_1fr] lg:gap-12">
-            <div className="flex items-start gap-3">
-              <span className={`${mono} text-sm text-foreground-subtle tabular-nums`}>
-                {t.oldLabel}
-              </span>
-              <span className={`${mono} text-sm text-foreground-subtle tabular-nums`}>
-                {t.oldCount}
-              </span>
-            </div>
-            <div>
-              <p
-                className={`text-caption font-medium uppercase tracking-[0.22em] text-foreground-subtle ${display}`}
-              >
-                {t.leftLabel}
-              </p>
-              <ul className="mt-6 space-y-3">
-                {t.leftItems.map((item) => (
-                  <li
-                    key={item}
-                    className={`flex items-center gap-3 text-base text-foreground-muted ${body}`}
-                  >
-                    <Circle
-                      className="size-3.5 shrink-0 text-foreground-subtle"
-                      strokeWidth={1.5}
-                    />
-                    <span className="line-through decoration-foreground-subtle/40">{item}</span>
-                  </li>
-                ))}
-              </ul>
+    <section className="bg-surface-0 py-16 lg:py-28">
+      <div className="layout-shell">
+        <div className="grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
+            <h2 className={`mt-3 text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-5xl ${display}`}>
+              <span className="block">{t.title[0]}</span>
+              <span className="block text-primary">{t.title[1]}</span>
+            </h2>
+            <p className={`mt-6 max-w-[48ch] text-base leading-relaxed text-foreground-muted ${body}`}>{t.lead}</p>
+            <div className="mt-8 flex gap-4">
+              <span className="w-0.5 shrink-0 rounded-full bg-primary/60" aria-hidden="true" />
+              <div>
+                <p className={`text-sm font-semibold text-foreground ${display}`}>{t.rightHeadline}</p>
+                <p className={`mt-2 text-sm leading-relaxed text-foreground-subtle ${body}`}>{t.rightSubtext}</p>
+              </div>
             </div>
           </div>
 
-          {/* Right — Tastile. Active, primary accent, no card border but emphasized. */}
-          <div className="grid gap-6 pt-12 lg:grid-cols-[10rem_1fr] lg:gap-12">
-            <div className="flex items-start gap-3">
-              <span className={`${mono} text-sm text-primary tabular-nums`}>{t.newLabel}</span>
-              <span className="mkt-pulse-dot inline-block size-2 translate-y-1.5 rounded-full bg-primary" />
-            </div>
-            <div>
-              <p
-                className={`text-caption font-medium uppercase tracking-[0.22em] text-primary ${display}`}
-              >
-                {t.rightLabel}
-              </p>
-              <p className={`mt-6 mkt-pullquote text-foreground ${display}`}>{t.rightHeadline}</p>
-              <p
-                className={`mt-3 max-w-[60ch] text-base leading-relaxed text-foreground-muted ${body}`}
-              >
-                {t.rightSubtext}
-              </p>
-
-              {/* Live execution card — not a "card", but a live data strip. */}
-              <div className="mt-8 bg-surface-2 pl-5 py-4">
-                <div className="flex items-center gap-3">
-                  <span className={`${mono} text-caption text-foreground-muted`}>
-                    {t.liveAtPrefix}
-                    {t.liveAtDuration}
-                  </span>
-                  <span className={`${mono} text-caption uppercase tracking-[0.22em] text-primary`}>
-                    {t.timelineKindLabel}
-                  </span>
+          <div className="lg:col-span-8">
+            <div className="rounded-[1.75rem] bg-background p-3 ring-1 ring-border sm:p-5 lg:p-7">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3 px-1">
+                <div>
+                  <h3 className={`text-xl font-semibold tracking-[-0.025em] text-foreground ${display}`}>{t.timelineTitle}</h3>
+                  <p className={`mt-1 text-sm text-foreground-subtle ${body}`}>{t.timelineSubtitle}</p>
                 </div>
-                <p className={`mt-2 text-lg font-semibold text-foreground ${display}`}>
-                  {t.timelineLiveTitle}
-                </p>
-                <div className="mt-3 h-1.5 w-full max-w-md overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full w-[58%] rounded-full bg-primary" />
-                </div>
+                <p className="text-caption font-medium uppercase tracking-[0.18em] text-foreground-subtle">{t.timelineKindLabel}</p>
               </div>
+              <ExecutionVisual lang={lang} variant="compact" className="block h-auto w-full sm:hidden" />
+              <ExecutionVisual lang={lang} className="hidden h-auto w-full sm:block" />
             </div>
           </div>
         </div>
 
-        {/* Timeline section. */}
-        <div className="mt-24 grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div>
-            <h3 className={`mkt-display-2 text-foreground ${display}`}>{t.timelineTitle}</h3>
-            <p
-              className={`mt-4 max-w-[40ch] text-base leading-relaxed text-foreground-muted ${body}`}
-            >
-              {t.timelineSubtitle}
-            </p>
-          </div>
-          <ol className="mkt-timeline relative">
-            {t.timeline.map((event) => (
-              <li
-                key={`${event.time}-${event.title}`}
-                className="relative grid grid-cols-[5.5rem_1fr] gap-6 py-7"
-              >
-                <div className="flex flex-col items-start gap-1">
-                  <span className={`${mono} text-sm text-foreground ${isJa ? "" : "tabular-nums"}`}>
-                    {event.time}
-                  </span>
-                  <span
-                    className={`${mono} text-caption uppercase tracking-[0.18em] ${kindColor[event.kind] ?? "text-foreground-muted"}`}
-                  >
-                    {event.kind.toUpperCase()}
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <p className={`text-lg font-semibold text-foreground ${display}`}>
-                    {event.title}
-                  </p>
-                  <p className={`mt-1.5 text-sm leading-relaxed text-foreground-muted ${body}`}>
-                    {event.note}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
+        <div className="mt-12 h-px bg-border" aria-hidden="true" />
+        <div className="mt-8 grid gap-x-12 gap-y-7 md:grid-cols-3">
+          {t.timeline.filter((_, index) => index === 1 || index === 4 || index === 6).map((item) => (
+            <article key={`${item.time}-${item.title}`}>
+              <p className="font-[family-name:var(--font-geist-mono)] text-sm text-foreground-subtle tabular-nums">{item.time}</p>
+              <h3 className={`mt-2 text-lg font-semibold tracking-[-0.02em] text-foreground ${display}`}>{item.title}</h3>
+              <p className={`mt-2 text-sm leading-relaxed text-foreground-muted ${body}`}>{item.note}</p>
+            </article>
+          ))}
         </div>
       </div>
     </section>
