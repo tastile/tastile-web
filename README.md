@@ -13,7 +13,7 @@ This repository contains the browser client, public documentation surface, and m
 - **Keeps plans and facts separate.** Start, pause, resume, finish, elapsed time, and active time are execution facts. They do not silently rewrite the original placement.
 - **Returns judgment to the person.** When capacity is insufficient or priorities conflict, Tastile makes the conflict visible instead of pretending that every commitment fits. The person decides what to continue, defer, shorten, or replace.
 
-The visual above uses a public synthetic fixture. It is a specification-shaped example, not production telemetry, customer data, measured solver output, or proof of general availability.
+The visual above is a specification-shaped product-system composition, not production telemetry, customer data, measured solver output, or proof of general availability. The page/section-to-visual coverage map is maintained in [`docs/design/capability-visual-coverage-2026-12.md`](./docs/design/capability-visual-coverage-2026-12.md).
 
 ## Public documentation map
 
