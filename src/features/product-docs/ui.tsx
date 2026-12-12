@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { CapabilityOverviewVisual, FeatureCapabilityVisual } from "@/features/public-explanation/CapabilityVisuals";
 import { ExecutionVisual } from "@/features/public-explanation/ExecutionVisual";
 import { ResolutionVisual } from "@/features/public-explanation/ResolutionVisual";
 import type { FeatureDefinition, FeatureId, ProductDocsLocale } from "./model";
@@ -93,9 +94,9 @@ export function DocsIndexPage({ copy, locale }: { copy: ProductDocsCopy; locale:
 
       <div className="mt-10">
         <figure className="rounded-2xl bg-surface-0 px-3 py-4 sm:px-5">
-          <ResolutionVisual lang={locale} variant="compact" className="block h-auto w-full sm:hidden" />
-          <ResolutionVisual lang={locale} variant="full" className="hidden h-auto w-full sm:block" />
-          <figcaption className="px-2 py-3 text-sm text-foreground-muted">{t.sampleTitle}</figcaption>
+          <CapabilityOverviewVisual lang={locale} variant="compact" className="block h-auto w-full sm:hidden" />
+          <CapabilityOverviewVisual lang={locale} className="hidden h-auto w-full sm:block" />
+          <figcaption className="px-2 py-3 text-sm text-foreground-muted">{t.causalityTitle}</figcaption>
         </figure>
       </div>
 
@@ -270,6 +271,12 @@ export function FeaturePage({
         <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-foreground-muted">{t.summary}</p>
       </div>
 
+      <figure className="mt-10 rounded-[1.75rem] bg-surface-0 px-3 py-4 ring-1 ring-border sm:px-6 sm:py-6">
+        <FeatureCapabilityVisual featureId={featureId} lang={locale} variant="compact" className="capability-detail-visual block h-auto w-full sm:hidden" />
+        <FeatureCapabilityVisual featureId={featureId} lang={locale} className="capability-detail-visual hidden h-auto w-full sm:block" />
+        <figcaption className="px-2 pt-3 text-sm leading-relaxed text-foreground-muted">{t.sampleCue}</figcaption>
+      </figure>
+
       <section className="mt-10 flex gap-4">
         <span className="w-0.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
         <div>
@@ -386,6 +393,31 @@ export function DocsSamplePage({ copy, locale }: { copy: ProductDocsCopy; locale
           <figcaption className="px-2 py-3 text-sm text-foreground-muted">{t.boundary}</figcaption>
         </figure>
       </div>
+
+      <section className="mt-12">
+        <div className="grid gap-6 lg:grid-cols-12">
+          <figure className="rounded-2xl bg-surface-0 px-3 py-4 ring-1 ring-border sm:px-5 lg:col-span-7">
+            <FeatureCapabilityVisual featureId="task-constraints" lang={locale} variant="compact" className="capability-detail-visual block h-auto w-full sm:hidden" />
+            <FeatureCapabilityVisual featureId="task-constraints" lang={locale} className="capability-detail-visual hidden h-auto w-full sm:block" />
+            <figcaption className="px-2 pt-3 text-sm text-foreground-muted">{copy.features["task-constraints"].navTitle}</figcaption>
+          </figure>
+          <figure className="rounded-2xl bg-surface-0 px-3 py-4 ring-1 ring-border sm:px-5 lg:col-span-5 lg:mt-12">
+            <FeatureCapabilityVisual featureId="recurring-generation" lang={locale} variant="compact" className="capability-detail-visual block h-auto w-full sm:hidden" />
+            <FeatureCapabilityVisual featureId="recurring-generation" lang={locale} className="capability-detail-visual hidden h-auto w-full sm:block" />
+            <figcaption className="px-2 pt-3 text-sm text-foreground-muted">{copy.features["recurring-generation"].navTitle}</figcaption>
+          </figure>
+          <figure className="rounded-2xl bg-surface-0 px-3 py-4 ring-1 ring-border sm:px-5 lg:col-span-5">
+            <FeatureCapabilityVisual featureId="execution-lifecycle" lang={locale} variant="compact" className="capability-detail-visual block h-auto w-full sm:hidden" />
+            <FeatureCapabilityVisual featureId="execution-lifecycle" lang={locale} className="capability-detail-visual hidden h-auto w-full sm:block" />
+            <figcaption className="px-2 pt-3 text-sm text-foreground-muted">{copy.features["execution-lifecycle"].navTitle}</figcaption>
+          </figure>
+          <figure className="rounded-2xl bg-surface-0 px-3 py-4 ring-1 ring-border sm:px-5 lg:col-span-7 lg:-mt-6">
+            <FeatureCapabilityVisual featureId="replanning" lang={locale} variant="compact" className="capability-detail-visual block h-auto w-full sm:hidden" />
+            <FeatureCapabilityVisual featureId="replanning" lang={locale} className="capability-detail-visual hidden h-auto w-full sm:block" />
+            <figcaption className="px-2 pt-3 text-sm text-foreground-muted">{copy.features.replanning.navTitle}</figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-[-0.025em] text-foreground">{t.momentsTitle}</h2>
