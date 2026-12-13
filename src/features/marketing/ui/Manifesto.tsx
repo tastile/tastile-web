@@ -7,7 +7,7 @@ export function Manifesto({ t, lang }: { t: Dict["manifesto"]; lang: Lang }) {
 
   return (
     <section className="bg-surface-0 py-16 lg:py-28">
-      <div className="layout-shell">
+      <div className="lp-wide px-5 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>

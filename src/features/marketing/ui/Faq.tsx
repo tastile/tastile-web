@@ -10,7 +10,7 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
 
   return (
     <section className="relative overflow-hidden py-16 lg:py-20">
-      <div className="layout-shell relative z-10">
+      <div className="lp-read px-5 sm:px-0 relative z-10">
         <header className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
             {t.eyebrow}

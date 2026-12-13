@@ -10,7 +10,7 @@ export function Hero({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
   const accentParts = t.title[1].split("\u200B");
 
   return (
-    <section className="layout-shell pb-16 pt-8 lg:pb-24 lg:pt-12">
+    <section className="lp-shell px-5 pb-16 pt-8 sm:px-0 lg:pb-24 lg:pt-12">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-5">
           <p className="inline-flex items-center gap-2 text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
@@ -43,9 +43,8 @@ export function Hero({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
         </div>
       </div>
 
-      <div className="relative mt-10 overflow-hidden rounded-[2rem] bg-surface-0 ring-1 ring-border lg:mt-14">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_18%,color-mix(in_srgb,var(--primary)_16%,transparent),transparent_42%),radial-gradient(circle_at_12%_82%,color-mix(in_srgb,var(--warning)_10%,transparent),transparent_34%)]" aria-hidden="true" />
-        <div className="relative px-3 py-4 sm:px-6 sm:py-6 lg:px-10 lg:py-8">
+      <div className="lp-bleed-visual relative mt-10 lg:mt-14">
+        <div className="lp-wide relative px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
           <ResolutionVisual lang={lang} variant="compact" className="block h-auto w-full sm:hidden" />
           <ResolutionVisual lang={lang} variant="full" className="hidden h-auto w-full sm:block" />
         </div>

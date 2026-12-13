@@ -1,0 +1,60 @@
+{
+  "metrics": {
+    "viewport": 1440,
+    "hero": {
+      "x": 240,
+      "width": 960,
+      "viewportRatio": 0.667
+    },
+    "read": {
+      "x": 384,
+      "width": 672,
+      "viewportRatio": 0.467
+    },
+    "shell": {
+      "x": 240,
+      "width": 960,
+      "viewportRatio": 0.667
+    },
+    "wide": {
+      "x": 80,
+      "width": 1280,
+      "viewportRatio": 0.889
+    },
+    "bleed": {
+      "x": 0,
+      "width": 1440,
+      "viewportRatio": 1
+    },
+    "railScrollWidth": 4568,
+    "railClientWidth": 1440,
+    "articles": [
+      {
+        "x": 260,
+        "width": 496
+      },
+      {
+        "x": 820,
+        "width": 448
+      },
+      {
+        "x": 1332,
+        "width": 1056
+      },
+      {
+        "x": 2452,
+        "width": 496
+      },
+      {
+        "x": 3012,
+        "width": 528
+      },
+      {
+        "x": 3604,
+        "width": 704
+      }
+    ],
+    "bodyScrollWidth": 1440
+  },
+  "errors": []
+}

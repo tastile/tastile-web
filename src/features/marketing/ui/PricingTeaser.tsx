@@ -12,7 +12,7 @@ export function PricingTeaser({ t, lang }: { t: Dict["pricing"]; lang: Lang }) {
 
 	return (
 		<section className="relative overflow-hidden py-12 lg:py-20">
-			<div className="layout-shell relative z-10">
+			<div className="lp-shell px-5 sm:px-0 relative z-10">
 				<header className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:items-end">
 					<div>
 						<p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">

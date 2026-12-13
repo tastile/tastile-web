@@ -11,7 +11,7 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
   const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
-    <section className="layout-shell relative overflow-hidden pt-16 pb-20 lg:pt-24 lg:pb-28">
+    <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-16 pb-20 lg:pt-20 lg:pb-24">
       <div className="relative z-10">
         <div className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">

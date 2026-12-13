@@ -1,0 +1,20 @@
+{
+  "desktop": {
+    "viewport": { "width": 1440, "height": 1000 },
+    "railScrollWidth": 4568,
+    "railClientWidth": 1440,
+    "explicitNextControl": { "beforeScrollLeft": 0, "afterScrollLeft": 1140, "moved": true },
+    "keyboardArrowRight": { "beforeScrollLeft": 0, "afterScrollLeft": 324, "moved": true },
+    "horizontalPageOverflow": 0
+  },
+  "mobileTouch": {
+    "viewport": { "width": 390, "height": 844 },
+    "railScrollWidth": 2123,
+    "touchSwipeObservedByIndependentReview": { "beforeScrollLeft": 0, "afterScrollLeft": 309, "verticalScrollUnchanged": true }
+  },
+  "noJavaScript": {
+    "serverRenderedContentVisible": true,
+    "loadingSpinnerOnly": false,
+    "note": "Buttons require JavaScript, but the content remains present and horizontally scrollable/focusable."
+  }
+}

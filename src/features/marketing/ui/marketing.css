@@ -394,3 +394,73 @@
     transform: translateX(33.6667px);
   }
 }
+
+/* Landing-page width hierarchy. The shared app/docs shell intentionally stays unchanged. */
+.lp-shell {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+}
+
+.lp-read {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+}
+
+.lp-wide {
+  width: min(100%, 80rem);
+  margin-inline: auto;
+}
+
+.lp-full-bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.lp-rail-start {
+  margin-left: max(0px, calc((100vw - 60rem) / 2));
+}
+
+.lp-rail-end {
+  margin-right: max(1.25rem, calc((100vw - 60rem) / 2));
+}
+
+.lp-journey-rail {
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.lp-journey-rail > div > article {
+  scroll-snap-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-journey-rail {
+    scroll-behavior: auto;
+  }
+}
+
+.lp-bleed-visual {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.lp-journey-rail {
+  scrollbar-color: var(--foreground-subtle) transparent;
+}
+
+.lp-journey-rail::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.lp-journey-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lp-journey-rail::-webkit-scrollbar-thumb {
+  background: var(--foreground-subtle);
+  border-radius: 999px;
+}
+
+.lp-journey-rail {
+  scroll-behavior: smooth;
+}
