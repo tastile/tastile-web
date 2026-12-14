@@ -11,14 +11,14 @@ export function PricingTeaser({ t, lang }: { t: Dict["pricing"]; lang: Lang }) {
 	const mono = "font-[family-name:var(--font-geist-mono)]";
 
 	return (
-		<section className="relative overflow-hidden py-12 lg:py-20">
+		<section className="relative overflow-hidden py-10 lg:py-14">
 			<div className="lp-shell px-5 sm:px-0 relative z-10">
 				<header className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:items-end">
 					<div>
 						<p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
 							{t.eyebrow}
 						</p>
-						<h2 className={`mt-3 mkt-display-2 text-foreground ${display}`}>
+						<h2 className={`mt-3 text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl text-foreground ${display}`}>
 							<span className="block">{t.title[0]}</span>
 							<span className="block">{t.title[1]}</span>
 						</h2>
@@ -30,7 +30,7 @@ export function PricingTeaser({ t, lang }: { t: Dict["pricing"]; lang: Lang }) {
 					</div>
 				</header>
 
-				<div className="mt-10 lg:mt-12">
+				<div className="mt-7 lg:mt-8">
 					<article className="mkt-price-band grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-[10rem_1fr_2fr_auto] lg:items-center lg:gap-12">
 						<div>
 							<p

@@ -9,22 +9,22 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
   const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
-    <section className="relative overflow-hidden py-16 lg:py-20">
+    <section className="relative overflow-hidden py-10 lg:py-14">
       <div className="lp-read px-5 sm:px-0 relative z-10">
         <header className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
             {t.eyebrow}
           </p>
-          <h2 className={`mt-3 mkt-display-2 text-foreground ${display}`}>{t.title}</h2>
-          <p className={`mt-5 max-w-[56ch] text-lg leading-relaxed text-foreground-muted ${body}`}>
+          <h2 className={`mt-3 text-2xl font-semibold leading-tight tracking-[-0.025em] sm:text-3xl text-foreground ${display}`}>{t.title}</h2>
+          <p className={`mt-3 max-w-[56ch] text-base leading-relaxed text-foreground-muted ${body}`}>
             {t.intro}
           </p>
         </header>
 
-        <div className="mt-10">
+        <div className="mt-6">
           <ol className="grid gap-x-12 lg:grid-cols-2">
             {t.items.map((item, i) => (
-              <li key={item.q} className="relative py-6">
+              <li key={item.q} className="relative py-4">
                 <div className="grid gap-3 sm:grid-cols-[4rem_1fr] sm:gap-6">
                   <div className="flex items-start gap-3">
                     <span className={`${mono} text-sm text-foreground-subtle tabular-nums`}>

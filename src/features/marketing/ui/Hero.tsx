@@ -5,8 +5,8 @@ import { ResolutionVisual } from "@/features/public-explanation/ResolutionVisual
 export function Hero({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
   const display = lang === "ja" ? "font-[family-name:var(--font-zen-kaku)]" : "font-[family-name:var(--font-outfit)]";
   const body = lang === "ja" ? "font-[family-name:var(--font-jp)]" : "";
-  const desktopHeadlineSize = lang === "ja" ? "lg:text-[3rem]" : "lg:text-[4.7rem]";
-  const headlineMeasure = lang === "ja" ? "max-w-[8em]" : "max-w-[11ch]";
+  const desktopHeadlineSize = lang === "ja" ? "lg:text-[3rem]" : "lg:text-[4rem]";
+  const headlineMeasure = lang === "ja" ? "max-w-[8em]" : "max-w-[13ch]";
   const accentParts = t.title[1].split("\u200B");
 
   return (

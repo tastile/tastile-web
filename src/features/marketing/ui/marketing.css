@@ -464,3 +464,9 @@
 .lp-journey-rail {
   scroll-behavior: smooth;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-journey-rail {
+    scroll-behavior: auto;
+  }
+}

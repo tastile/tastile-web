@@ -11,13 +11,13 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
   const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
-    <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-16 pb-20 lg:pt-20 lg:pb-24">
+    <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-12 pb-16 lg:pt-14 lg:pb-16">
       <div className="relative z-10">
         <div className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
             {t.startHereLabel}
           </p>
-          <h2 className={`mt-4 mkt-display-1 text-foreground ${display}`}>
+          <h2 className={`mt-4 text-3xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl text-foreground ${display}`}>
             <span className="block">{t.title[0]}</span>
             <span className="block text-primary">{t.title[1]}</span>
           </h2>
@@ -27,7 +27,7 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
         </div>
 
         {/* Promise list — vertical, not horizontal card. */}
-        <ul className="mt-10 flex flex-col gap-3">
+        <ul className="mt-7 flex flex-col gap-3">
           {t.promise.map((p) => (
             <li key={p} className={`flex items-center gap-3 text-base text-foreground ${display}`}>
               <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
@@ -39,7 +39,7 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
         </ul>
 
         {/* CTAs. */}
-        <div className="mt-10 flex flex-wrap items-center gap-3">
+        <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link
             href="/docs"
             className={`mkt-cta inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-sm font-medium text-background hover:bg-interactive-hover ${display}`}
@@ -56,7 +56,7 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
         </div>
 
         {/* Footer micro-info. */}
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 pt-12 text-caption font-medium uppercase tracking-[0.22em] text-foreground-subtle">
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 pt-8 text-caption font-medium uppercase tracking-[0.22em] text-foreground-subtle">
           <span className={display}>{t.freeTierNote}</span>
           <span className={`${mono} text-foreground-muted`}>·</span>
           <span className={display}>{t.cancelNote}</span>

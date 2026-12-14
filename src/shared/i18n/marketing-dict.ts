@@ -55,6 +55,7 @@ export type Dict = {
     axisLabel: string;
     exampleLabel: string;
     rows: Array<{ numeral: string; name: string; lede: string; body: string; example: string }>;
+    journey: Record<"scenario" | "declaration" | "recurrence" | "generate" | "placed" | "fixed" | "unmet" | "facts" | "pause" | "future" | "decision" | "core" | "clients" | "detail" | "next" | "prev" | "nextLabel" | "noScript", string>;
   };
   lifecycle: {
     eyebrow: string;
@@ -346,6 +347,26 @@ function reshape(flat: FlatMarketingLanding): Dict {
       axisLabel: pickString(bento, "axisLabel"),
       exampleLabel: pickString(bento, "exampleLabel"),
       rows: bentoRows,
+      journey: {
+        scenario: pickString(bento, "journeyScenario"),
+        declaration: pickString(bento, "journeyDeclaration"),
+        recurrence: pickString(bento, "journeyRecurrence"),
+        generate: pickString(bento, "journeyGenerate"),
+        placed: pickString(bento, "journeyPlaced"),
+        fixed: pickString(bento, "journeyFixed"),
+        unmet: pickString(bento, "journeyUnmet"),
+        facts: pickString(bento, "journeyFacts"),
+        pause: pickString(bento, "journeyPause"),
+        future: pickString(bento, "journeyFuture"),
+        decision: pickString(bento, "journeyDecision"),
+        core: pickString(bento, "journeyCore"),
+        clients: pickString(bento, "journeyClients"),
+        detail: pickString(bento, "journeyDetail"),
+        next: pickString(bento, "journeyNext"),
+        prev: pickString(bento, "journeyPrev"),
+        nextLabel: pickString(bento, "journeyNextLabel"),
+        noScript: pickString(bento, "journeyNoScript"),
+      },
     },
     lifecycle: {
       eyebrow: pickString(lifecycle, "eyebrow"),

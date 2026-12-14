@@ -1,8 +1,14 @@
 # LP空間設計の実装証跡 — 2026-12
 
-対象: Home (`/`) の空間構成。`104c9fe0` のuniform shell / mosaic構成に対するreview `6318365898`を受け、6能力の意味とDocs導線を保持したままLPの幅階層と探索方法を作り直した。
+対象はHome (`/`) の空間構成である。review `6324458488` と #329 の「LP空間設計の実物確認・残件」に対し、成立済みの960px / 672px / 1280px / viewportの幅階層は保持し、独立した図の横並びだけを一つの連続した視覚体験へ作り替えた。幅の再設計やコンセプト研究には戻っていない。
 
-## 採用した空間構造
+## 採用した構成
+
+capability journeyは6枚の独立カードではなく、公開用に合成した一つの語学レビューを追う幅3300pxの視覚空間である。火・木07:10・30分という一つの宣言が、発生、配置、実行の事実、未充足、未来配置の再評価、Coreへの入力とread modelの出力へ連続して姿を変える。同一の緑の時間対象を各段階で保持し、固定時間はhatch、判断が残る領域は赤、未来の変更だけをamberで示す。scroll-jackingはなく、vertical scrollは奪わない。
+
+全6能力を同じ粒度で説明する必要はないため、図の主体は宣言からCoreまでの意味の連鎖とし、各能力の詳細は従来どおりDocsへリンクする。rail前方にあった最初の2能力の重複表示は削除した。
+
+## 幅階層の保持
 
 基準幅はLPローカルに分離し、共通のapp/docs `layout-shell` は変更していない。
 
@@ -13,68 +19,59 @@
 | Hero visual / wide axis | 1280px | 0.889 | 80 |
 | capability journey container | 1440px | 1.000 | 0 |
 
-実測は `.tmp/lp-spatial/after/home-desktop-en-metrics.json` に基づく。背景だけを広げた全幅ではなく、宣言・反復・配置・実行・再調整・Core/clientの図版そのものがviewport幅のhorizontal journeyとして展開する。
+## 実描画
 
-## スクロールによる意味の展開
-
-capability journeyはvertical scrollを奪わない。`overflow-x`の局所的な横探索として実装し、宣言→反復生成→時間配置→実行評価→再調整→Core/clientの順に同じ製品意味をたどる。中央のtime placementだけを大きくし、前後の能力は小さめの断面として扱う。mobileでも同型6カードの縦積みではなく、同じ横探索へtouch swipeで入る。
-
-操作は次の3系統を保持する。
-
-- touch / trackpad / horizontal scroll
-- rail focus後のkeyboard左右キー
-- 先頭コントロールと各stageのnext button（inline scriptによるscroll。hydration待ちではない）
-
-JavaScript無効時もserver-rendered content自体は表示される。root `loading.tsx`のstreaming fallbackを外し、no-JSで中央spinnerだけになる状態を解消した。no-JSではbuttonは動かないが、内容はDOM上に存在し、keyboard / pointing deviceの水平scrollで到達できる。
-
-## Before / After
-
-| Desktop | Mobile |
+| Home desktop | Home mobile |
 | --- | --- |
-| ![Home desktop before/after](home-desktop-before-after.jpg) | ![Home mobile before/after](home-mobile-before-after.jpg) |
+| ![Home desktop](home-desktop-en-final.jpg) | ![Home mobile](home-mobile-ja-final.jpg) |
 
-## Capability journeyの実描画
-
-| Start | Middle | End |
+| Journey start | Journey middle | Journey end |
 | --- | --- | --- |
 | ![journey start](journey-desktop-start.jpg) | ![journey middle](journey-desktop-middle.jpg) | ![journey end](journey-desktop-end.jpg) |
 
-## 参照比較
+mobile endpointの実描画:
 
-参照は構成原理の確認に限定し、コピーやUIを移植していない。
+![mobile journey end](journey-mobile-end.png)
+
+## 全区間の到達証拠
+
+`interaction-result.json` の実測値である。desktop viewportは1440×1000、mobile viewportは390×844。
+
+| viewport | scrollWidth | clientWidth | max scrollLeft | start | middle | end |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| desktop | 3300 | 1440 | 1860 | 0 | 1180 | 1860 |
+| mobile | 3300 | 390 | 2910 | 0 | 1107 | 2910 |
+
+semantic stopはdesktopで `240 / 710 / 1180 / 1650 / 2120 / 2590`、mobileで `20 / 563 / 1107 / 1650 / 2193 / 2737` である。end画像はscrollLeftが最大値へ到達した状態で、Core / clients / read model / commandの最終対象が同一viewport内に見える。前後buttonは固定割合の`scrollBy`ではなく、これらのstop位置へ移動する。先頭ではprev、終端ではnextが無効化される。mobileでもnextは最終stopでクランプせず、rail最大値2910まで進むことを確認した。
+
+`input-proof.json` の実測では、keyboard ArrowRightで `0 → 37`、reduced motion環境でのnext操作でsemantic target `710` へ到達し、mobile touch swipeで `0 → 872` へ移動した。`prefers-reduced-motion`ではrailの`scroll-behavior`を`auto`へ切り替える。
+
+## 独立した実描画確認
+
+初回のscoped reviewではmobile 390pxでnextが`2737`に止まり、最大`2910`へ届かないImportantが見つかった。最終stopではcaption位置ではなくrail最大値へ移動するよう修正し、再確認ではnextが`0 → 563 → 1107 → 1650 → 2193 → 2910`へ進み、末端でdisabledになることが確認された。最終判定はCritical / ImportantなしのAcceptである。独立レビューは欠陥発見の証拠であり、最終承認の代替ではない。
+
+## JavaScriptなしの境界
+
+no-JSではbuttonを表示しない。server-rendered railは残り、`tabIndex=0`のfocusableな水平scroll領域として閲覧できる。`nojs-home.jpg`はrail直上の実描画で、`interaction-result.json`ではcontrols hidden / rail exists / focusable / text visibleを確認している。
+
+root `loading.tsx`を削除した影響を公開LP以外へ広げないため、認証後app、dashboard、cli、auth配下には共有の`LoadingFallback`を使うroute-local loadingを戻した。公開marketing/docsはspinnerだけのfallbackを持たず、app側の遷移表示は除去しない。
+
+## 後半の収束
+
+Manifestoで示す実行逸脱、capability journeyで示す能力連鎖、後半で示す利用条件の役割を分けた。Availability / FAQ / CTAはdisplay headingの反復を避け、読み物幅の短い確認導線へ縮めた。提供条件、無認証Docs、正確性の注意、最終CTAは削除せず、Home後半では繰り返し説明しない。
+
+## 参照と公開境界
+
+参照は構成原理の確認に限定し、コピーやUIを移植していない。第三者の画面写真は再配布権限を確認できないため、公開Git treeから`reference-linear.jpg`、`reference-stripe.jpg`、`reference-inngest.jpg`を削除し、原参照リンクと観察記録へ置き換えた。履歴rewriteはしていない。
 
 | Reference | 観察した構造 | Tastileへの翻訳 |
 | --- | --- | --- |
-| ![Linear](reference-linear.jpg) | Linearは狭いreading axisから製品visualの大きな面へ移し、後半で機能集合へ収束する | TastileではHeroの狭い軸からwide visual、さらにfull-width journeyへ段階を設けた |
-| ![Stripe](reference-stripe.jpg) | Stripeはviewport端まで使うvisual面と、小さな本文幅の落差で製品の規模感を作る | Tastileでは背景ではなく時間構造そのものをviewport幅へ出した |
-| ![Inngest](reference-inngest.jpg) | Inngestは機構を断面図と工程の連続として説明し、装飾カードの一覧にしない | Tastileでは宣言からCore/clientまでを一つの探索列として扱った |
+| [Linear](https://linear.app/) | 狭いreading axisから製品visualの大きな面へ移し、後半で機能集合へ収束する | Heroの狭い軸からwide visual、full-width journeyへ段階を設けた |
+| [Stripe](https://stripe.com/) | viewport端まで使うvisual面と、小さな本文幅の落差で製品の規模感を作る | 背景ではなく時間構造そのものをviewport幅へ出した |
+| [Inngest](https://www.inngest.com/) | 機構を断面図と工程の連続として説明し、装飾カードの一覧にしない | 宣言からCore/clientまでを一つの探索空間として扱った |
 
-## 独立レビューと修正
+## 保持したものと限界
 
-初回の独立rendered reviewはCriticalなし・Important 2件でReviseだった。
+保持したものは6能力のDocs導線、公開fixtureと仕様例の区別、90+15 fragmentation semantics、command client→Core / read・sync Core→client、静的配信、認証/登録制限/法務/API/課金の導線、`#173` freezeとrelease→main明示承認境界である。
 
-1. desktopでhorizontal journeyの操作が発見・操作しにくい
-2. JavaScript無効時に空白spinnerだけが表示される
-
-修正結果:
-
-- `scrollbar-color`を明示し、先頭コントロールと各stageのnext buttonを追加した
-- inline scriptのclick controlは実ブラウザで `scrollLeft 0 → 1140` を確認した
-- keyboard ArrowRightでもscrollが進むことを確認した
-- root `loading.tsx`を削除し、JS無効でHero本文とHeaderが描画されることを確認した
-- scoped re-checkはCritical / ImportantなしのAccept。独立レビューは欠陥発見の証拠であり、最終採用の代替ではない
-
-## 保持したもの
-
-- 6能力の意味、Docsリンク、公開境界、fixture / specification-shaped exampleの区別
-- `time-placement`の90+15 fragmentation semanticsとBackend command direction
-- README/OG、既存Docs詳細ページ、静的配信、認証/登録制限/法務/API/課金の導線
-- `#173` freezeとrelease→main明示承認境界
-
-## 残存する限界
-
-- rail内のSVGはDocs図版を素材にしているため、細部文字はmobileで小さい
-- stage間に明示的な矢印線はなく、順序は番号・proximity・next buttonへ依存する
-- Hero/Manifesto/後半sectionは完全に別々の体系ではなく、静かなreading axisを共有している
-- no-JS環境ではclick controlは動かない。内容閲覧は可能だが、水平scroll手段は環境へ依存する
-- Chromiumではscrollbar thumbが常時表示されない環境がある。操作はbutton / keyboard / touch / trackpadで補っている
+限界は、合成ケースが語学レビューに絞られるためreportの240分例を同じ図では展開していないこと、railの3300px全体を一度に俯瞰できないこと、mobileでは図の細部を読むために水平探索が必要なことである。全能力の詳細粒度はDocs詳細ページが担う。

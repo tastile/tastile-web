@@ -1,20 +1,84 @@
 {
   "desktop": {
-    "viewport": { "width": 1440, "height": 1000 },
-    "railScrollWidth": 4568,
-    "railClientWidth": 1440,
-    "explicitNextControl": { "beforeScrollLeft": 0, "afterScrollLeft": 1140, "moved": true },
-    "keyboardArrowRight": { "beforeScrollLeft": 0, "afterScrollLeft": 324, "moved": true },
-    "horizontalPageOverflow": 0
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "metrics": {
+      "scrollWidth": 3300,
+      "clientWidth": 1440,
+      "max": 1860,
+      "stops": [
+        240,
+        710,
+        1180,
+        1650,
+        2120,
+        2590
+      ]
+    },
+    "observed": {
+      "start": {
+        "scrollLeft": 0,
+        "max": 1860
+      },
+      "middle": {
+        "scrollLeft": 1180,
+        "max": 1860
+      },
+      "end": {
+        "scrollLeft": 1860,
+        "max": 1860
+      }
+    }
   },
-  "mobileTouch": {
-    "viewport": { "width": 390, "height": 844 },
-    "railScrollWidth": 2123,
-    "touchSwipeObservedByIndependentReview": { "beforeScrollLeft": 0, "afterScrollLeft": 309, "verticalScrollUnchanged": true }
+  "mobile": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "metrics": {
+      "scrollWidth": 3300,
+      "clientWidth": 390,
+      "max": 2910,
+      "stops": [
+        20,
+        563,
+        1107,
+        1650,
+        2193,
+        2737
+      ]
+    },
+    "observed": {
+      "start": {
+        "scrollLeft": 0,
+        "max": 2910
+      },
+      "middle": {
+        "scrollLeft": 1107,
+        "max": 2910
+      },
+      "end": {
+        "scrollLeft": 2910,
+        "max": 2910
+      }
+    }
   },
-  "noJavaScript": {
-    "serverRenderedContentVisible": true,
-    "loadingSpinnerOnly": false,
-    "note": "Buttons require JavaScript, but the content remains present and horizontally scrollable/focusable."
-  }
+  "nojs": {
+    "controlsHidden": true,
+    "railExists": true,
+    "focusable": true,
+    "textVisible": true
+  },
+  "endReached": true,
+  "semanticTargets": [
+    240,
+    710,
+    1180,
+    1650,
+    2120,
+    2590
+  ],
+  "horizontalOverflow": 0
 }
