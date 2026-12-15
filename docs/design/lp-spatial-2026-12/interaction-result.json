@@ -1,84 +1,96 @@
 {
-  "desktop": {
-    "viewport": {
-      "width": 1440,
-      "height": 1000
-    },
-    "metrics": {
-      "scrollWidth": 3300,
-      "clientWidth": 1440,
+  "desktopDirect": {
+    "name": "desktopDirect",
+    "forward": [
+      0,
+      240,
+      710,
+      1180,
+      1650,
+      1860
+    ],
+    "atEnd": {
+      "scrollLeft": 1860,
       "max": 1860,
-      "stops": [
-        240,
-        710,
-        1180,
-        1650,
-        2120,
-        2590
-      ]
+      "nextDisabled": true
     },
-    "observed": {
-      "start": {
-        "scrollLeft": 0,
-        "max": 1860
-      },
-      "middle": {
-        "scrollLeft": 1180,
-        "max": 1860
-      },
-      "end": {
-        "scrollLeft": 1860,
-        "max": 1860
-      }
-    }
+    "backward": [
+      1860,
+      1650,
+      1180,
+      710,
+      240,
+      0
+    ],
+    "atStart": {
+      "scrollLeft": 0,
+      "prevDisabled": true
+    },
+    "reversible": true,
+    "noDuplicateStops": true
   },
-  "mobile": {
-    "viewport": {
-      "width": 390,
-      "height": 844
-    },
-    "metrics": {
-      "scrollWidth": 3300,
-      "clientWidth": 390,
+  "mobileDirect": {
+    "name": "mobileDirect",
+    "forward": [
+      0,
+      20,
+      563,
+      1107,
+      1650,
+      2193,
+      2737,
+      2910
+    ],
+    "atEnd": {
+      "scrollLeft": 2910,
       "max": 2910,
-      "stops": [
-        20,
-        563,
-        1107,
-        1650,
-        2193,
-        2737
-      ]
+      "nextDisabled": true
     },
-    "observed": {
-      "start": {
-        "scrollLeft": 0,
-        "max": 2910
-      },
-      "middle": {
-        "scrollLeft": 1107,
-        "max": 2910
-      },
-      "end": {
-        "scrollLeft": 2910,
-        "max": 2910
-      }
-    }
+    "backward": [
+      2910,
+      2737,
+      2193,
+      1650,
+      1107,
+      563,
+      20,
+      0
+    ],
+    "atStart": {
+      "scrollLeft": 0,
+      "prevDisabled": true
+    },
+    "reversible": true,
+    "noDuplicateStops": true
   },
-  "nojs": {
-    "controlsHidden": true,
-    "railExists": true,
-    "focusable": true,
-    "textVisible": true
-  },
-  "endReached": true,
-  "semanticTargets": [
-    240,
-    710,
-    1180,
-    1650,
-    2120,
-    2590
-  ],
-  "horizontalOverflow": 0
+  "desktopAfterInternalNavigation": {
+    "name": "desktopAfterInternalNavigation",
+    "forward": [
+      0,
+      240,
+      710,
+      1180,
+      1650,
+      1860
+    ],
+    "atEnd": {
+      "scrollLeft": 1860,
+      "max": 1860,
+      "nextDisabled": true
+    },
+    "backward": [
+      1860,
+      1650,
+      1180,
+      710,
+      240,
+      0
+    ],
+    "atStart": {
+      "scrollLeft": 0,
+      "prevDisabled": true
+    },
+    "reversible": true,
+    "noDuplicateStops": true
+  }
 }

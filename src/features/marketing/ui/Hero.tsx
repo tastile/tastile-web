@@ -5,20 +5,20 @@ import { ResolutionVisual } from "@/features/public-explanation/ResolutionVisual
 export function Hero({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
   const display = lang === "ja" ? "font-[family-name:var(--font-zen-kaku)]" : "font-[family-name:var(--font-outfit)]";
   const body = lang === "ja" ? "font-[family-name:var(--font-jp)]" : "";
-  const desktopHeadlineSize = lang === "ja" ? "lg:text-[3rem]" : "lg:text-[4rem]";
-  const headlineMeasure = lang === "ja" ? "max-w-[8em]" : "max-w-[13ch]";
+  const desktopHeadlineSize = lang === "ja" ? "lg:text-[2.75rem]" : "lg:text-[3rem]";
+  const headlineMeasure = lang === "ja" ? "max-w-[10em]" : "max-w-[16ch]";
   const accentParts = t.title[1].split("\u200B");
 
   return (
     <section className="lp-shell px-5 pb-16 pt-8 sm:px-0 lg:pb-24 lg:pt-12">
       <div className="grid gap-10 lg:grid-cols-12 lg:items-end">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <p className="inline-flex items-center gap-2 text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
             <span className="inline-block size-1.5 rounded-full bg-primary" />
             {t.badge}
           </p>
           <h1 className={`mt-5 ${headlineMeasure} text-[2.65rem] font-semibold leading-[0.98] tracking-[-0.055em] text-foreground sm:text-6xl ${desktopHeadlineSize} ${display}`}>
-            <span className="block">{`${t.title[0]} `}</span>
+            <span className="block lg:whitespace-nowrap">{`${t.title[0]} `}</span>
             <span className="block text-primary">
               {accentParts.length > 1
                 ? accentParts.map((part) => <span key={part} className="inline-block">{part}</span>)
@@ -26,7 +26,7 @@ export function Hero({ t, lang }: { t: Dict["hero"]; lang: Lang }) {
             </span>
           </h1>
         </div>
-        <div className="lg:col-span-7 lg:pb-2">
+        <div className="lg:col-span-6 lg:pb-2">
           <div className="max-w-[68ch] lg:ml-auto">
             <p className={`text-lg leading-relaxed text-foreground-muted sm:text-xl ${body}`}>{t.sub}</p>
             <p className={`mt-4 max-w-[62ch] text-sm leading-relaxed text-foreground-subtle ${body}`}>{t.context}</p>

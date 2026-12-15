@@ -15,9 +15,9 @@ function IntegratedVisual({ c }: { c: Dict["bento"]["journey"] }) {
       <path d="M 100 292 H 3200" stroke={line} strokeWidth={4} strokeLinecap="round" />
       <path d="M 100 292 H 3200" stroke={blue} strokeWidth={4} strokeDasharray="1 18" strokeLinecap="round" opacity=".7" />
       {/* declaration */}
-      <g transform="translate(-45 0)">
+      <g transform="translate(-90 0)">
       {[0,1,2,3].map(i=><rect key={i} x={100+(i%2)*190} y={70+Math.floor(i/2)*58} width="170" height="42" rx="18" fill={surface} stroke={[blue,mint,amber,red][i]} strokeWidth={2} />)}
-        <T x="185" y="97" anchor="middle" fill={blue}>30m</T><T x="375" y="97" anchor="middle" fill={mint}>Tue/Thu</T><T x="185" y="155" anchor="middle" fill={amber}>term</T><T x="375" y="155" anchor="middle" fill={red}>priority</T>
+        <T x="185" y="97" anchor="middle" fill={blue}>30m</T><T x="375" y="97" anchor="middle" fill={mint}>{c.tuesday}/{c.thursday}</T><T x="185" y="155" anchor="middle" fill={amber}>{c.term}</T><T x="375" y="155" anchor="middle" fill={red}>{c.priority}</T>
         <path d="M 285 182 C 285 225, 285 230, 285 250" stroke={blue} strokeWidth={3} fill="none" markerEnd="url(#arr)" />
         <rect x="155" y="245" width="260" height="92" rx="34" fill="color-mix(in srgb,var(--primary) 12%,var(--surface-0))" stroke={blue} strokeWidth={3} />
         <T x="285" y="284" anchor="middle" fill={blue} size="22" weight={850}>{c.declaration}</T><T x="285" y="317" anchor="middle" size="17">{c.recurrence}</T>
@@ -25,33 +25,46 @@ function IntegratedVisual({ c }: { c: Dict["bento"]["journey"] }) {
       {/* generation */}
       <rect x="610" y="245" width="240" height="92" rx="34" fill="color-mix(in srgb,#15936f 13%,var(--surface-0))" stroke={mint} strokeWidth={3} />
       <T x="730" y="291" anchor="middle" fill={mint} size="22" weight={850}>{c.recurrence}</T>
-      {[0,1,2,3].map(i=><g key={i}><path d={`M 730 337 C 730 390, ${650+i*80} 390, ${650+i*80} 430`} stroke={i===3?line:mint} strokeWidth={3} fill="none" strokeDasharray={i===3?"6 8":"0"} /><circle cx={650+i*80} cy="462" r="27" fill={i===3?"transparent":mint} stroke={mint} strokeWidth={3} strokeDasharray={i===3?"5 5":"0"} /><T x={650+i*80} y="469" anchor="middle" fill={i===3?muted:"white"} size="15">{i%2?"Thu":"Tue"}</T></g>)}
+      {[0,1,2,3].map(i=><g key={i}><path d={`M 730 337 C 730 390, ${650+i*80} 390, ${650+i*80} 430`} stroke={i===3?line:mint} strokeWidth={3} fill="none" strokeDasharray={i===3?"6 8":"0"} /><circle cx={650+i*80} cy="462" r="27" fill={i===3?"transparent":mint} stroke={mint} strokeWidth={3} strokeDasharray={i===3?"5 5":"0"} /><T x={650+i*80} y="469" anchor="middle" fill={i===3?muted:"white"} size="15">{i%2?c.thursday:c.tuesday}</T></g>)}
       <T x="730" y="535" anchor="middle" fill={mint}>{c.generate}</T>
       {/* placement */}
-      <T x="1120" y="95" fill={muted}>{c.fixed}</T><rect x="1120" y="120" width="520" height="210" rx="28" fill={surface} stroke={line} strokeWidth={2} />
-      <rect x="1150" y="170" width="120" height="70" rx="15" fill="url(#hatch)" stroke={line} />
-      <rect x="1300" y="170" width="95" height="70" rx="15" fill={mint} /><rect x="1435" y="170" width="95" height="70" rx="15" fill={mint} />
-      <T x="1347" y="211" anchor="middle" fill="white">30</T><T x="1482" y="211" anchor="middle" fill="white">30</T>
-      <rect x="1150" y="265" width="380" height="34" rx="13" fill="transparent" stroke={blue} strokeWidth={2} strokeDasharray="7 7" /><T x="1380" y="358" anchor="middle" fill={blue}>{c.placed}</T>
+      <T x="1120" y="95" fill={muted}>{c.fixed} / {c.open} / 07:10</T><rect x="1120" y="120" width="350" height="230" rx="28" fill={surface} stroke={line} strokeWidth={2} />
+      {[0,1].map(i=><g key={i}>
+        <T x="1152" y={172+i*82} fill={muted} size="15">{i===0?c.tuesday:c.thursday}</T>
+        <rect x="1175" y={145+i*82} width="55" height="42" rx="12" fill="url(#hatch)" stroke={line} />
+        <rect x="1238" y={145+i*82} width="125" height="42" rx="12" fill={mint} />
+        <rect x="1370" y={145+i*82} width="85" height="42" rx="12" fill="transparent" stroke={blue} strokeWidth={2} strokeDasharray="7 7" />
+        <T x="1300" y={172+i*82} anchor="middle" fill="white" size="14">07:10 · 30m</T>
+        <T x="1412" y={172+i*82} anchor="middle" fill={blue} size="13">{c.open}</T>
+      </g>)}
+      <T x="1295" y="358" anchor="middle" fill={blue}>{c.placed}</T>
       {/* execution */}
-      <rect x="1780" y="165" width="165" height="72" rx="16" fill={mint} /><rect x="1945" y="165" width="62" height="72" rx="14" fill="color-mix(in srgb,var(--warning) 24%,var(--surface-0))" stroke={amber} strokeWidth={2} /><rect x="2007" y="165" width="180" height="72" rx="16" fill={mint} opacity=".9" />
-      <T x="1862" y="209" anchor="middle" fill="white">11</T><T x="1976" y="209" anchor="middle" fill={amber} size="15">{c.pause}</T><T x="2097" y="209" anchor="middle" fill="white">12</T>
-      <rect x="1780" y="285" width="245" height="70" rx="22" fill="color-mix(in srgb,var(--primary) 12%,var(--surface-0))" stroke={blue} strokeWidth={2} /><T x="1902" y="328" anchor="middle" fill={blue}>{c.facts}</T>
-      <rect x="2050" y="285" width="137" height="70" rx="22" fill="color-mix(in srgb,var(--danger) 11%,var(--surface-0))" stroke={red} strokeWidth={2} /><T x="2118" y="328" anchor="middle" fill={red}>{c.unmet}</T>
+      <g transform="translate(-85 0)">
+      <rect x="1780" y="145" width="300" height="86" rx="20" fill="transparent" stroke={blue} strokeWidth={2} strokeDasharray="7 7" />
+      <rect x="1780" y="160" width="110" height="56" rx="14" fill={mint} /><rect x="1890" y="160" width="120" height="56" rx="0" fill={mint} opacity=".88" /><rect x="2010" y="160" width="70" height="56" rx="14" fill="color-mix(in srgb,var(--danger) 13%,var(--surface-0))" stroke={red} strokeWidth={2} />
+      <path d="M 1890 146 V 231" stroke={amber} strokeWidth={5} strokeLinecap="round" />
+      <T x="1835" y="195" anchor="middle" fill="white" size="15">11m</T><T x="1950" y="195" anchor="middle" fill="white" size="15">12m</T><T x="2045" y="195" anchor="middle" fill={red} size="14">7m</T>
+      <T x="1890" y="132" anchor="middle" fill={amber} size="13">{c.pause}</T><T x="1930" y="255" anchor="middle" fill={blue}>{c.planned30}</T>
+      <T x="1902" y="328" anchor="middle" fill={blue}>{c.facts}</T><T x="2118" y="328" anchor="middle" fill={red}>{c.unmet}</T>
+      </g>
       {/* replanning */}
-      <rect x="2310" y="145" width="400" height="180" rx="28" fill={surface} stroke={line} strokeWidth={2} />
-      <rect x="2340" y="180" width="92" height="58" rx="14" fill={mint} opacity=".8" /><rect x="2442" y="180" width="105" height="58" rx="14" fill="url(#hatch)" stroke={line} />
-      <path d="M 2400 250 C 2470 280, 2540 280, 2605 238" stroke={amber} strokeWidth={4} fill="none" strokeDasharray="8 7" />
-      <rect x="2555" y="180" width="105" height="58" rx="14" fill={mint} /><T x="2510" y="363" anchor="middle" fill={amber}>{c.future}</T><T x="2510" y="397" anchor="middle" fill={red}>{c.decision}</T>
+      <rect x="2190" y="145" width="330" height="180" rx="28" fill={surface} stroke={line} strokeWidth={2} />
+      <rect x="2220" y="180" width="92" height="58" rx="14" fill={mint} opacity=".8" /><rect x="2310" y="180" width="90" height="58" rx="14" fill="url(#hatch)" stroke={line} /><T x="2266" y="215" anchor="middle" fill="white" size="12">fact</T><T x="2355" y="215" anchor="middle" fill={muted} size="11">fixed</T>
+      <path d="M 2260 250 C 2320 280, 2400 280, 2465 238" stroke={amber} strokeWidth={4} fill="none" strokeDasharray="8 7" />
+      <rect x="2410" y="180" width="80" height="58" rx="14" fill={mint} /><T x="2450" y="215" anchor="middle" fill="white" size="12">future</T><T x="2355" y="363" anchor="middle" fill={amber}>{c.future}</T><T x="2355" y="397" anchor="middle" fill={red}>{c.decision}</T>
       {/* core */}
-      {[0,1,2].map(i=><g key={i}><rect x="2850" y={70+i*54} width="120" height="36" rx="14" fill={surface} stroke={[blue,mint,amber][i]} strokeWidth={2} /><T x="2910" y={93+i*54} anchor="middle" fill={[blue,mint,amber][i]} size="13">{["declare","fact","change"][i]}</T></g>)}
-      <rect x="3030" y="90" width="180" height="170" rx="42" fill="color-mix(in srgb,var(--primary) 13%,var(--surface-0))" stroke={blue} strokeWidth={3} /><T x="3120" y="158" anchor="middle" fill={blue} size="28" weight={900}>Core</T><T x="3120" y="196" anchor="middle" fill={blue} size="15">Effective</T>
-      <path d="M 2970 105 C 3005 105, 3010 125, 3030 135 M 2970 160 C 3000 160, 3010 160, 3030 160 M 2970 214 C 3005 214, 3010 200, 3030 190" stroke={line} strokeWidth={3} fill="none" />
-      <rect x="2890" y="315" width="140" height="48" rx="18" fill="color-mix(in srgb,#15936f 13%,var(--surface-0))" stroke={mint} strokeWidth={2} /><T x="2960" y="346" anchor="middle" fill={mint} size="15">read model</T>
-      <rect x="3070" y="315" width="130" height="48" rx="18" fill={surface} stroke={line} strokeWidth={2} /><T x="3135" y="346" anchor="middle" size="15">clients</T>
-      <path d="M 3135 315 C 3135 280, 3130 270, 3120 260" stroke={blue} strokeWidth={3} fill="none" /><path d="M 2960 363 C 2790 430, 2740 520, 2730 580 H 105" stroke={amber} strokeWidth={3} fill="none" strokeDasharray="8 8" />
-      <T x="3020" y="440" anchor="middle" fill={blue}>{c.core}</T><T x="3020" y="474" anchor="middle" fill={amber}>{c.clients}</T>
-      <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M 0 8 L 8 0" stroke={line} strokeWidth={2} opacity=".65" /></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={blue} /></marker></defs>
+      <g transform="translate(20 0)">
+      {[0,1,2].map(i=><g key={i}><rect x="2915" y={54+i*48} width="86" height="34" rx="14" fill={surface} stroke={[blue,mint,amber][i]} strokeWidth={2} /><T x="2958" y={76+i*48} anchor="middle" fill={[blue,mint,amber][i]} size="11">{["declare","fact","change"][i]}</T><path d={`M 3001 ${71+i*48} H 3018`} stroke={[blue,mint,amber][i]} strokeWidth={2.5} /></g>)}
+      <rect x="3018" y="72" width="104" height="160" rx="32" fill="color-mix(in srgb,var(--primary) 13%,var(--surface-0))" stroke={blue} strokeWidth={3} /><T x="3070" y="139" anchor="middle" fill={blue} size="22" weight={900}>Core</T><T x="3070" y="174" anchor="middle" fill={blue} size="12">Effective</T>
+      <path d="M 3070 232 V 260" stroke={mint} strokeWidth={3} markerEnd="url(#arrMint)" />
+      <rect x="3018" y="260" width="104" height="46" rx="18" fill="color-mix(in srgb,#15936f 13%,var(--surface-0))" stroke={mint} strokeWidth={2} /><T x="3070" y="289" anchor="middle" fill={mint} size="12">read model</T>
+      <path d="M 3018 283 H 3001" stroke={mint} strokeWidth={3} markerEnd="url(#arrMint)" />
+      <rect x="2915" y="260" width="86" height="46" rx="18" fill={surface} stroke={line} strokeWidth={2} /><T x="2958" y="289" anchor="middle" size="12">clients</T>
+      <path d="M 2958 260 C 2958 205, 3008 200, 3024 190" stroke={amber} strokeWidth={3} fill="none" markerEnd="url(#arrAmber)" />
+      <T x="2958" y="335" anchor="middle" fill={amber} size="12">command</T>
+      <T x="3033" y="386" anchor="middle" fill={blue} size="13">{c.core}</T><T x="3033" y="418" anchor="middle" fill={amber} size="13">{c.clients}</T>
+      </g>
+      <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M 0 8 L 8 0" stroke={line} strokeWidth={2} opacity=".65" /></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={blue} /></marker><marker id="arrMint" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={mint} /></marker><marker id="arrAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={amber} /></marker></defs>
     </svg>
   );
 }
@@ -73,7 +86,7 @@ export function CapabilityJourney({ t, lang }: { t: Dict["bento"]; lang: Lang })
           <button hidden data-journey-control data-journey-prev type="button" aria-label={c.prev} className="inline-flex size-10 items-center justify-center rounded-full bg-background/85 text-foreground ring-1 ring-border backdrop-blur transition-colors hover:bg-surface-1 disabled:opacity-35"><ArrowRight className="size-4 rotate-180" strokeWidth={1.8} /></button>
           <button hidden data-journey-control data-journey-next type="button" aria-label={c.nextLabel} className="inline-flex size-10 items-center justify-center rounded-full bg-foreground text-background transition-colors hover:bg-interactive-hover disabled:opacity-35"><ArrowRight className="size-4" strokeWidth={1.8} /></button>
         </div>
-        <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(event){var button=event.target.closest("[data-journey-prev],[data-journey-next]");if(!button)return;var rail=document.querySelector(".lp-journey-rail");if(!rail)return;var stops=Array.prototype.slice.call(rail.querySelectorAll("[data-journey-stop]"));if(!stops.length)return;var positions=stops.map(function(s){return s.offsetLeft});var current=0;positions.forEach(function(p,i){if(p<=rail.scrollLeft+80)current=i});var next=current+(button.hasAttribute("data-journey-prev")?-1:1);next=Math.max(0,Math.min(stops.length-1,next));var maxScroll=rail.scrollWidth-rail.clientWidth;var target=next===stops.length-1?maxScroll:Math.min(positions[next],maxScroll);rail.scrollTo({left:target,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});document.addEventListener("DOMContentLoaded",function(){var rail=document.querySelector(".lp-journey-rail");document.querySelectorAll("[data-journey-control]").forEach(function(b){b.hidden=false});if(!rail)return;function update(){var max=rail.scrollWidth-rail.clientWidth;var prev=document.querySelector("[data-journey-prev]");var next=document.querySelector("[data-journey-next]");if(prev)prev.disabled=rail.scrollLeft<=4;if(next)next.disabled=rail.scrollLeft>=max-4}rail.addEventListener("scroll",update,{passive:true});update()});` }} />
+        <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(event){var button=event.target.closest("[data-journey-prev],[data-journey-next]");if(!button)return;var rail=document.querySelector(".lp-journey-rail");if(!rail)return;var stops=Array.prototype.slice.call(rail.querySelectorAll("[data-journey-stop]"));if(!stops.length)return;var max=rail.scrollWidth-rail.clientWidth;var positions=stops.map(function(s){return Math.max(0,s.offsetLeft)}).filter(function(p){return p<=max});if(positions[0]!==0)positions.unshift(0);if(positions[positions.length-1]<max)positions.push(max);positions=positions.filter(function(p,i){return positions.indexOf(p)===i});var forward=button.hasAttribute("data-journey-next");var target;if(forward){target=positions.find(function(p){return p>rail.scrollLeft+4})}else{target=positions.slice().reverse().find(function(p){return p<rail.scrollLeft-4})}if(target===undefined)return;rail.scrollTo({left:target,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});});document.addEventListener("DOMContentLoaded",function(){var rail=document.querySelector(".lp-journey-rail");document.querySelectorAll("[data-journey-control]").forEach(function(b){b.hidden=false});if(!rail)return;function update(){var max=rail.scrollWidth-rail.clientWidth;var prev=document.querySelector("[data-journey-prev]");var next=document.querySelector("[data-journey-next]");if(prev)prev.disabled=rail.scrollLeft<=4;if(next)next.disabled=rail.scrollLeft>=max-4}rail.addEventListener("scroll",update,{passive:true});update()});` }} />
         <noscript><p className="lp-read px-5 text-sm text-foreground-muted sm:px-0">{c.noScript}</p></noscript>
         <div className="lp-journey-rail overflow-x-auto pb-8 pt-2 lg:pb-12" tabIndex={0}>
           <div className="w-[3300px] pl-[max(1.25rem,calc((100vw-60rem)/2))] pr-[max(1.25rem,calc((100vw-60rem)/2))]">

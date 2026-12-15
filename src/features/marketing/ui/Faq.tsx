@@ -23,7 +23,7 @@ export function Faq({ t, lang }: { t: Dict["faq"]; lang: Lang }) {
 
         <div className="mt-6">
           <ol className="grid gap-x-12 lg:grid-cols-2">
-            {t.items.map((item, i) => (
+            {t.items.slice(4).map((item, i) => (
               <li key={item.q} className="relative py-4">
                 <div className="grid gap-3 sm:grid-cols-[4rem_1fr] sm:gap-6">
                   <div className="flex items-start gap-3">

@@ -1,16 +1,25 @@
 # LP空間設計の実装証跡 — 2026-12
 
-対象はHome (`/`) の空間構成である。review `6324458488` と #329 の「LP空間設計の実物確認・残件」に対し、成立済みの960px / 672px / 1280px / viewportの幅階層は保持し、独立した図の横並びだけを一つの連続した視覚体験へ作り替えた。幅の再設計やコンセプト研究には戻っていない。
+対象はHome (`/`) の空間構成である。#329「2026-12-15 最終収束条件」とreview `6341841218`に対し、成立済みの960px / 672px / 1280px / viewportの幅階層を保ち、操作の可逆性、mobileの理解単位、連続図の意味、後半の収束だけを修正した。幅の再設計やコンセプト研究には戻っていない。
 
 ## 採用した構成
 
-capability journeyは6枚の独立カードではなく、公開用に合成した一つの語学レビューを追う幅3300pxの視覚空間である。火・木07:10・30分という一つの宣言が、発生、配置、実行の事実、未充足、未来配置の再評価、Coreへの入力とread modelの出力へ連続して姿を変える。同一の緑の時間対象を各段階で保持し、固定時間はhatch、判断が残る領域は赤、未来の変更だけをamberで示す。scroll-jackingはなく、vertical scrollは奪わない。
+capability journeyは、公開用に合成した一つの語学レビューを追う幅3300pxの視覚空間である。火・木07:10・30分という一つの宣言が、反復発生、時間配置、実行の事実と未充足、未来配置の再評価、Coreへの入力とread modelの出力へ連続して姿を変える。scroll-jackingはなく、通常のvertical scrollは奪わない。
 
-全6能力を同じ粒度で説明する必要はないため、図の主体は宣言からCoreまでの意味の連鎖とし、各能力の詳細は従来どおりDocsへリンクする。rail前方にあった最初の2能力の重複表示は削除した。
+同一合成例の意味は次の対応で示す。
+
+- 宣言: `30m`、火/木、学期、優先度が一つの宣言へ集約される
+- 発生: 一つの反復宣言から火・木のoccurrenceが枝分かれし、将来の発生は破線で示す
+- 配置: 固定時間、配置済み`07:10 · 30m`、後続の空きを同じ火・木の行で示す
+- 実行: 計画30分に対し、中断を挟んだ`11m + 12m`の活動と`7m`の未充足を同じ尺で示す
+- 再調整: `fact`と`fixed`は動かさず、`future`だけが再評価対象であることを示す
+- Core/client: `declare / fact / change`がCoreへ入り、CoreがEffectiveとread modelを導出し、clientが描画してcommandを返す方向を矢印で示す
+
+日本語版の曜日、学期、優先度、固定、空き、配置、中断、活動、未充足は日本語語彙を使う。`Core`、`Effective`、`read model`、`command`などの技術語だけを残す。
 
 ## 幅階層の保持
 
-基準幅はLPローカルに分離し、共通のapp/docs `layout-shell` は変更していない。
+基準幅はLPローカルに分離し、共通のapp/docs `layout-shell`は変更していない。
 
 | 用途 | desktop 1440での実測 | viewport比 | x |
 | --- | ---: | ---: | ---: |
@@ -19,46 +28,65 @@ capability journeyは6枚の独立カードではなく、公開用に合成し�
 | Hero visual / wide axis | 1280px | 0.889 | 80 |
 | capability journey container | 1440px | 1.000 | 0 |
 
-## 実描画
+## 最終実描画
 
-| Home desktop | Home mobile |
-| --- | --- |
-| ![Home desktop](home-desktop-en-final.jpg) | ![Home mobile](home-mobile-ja-final.jpg) |
+desktop/mobile、英日のHome全体は次の4点である。
+
+| desktop EN | desktop JA | mobile EN | mobile JA |
+| --- | --- | --- | --- |
+| ![Home desktop EN](home-desktop-en-final.jpg) | ![Home desktop JA](home-desktop-ja-final.jpg) | ![Home mobile EN](home-mobile-en-final.jpg) | ![Home mobile JA](home-mobile-ja-final.jpg) |
 
 | Journey start | Journey middle | Journey end |
 | --- | --- | --- |
 | ![journey start](journey-desktop-start.jpg) | ![journey middle](journey-desktop-middle.jpg) | ![journey end](journey-desktop-end.jpg) |
 
-mobile endpointの実描画:
+mobileの各操作位置では、宣言、反復発生、配置、実行、再調整、Core/clientがそれぞれ読めるまとまりとして viewport に入る。代表は次の通りである。
 
-![mobile journey end](journey-mobile-end.png)
+| 発生 | 配置 | 実行 |
+| --- | --- | --- |
+| ![mobile generation](journey-mobile-stage-2.jpg) | ![mobile placement](journey-mobile-stage-3.jpg) | ![mobile execution](journey-mobile-stage-4.jpg) |
 
-## 全区間の到達証拠
+| 再調整 | Core/client直前 | Core/client終端 |
+| --- | --- | --- |
+| ![mobile replanning](journey-mobile-stage-5.jpg) | ![mobile core stop](journey-mobile-stage-6.jpg) | ![mobile core end](journey-mobile-end.png) |
 
-`interaction-result.json` の実測値である。desktop viewportは1440×1000、mobile viewportは390×844。
+## 操作の往復実測
 
-| viewport | scrollWidth | clientWidth | max scrollLeft | start | middle | end |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| desktop | 3300 | 1440 | 1860 | 0 | 1180 | 1860 |
-| mobile | 3300 | 390 | 2910 | 0 | 1107 | 2910 |
+`interaction-result.json`は、更新headの静的実描画に対するPlaywright実測である。desktop viewportは1440×1000、mobile viewportは390×844、reduced motionを有効化している。
 
-semantic stopはdesktopで `240 / 710 / 1180 / 1650 / 2120 / 2590`、mobileで `20 / 563 / 1107 / 1650 / 2193 / 2737` である。end画像はscrollLeftが最大値へ到達した状態で、Core / clients / read model / commandの最終対象が同一viewport内に見える。前後buttonは固定割合の`scrollBy`ではなく、これらのstop位置へ移動する。先頭ではprev、終端ではnextが無効化される。mobileでもnextは最終stopでクランプせず、rail最大値2910まで進むことを確認した。
+| 条件 | forward実測 | backward実測 | 端点 |
+| --- | --- | --- | --- |
+| desktop direct load | `0 → 240 → 710 → 1180 → 1650 → 1860` | `1860 → 1650 → 1180 → 710 → 240 → 0` | 始端prev disabled / 終端next disabled |
+| mobile direct load | `0 → 20 → 563 → 1107 → 1650 → 2193 → 2737 → 2910` | `2910 → 2737 → 2193 → 1650 → 1107 → 563 → 20 → 0` | 始端prev disabled / 終端next disabled |
+| desktop after internal navigation | `0 → 240 → 710 → 1180 → 1650 → 1860` | `1860 → 1650 → 1180 → 710 → 240 → 0` | direct loadと同一 |
 
-`input-proof.json` の実測では、keyboard ArrowRightで `0 → 37`、reduced motion環境でのnext操作でsemantic target `710` へ到達し、mobile touch swipeで `0 → 872` へ移動した。`prefers-reduced-motion`ではrailの`scroll-behavior`を`auto`へ切り替える。
+重複停止、desktopの`1650`欠落、mobileの`2737`欠落、真の`0`へ戻れない状態、終端でnextが有効なまま止まる状態はない。前後buttonは固定割合ではなく、rail内の`data-journey-stop`から得た一意な実位置へ移動し、`0`と`max`を端点として扱う。
 
-## 独立した実描画確認
-
-初回のscoped reviewではmobile 390pxでnextが`2737`に止まり、最大`2910`へ届かないImportantが見つかった。最終stopではcaption位置ではなくrail最大値へ移動するよう修正し、再確認ではnextが`0 → 563 → 1107 → 1650 → 2193 → 2910`へ進み、末端でdisabledになることが確認された。最終判定はCritical / ImportantなしのAcceptである。独立レビューは欠陥発見の証拠であり、最終承認の代替ではない。
+`input-proof.json`では、keyboard ArrowRightで`0 → 37`、reduced motion環境のnext操作で最初のsemantic stop`240`へ到達し、mobile touch swipeで`0 → 1026`へ移動した。`prefers-reduced-motion`ではrailの`scroll-behavior`を`auto`へ切り替える。
 
 ## JavaScriptなしの境界
 
-no-JSではbuttonを表示しない。server-rendered railは残り、`tabIndex=0`のfocusableな水平scroll領域として閲覧できる。`nojs-home.jpg`はrail直上の実描画で、`interaction-result.json`ではcontrols hidden / rail exists / focusable / text visibleを確認している。
+no-JSではbuttonを表示しない。server-rendered railは残り、`tabIndex=0`のfocusableな水平scroll領域として閲覧できる。`nojs-home.jpg`と`capture-proof.json`でcontrols hidden / rail exists / focusable / text visibleを確認した。
 
 root `loading.tsx`を削除した影響を公開LP以外へ広げないため、認証後app、dashboard、cli、auth配下には共有の`LoadingFallback`を使うroute-local loadingを戻した。公開marketing/docsはspinnerだけのfallbackを持たず、app側の遷移表示は除去しない。
 
 ## 後半の収束
 
-Manifestoで示す実行逸脱、capability journeyで示す能力連鎖、後半で示す利用条件の役割を分けた。Availability / FAQ / CTAはdisplay headingの反復を避け、読み物幅の短い確認導線へ縮めた。提供条件、無認証Docs、正確性の注意、最終CTAは削除せず、Home後半では繰り返し説明しない。
+Heroの英語見出しは`Life’s requirements,`を一行に保ち、accent部を`resolved into / executable structure.`の2行へ収めた。Manifestoは大見出しの階層を保ちながら過度なサイズを下げた。
+
+能力説明の後は、長いPricing/Availability/FAQ/CTAの反復を続けず、短い利用条件サマリ、公開/利用条件に関する後半FAQ、次に読む導線へ収束した。Availability、無認証Docs、図の正確性、料金未確定の注意、法務/API導線は削除していない。
+
+## 局所検証
+
+更新headで実施した scoped verification は次の通りである。既済の全体テスト、E2E、`build:prod`、release checkpoint journalは反復していない。
+
+- `bunx tsc --noEmit`: exit 0
+- scoped ESLint: exit 0
+- `bunx vitest run src/features/marketing/ui/PricingTeaser.test.tsx`: 2 tests passed
+- `bun run site:build`: exit 0
+- desktop/mobile、英日Home: horizontal overflow 0、console errors 0、external requests 0 (`matrix-proof.json`)
+- 静的HTML内の`api.tastile.app`、localhost、外部font/CDN参照: 0件
+- `git diff --check`: exit 0
 
 ## 参照と公開境界
 
@@ -74,4 +102,4 @@ Manifestoで示す実行逸脱、capability journeyで示す能力連鎖、後�
 
 保持したものは6能力のDocs導線、公開fixtureと仕様例の区別、90+15 fragmentation semantics、command client→Core / read・sync Core→client、静的配信、認証/登録制限/法務/API/課金の導線、`#173` freezeとrelease→main明示承認境界である。
 
-限界は、合成ケースが語学レビューに絞られるためreportの240分例を同じ図では展開していないこと、railの3300px全体を一度に俯瞰できないこと、mobileでは図の細部を読むために水平探索が必要なことである。全能力の詳細粒度はDocs詳細ページが担う。
+限界は、合成ケースが語学レビューに絞られるためreportの240分例を同じ図では展開していないこと、railの3300px全体を一度に俯瞰できないこと、mobileでは連続図を読むために水平探索が必要なことである。全能力の詳細粒度はDocs詳細ページが担う。AIによる受入判定を最終承認として扱わない。

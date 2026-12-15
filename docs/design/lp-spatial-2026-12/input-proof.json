@@ -1,17 +1,16 @@
 {
   "keyboard": {
     "before": 0,
-    "after": 37,
+    "after": 35,
     "moved": true
   },
   "reducedMotionControl": {
-    "afterClick": 710,
-    "target": 710,
+    "afterClick": 240,
     "semantic": true
   },
   "touch": {
     "before": 0,
-    "after": 872,
+    "after": 962,
     "moved": true
   }
 }

@@ -85,13 +85,19 @@ export const marketingLandingJa = {
     "journeyPause": "中断",
     "journeyFuture": "未来の可動分だけ変える",
     "journeyDecision": "判断が残る",
-    "journeyCore": "CoreがEffectiveとread modelを導出",
-    "journeyClients": "clientが表示 / commandを返す",
+    "journeyCore": "CoreがEffectiveを導出",
+    "journeyClients": "clientが描画 / commandを返す",
     "journeyDetail": "詳細を読む",
     "journeyNext": "次へ",
     "journeyPrev": "前の能力へ",
     "journeyNextLabel": "次の能力へ",
-    "journeyNoScript": "JavaScriptなしでは、水平スクロールかキーボードフォーカスで全体を確認できます。"
+    "journeyNoScript": "JavaScriptなしでは、水平スクロールかキーボードフォーカスで全体を確認できます。",
+    "journeyTuesday": "火",
+    "journeyThursday": "木",
+    "journeyTerm": "学期",
+    "journeyPriority": "優先度",
+    "journeyPlanned30": "計画30分",
+    "journeyOpen": "空き"
   },
   "lifecycle": {
     "eyebrow": "仕組み",
@@ -341,7 +347,13 @@ export const marketingLandingEn = {
     "journeyNext": "Next",
     "journeyPrev": "Previous capability",
     "journeyNextLabel": "Next capability",
-    "journeyNoScript": "Without JavaScript, use horizontal scrolling or keyboard focus to inspect the full sequence."
+    "journeyNoScript": "Without JavaScript, use horizontal scrolling or keyboard focus to inspect the full sequence.",
+    "journeyTuesday": "Tue",
+    "journeyThursday": "Thu",
+    "journeyTerm": "term",
+    "journeyPriority": "priority",
+    "journeyPlanned30": "planned 30m",
+    "journeyOpen": "open"
   },
   "lifecycle": {
     "eyebrow": "Mechanism",

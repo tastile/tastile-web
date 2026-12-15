@@ -11,7 +11,7 @@ export function Manifesto({ t, lang }: { t: Dict["manifesto"]; lang: Lang }) {
         <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">{t.eyebrow}</p>
-            <h2 className={`mt-3 text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-foreground sm:text-5xl ${display}`}>
+            <h2 className={`mt-3 text-3xl font-semibold leading-[1.06] tracking-[-0.035em] text-foreground sm:text-[2.75rem] ${display}`}>
               <span className="block">{t.title[0]}</span>
               <span className="block text-primary">{t.title[1]}</span>
             </h2>

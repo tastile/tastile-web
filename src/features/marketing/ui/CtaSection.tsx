@@ -11,25 +11,25 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
   const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
-    <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-12 pb-16 lg:pt-14 lg:pb-16">
+    <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-10 pb-12 lg:pt-12 lg:pb-14">
       <div className="relative z-10">
         <div className="max-w-3xl">
           <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
             {t.startHereLabel}
           </p>
-          <h2 className={`mt-4 text-3xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-5xl text-foreground ${display}`}>
+          <h2 className={`mt-4 text-2xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-4xl text-foreground ${display}`}>
             <span className="block">{t.title[0]}</span>
             <span className="block text-primary">{t.title[1]}</span>
           </h2>
-          <p className={`mt-6 max-w-[60ch] text-lg leading-relaxed text-foreground-muted ${body}`}>
+          <p className={`mt-4 max-w-[60ch] text-base leading-relaxed text-foreground-muted ${body}`}>
             {t.note}
           </p>
         </div>
 
         {/* Promise list — vertical, not horizontal card. */}
-        <ul className="mt-7 flex flex-col gap-3">
+        <ul className="mt-5 flex flex-col gap-2">
           {t.promise.map((p) => (
-            <li key={p} className={`flex items-center gap-3 text-base text-foreground ${display}`}>
+            <li key={p} className={`flex items-center gap-3 text-sm text-foreground ${display}`}>
               <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                 <Check className="size-3" strokeWidth={2.5} />
               </span>
