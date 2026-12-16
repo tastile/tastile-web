@@ -45,7 +45,7 @@ function IntegratedVisual({ c }: { c: Dict["bento"]["journey"] }) {
       <path d="M 1890 146 V 231" stroke={amber} strokeWidth={5} strokeLinecap="round" />
       <T x="1835" y="195" anchor="middle" fill="white" size="15">11m</T><T x="1950" y="195" anchor="middle" fill="white" size="15">12m</T><T x="2045" y="195" anchor="middle" fill={red} size="14">7m</T>
       <T x="1890" y="132" anchor="middle" fill={amber} size="13">{c.pause}</T><T x="1930" y="255" anchor="middle" fill={blue}>{c.planned30}</T>
-      <T x="1902" y="328" anchor="middle" fill={blue}>{c.facts}</T><T x="2118" y="328" anchor="middle" fill={red}>{c.unmet}</T>
+      <T x="1902" y="328" anchor="middle" fill={blue}>{c.facts}</T><T x="2045" y="328" anchor="middle" fill={red}>{c.unmet}</T>
       </g>
       {/* replanning */}
       <rect x="2190" y="145" width="330" height="180" rx="28" fill={surface} stroke={line} strokeWidth={2} />
@@ -55,14 +55,14 @@ function IntegratedVisual({ c }: { c: Dict["bento"]["journey"] }) {
       {/* core */}
       <g transform="translate(20 0)">
       {[0,1,2].map(i=><g key={i}><rect x="2915" y={54+i*48} width="86" height="34" rx="14" fill={surface} stroke={[blue,mint,amber][i]} strokeWidth={2} /><T x="2958" y={76+i*48} anchor="middle" fill={[blue,mint,amber][i]} size="11">{["declare","fact","change"][i]}</T><path d={`M 3001 ${71+i*48} H 3018`} stroke={[blue,mint,amber][i]} strokeWidth={2.5} /></g>)}
-      <rect x="3018" y="72" width="104" height="160" rx="32" fill="color-mix(in srgb,var(--primary) 13%,var(--surface-0))" stroke={blue} strokeWidth={3} /><T x="3070" y="139" anchor="middle" fill={blue} size="22" weight={900}>Core</T><T x="3070" y="174" anchor="middle" fill={blue} size="12">Effective</T>
-      <path d="M 3070 232 V 260" stroke={mint} strokeWidth={3} markerEnd="url(#arrMint)" />
-      <rect x="3018" y="260" width="104" height="46" rx="18" fill="color-mix(in srgb,#15936f 13%,var(--surface-0))" stroke={mint} strokeWidth={2} /><T x="3070" y="289" anchor="middle" fill={mint} size="12">read model</T>
+      <rect x="3018" y="72" width="90" height="160" rx="32" fill="color-mix(in srgb,var(--primary) 13%,var(--surface-0))" stroke={blue} strokeWidth={3} /><T x="3063" y="139" anchor="middle" fill={blue} size="22" weight={900}>Core</T><T x="3063" y="174" anchor="middle" fill={blue} size="12">Effective</T>
+      <path d="M 3063 232 V 260" stroke={mint} strokeWidth={3} markerEnd="url(#arrMint)" />
+      <rect x="3018" y="260" width="90" height="46" rx="18" fill="color-mix(in srgb,#15936f 13%,var(--surface-0))" stroke={mint} strokeWidth={2} /><T x="3063" y="289" anchor="middle" fill={mint} size="12">read model</T>
       <path d="M 3018 283 H 3001" stroke={mint} strokeWidth={3} markerEnd="url(#arrMint)" />
       <rect x="2915" y="260" width="86" height="46" rx="18" fill={surface} stroke={line} strokeWidth={2} /><T x="2958" y="289" anchor="middle" size="12">clients</T>
       <path d="M 2958 260 C 2958 205, 3008 200, 3024 190" stroke={amber} strokeWidth={3} fill="none" markerEnd="url(#arrAmber)" />
       <T x="2958" y="335" anchor="middle" fill={amber} size="12">command</T>
-      <T x="3033" y="386" anchor="middle" fill={blue} size="13">{c.core}</T><T x="3033" y="418" anchor="middle" fill={amber} size="13">{c.clients}</T>
+      <T x="3100" y="386" anchor="end" fill={blue} size="12">{c.core}</T><T x="3100" y="418" anchor="end" fill={amber} size="12">{c.clients}</T>
       </g>
       <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M 0 8 L 8 0" stroke={line} strokeWidth={2} opacity=".65" /></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={blue} /></marker><marker id="arrMint" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={mint} /></marker><marker id="arrAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={amber} /></marker></defs>
     </svg>
@@ -95,10 +95,12 @@ export function CapabilityJourney({ t, lang }: { t: Dict["bento"]; lang: Lang })
               {IDS.map((id,index)=>{
                 const copy=t.rows[index];
                 return <div key={id} data-journey-stop className="px-4">
+                  <div className={index===5?"max-sm:ml-40":""}>
                   <p className="font-[family-name:var(--font-geist-mono)] text-xs text-foreground-subtle">{copy.numeral}</p>
                   <h3 className={`mt-1 text-base font-semibold text-foreground ${display}`}>{copy.name}</h3>
                   <div className="mt-3">
                     <Link href={`/docs/features/${id}?lang=${lang}`} className={`text-sm font-semibold text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground ${display}`}>{c.detail}</Link>
+                  </div>
                   </div>
                 </div>
               })}

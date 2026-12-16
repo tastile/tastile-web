@@ -1,6 +1,6 @@
 # LP空間設計の実装証跡 — 2026-12
 
-対象はHome (`/`) の空間構成である。#329「2026-12-15 最終収束条件」とreview `6341841218`に対し、成立済みの960px / 672px / 1280px / viewportの幅階層を保ち、操作の可逆性、mobileの理解単位、連続図の意味、後半の収束だけを修正した。幅の再設計やコンセプト研究には戻っていない。
+対象はHome (`/`) の空間構成である。#329「2026-12-16 最終候補確認の局所修正」とreview `6341841218`と`6364706643`に対し、成立済みの960px / 672px / 1280px / viewportの幅階層と可逆操作を保ち、mobileの理解単位、連続図の意味、後半の収束だけを修正した。幅の再設計やコンセプト研究には戻っていない。
 
 ## 採用した構成
 
@@ -40,7 +40,7 @@ desktop/mobile、英日のHome全体は次の4点である。
 | --- | --- | --- |
 | ![journey start](journey-desktop-start.jpg) | ![journey middle](journey-desktop-middle.jpg) | ![journey end](journey-desktop-end.jpg) |
 
-mobileの各操作位置では、宣言、反復発生、配置、実行、再調整、Core/clientがそれぞれ読めるまとまりとして viewport に入る。代表は次の通りである。
+mobileの各操作位置では、宣言、反復発生、配置、実行、再調整、Core/clientがそれぞれ読めるまとまりとして viewport に入る。stage 4では`未充足7分`まで収め、stage 6ではCore図とcommand説明を収め、真の終端`2910`では最後のcaptionと詳細リンクもviewport内へ入る。代表は次の通りである。
 
 | 発生 | 配置 | 実行 |
 | --- | --- | --- |
@@ -74,7 +74,7 @@ root `loading.tsx`を削除した影響を公開LP以外へ広げないため、
 
 Heroの英語見出しは`Life’s requirements,`を一行に保ち、accent部を`resolved into / executable structure.`の2行へ収めた。Manifestoは大見出しの階層を保ちながら過度なサイズを下げた。
 
-能力説明の後は、長いPricing/Availability/FAQ/CTAの反復を続けず、短い利用条件サマリ、公開/利用条件に関する後半FAQ、次に読む導線へ収束した。Availability、無認証Docs、図の正確性、料金未確定の注意、法務/API導線は削除していない。
+能力説明の後は、長いPricing/Availability/FAQ/CTAの反復を続けず、短い利用条件サマリ、公開/利用条件に関する後半FAQ、次に読む導線へ収束した。最終CTAからは直前の公開情報・利用条件・免責を繰り返すpromise listとmicro-infoを除き、次の行動とDocs/Availability導線だけを残す。Availability、無認証Docs、図の正確性、料金未確定の注意、法務/API導線は削除していない。
 
 ## 局所検証
 
@@ -85,6 +85,7 @@ Heroの英語見出しは`Life’s requirements,`を一行に保ち、accent部�
 - `bunx vitest run src/features/marketing/ui/PricingTeaser.test.tsx`: 2 tests passed
 - `bun run site:build`: exit 0
 - desktop/mobile、英日Home: horizontal overflow 0、console errors 0、external requests 0 (`matrix-proof.json`)
+- mobile stage 4/6/maxのrequired textとdetail link: viewport内 (`local-readability-proof.json`)
 - 静的HTML内の`api.tastile.app`、localhost、外部font/CDN参照: 0件
 - `git diff --check`: exit 0
 

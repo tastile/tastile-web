@@ -1,0 +1,350 @@
+{
+  "stage4": {
+    "scrollLeft": 1650,
+    "texts": [
+      {
+        "text": "11m",
+        "left": 83,
+        "right": 115,
+        "inside": true
+      },
+      {
+        "text": "12m",
+        "left": 197,
+        "right": 228,
+        "inside": true
+      },
+      {
+        "text": "7m",
+        "left": 295,
+        "right": 317,
+        "inside": true
+      },
+      {
+        "text": "活動11分+12分",
+        "left": 103,
+        "right": 227,
+        "inside": true
+      },
+      {
+        "text": "未充足7分",
+        "left": 265,
+        "right": 347,
+        "inside": true
+      }
+    ],
+    "needleStatus": [
+      {
+        "needle": "11m",
+        "inside": true
+      },
+      {
+        "needle": "12m",
+        "inside": true
+      },
+      {
+        "needle": "7m",
+        "inside": true
+      },
+      {
+        "needle": "活動11分+12分",
+        "inside": true
+      },
+      {
+        "needle": "未充足7分",
+        "inside": true
+      }
+    ],
+    "caption": {
+      "left": 0,
+      "right": 543
+    },
+    "detailLink": {
+      "left": 16,
+      "right": 86,
+      "inside": true
+    }
+  },
+  "stage6": {
+    "scrollLeft": 2737,
+    "texts": [
+      {
+        "text": "Core",
+        "left": 170,
+        "right": 209,
+        "inside": true
+      },
+      {
+        "text": "Core",
+        "left": 0,
+        "right": 0,
+        "inside": true
+      },
+      {
+        "text": "Core",
+        "left": 0,
+        "right": 0,
+        "inside": true
+      },
+      {
+        "text": "fact",
+        "left": -490,
+        "right": -467,
+        "inside": false
+      },
+      {
+        "text": "declare",
+        "left": 205,
+        "right": 245,
+        "inside": true
+      },
+      {
+        "text": "fact",
+        "left": 215,
+        "right": 236,
+        "inside": true
+      },
+      {
+        "text": "change",
+        "left": 206,
+        "right": 244,
+        "inside": true
+      },
+      {
+        "text": "Core",
+        "left": 304,
+        "right": 353,
+        "inside": true
+      },
+      {
+        "text": "Effective",
+        "left": 303,
+        "right": 354,
+        "inside": true
+      },
+      {
+        "text": "read model",
+        "left": 296,
+        "right": 362,
+        "inside": true
+      },
+      {
+        "text": "clients",
+        "left": 206,
+        "right": 244,
+        "inside": true
+      },
+      {
+        "text": "command",
+        "left": 196,
+        "right": 254,
+        "inside": true
+      },
+      {
+        "text": "CoreがEffectiveを導出",
+        "left": 240,
+        "right": 365,
+        "inside": true
+      },
+      {
+        "text": "clientが描画 / commandを返す",
+        "left": 193,
+        "right": 365,
+        "inside": true
+      }
+    ],
+    "needleStatus": [
+      {
+        "needle": "declare",
+        "inside": true
+      },
+      {
+        "needle": "fact",
+        "inside": true
+      },
+      {
+        "needle": "change",
+        "inside": true
+      },
+      {
+        "needle": "Core",
+        "inside": true
+      },
+      {
+        "needle": "Effective",
+        "inside": true
+      },
+      {
+        "needle": "clients",
+        "inside": true
+      },
+      {
+        "needle": "read model",
+        "inside": true
+      },
+      {
+        "needle": "command",
+        "inside": true
+      },
+      {
+        "needle": "CoreがEffectiveを導出",
+        "inside": true
+      },
+      {
+        "needle": "clientが描画 / commandを返す",
+        "inside": true
+      }
+    ],
+    "caption": {
+      "left": 0,
+      "right": 543
+    },
+    "detailLink": {
+      "left": 176,
+      "right": 246,
+      "inside": true
+    }
+  },
+  "max": {
+    "scrollLeft": 2910,
+    "texts": [
+      {
+        "text": "Core",
+        "left": 170,
+        "right": 209,
+        "inside": true
+      },
+      {
+        "text": "Core",
+        "left": 0,
+        "right": 0,
+        "inside": true
+      },
+      {
+        "text": "Core",
+        "left": 0,
+        "right": 0,
+        "inside": true
+      },
+      {
+        "text": "fact",
+        "left": -663,
+        "right": -640,
+        "inside": false
+      },
+      {
+        "text": "declare",
+        "left": 32,
+        "right": 72,
+        "inside": true
+      },
+      {
+        "text": "fact",
+        "left": 42,
+        "right": 63,
+        "inside": true
+      },
+      {
+        "text": "change",
+        "left": 33,
+        "right": 71,
+        "inside": true
+      },
+      {
+        "text": "Core",
+        "left": 131,
+        "right": 180,
+        "inside": true
+      },
+      {
+        "text": "Effective",
+        "left": 130,
+        "right": 181,
+        "inside": true
+      },
+      {
+        "text": "read model",
+        "left": 123,
+        "right": 189,
+        "inside": true
+      },
+      {
+        "text": "clients",
+        "left": 33,
+        "right": 71,
+        "inside": true
+      },
+      {
+        "text": "command",
+        "left": 23,
+        "right": 81,
+        "inside": true
+      },
+      {
+        "text": "CoreがEffectiveを導出",
+        "left": 67,
+        "right": 192,
+        "inside": true
+      },
+      {
+        "text": "clientが描画 / commandを返す",
+        "left": 20,
+        "right": 192,
+        "inside": true
+      }
+    ],
+    "needleStatus": [
+      {
+        "needle": "declare",
+        "inside": true
+      },
+      {
+        "needle": "fact",
+        "inside": true
+      },
+      {
+        "needle": "change",
+        "inside": true
+      },
+      {
+        "needle": "Core",
+        "inside": true
+      },
+      {
+        "needle": "Effective",
+        "inside": true
+      },
+      {
+        "needle": "clients",
+        "inside": true
+      },
+      {
+        "needle": "read model",
+        "inside": true
+      },
+      {
+        "needle": "command",
+        "inside": true
+      },
+      {
+        "needle": "CoreがEffectiveを導出",
+        "inside": true
+      },
+      {
+        "needle": "clientが描画 / commandを返す",
+        "inside": true
+      }
+    ],
+    "caption": {
+      "left": -173,
+      "right": 370
+    },
+    "detailLink": {
+      "left": 3,
+      "right": 73,
+      "inside": true
+    }
+  },
+  "allRequiredTextInside": true,
+  "allDetailLinksInside": true
+}

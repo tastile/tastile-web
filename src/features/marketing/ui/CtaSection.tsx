@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import type { Dict, Lang } from "./LandingPage";
 
@@ -8,7 +8,6 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
     ? "font-[family-name:var(--font-zen-kaku)]"
     : "font-[family-name:var(--font-outfit)]";
   const body = isJa ? "font-[family-name:var(--font-jp)]" : "";
-  const mono = "font-[family-name:var(--font-geist-mono)]";
 
   return (
     <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-10 pb-12 lg:pt-12 lg:pb-14">
@@ -25,18 +24,6 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
             {t.note}
           </p>
         </div>
-
-        {/* Promise list — vertical, not horizontal card. */}
-        <ul className="mt-5 flex flex-col gap-2">
-          {t.promise.map((p) => (
-            <li key={p} className={`flex items-center gap-3 text-sm text-foreground ${display}`}>
-              <span className="inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-                <Check className="size-3" strokeWidth={2.5} />
-              </span>
-              {p}
-            </li>
-          ))}
-        </ul>
 
         {/* CTAs. */}
         <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -55,14 +42,6 @@ export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
           </Link>
         </div>
 
-        {/* Footer micro-info. */}
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 pt-8 text-caption font-medium uppercase tracking-[0.22em] text-foreground-subtle">
-          <span className={display}>{t.freeTierNote}</span>
-          <span className={`${mono} text-foreground-muted`}>·</span>
-          <span className={display}>{t.cancelNote}</span>
-          <span className={`${mono} text-foreground-muted`}>·</span>
-          <span className={display}>{t.platformNote}</span>
-        </div>
       </div>
     </section>
   );
