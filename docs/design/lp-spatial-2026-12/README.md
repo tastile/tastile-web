@@ -50,6 +50,14 @@ mobileの各操作位置では、宣言、反復発生、配置、実行、再�
 | --- | --- | --- |
 | ![mobile replanning](journey-mobile-stage-5.jpg) | ![mobile core stop](journey-mobile-stage-6.jpg) | ![mobile core end](journey-mobile-end.png) |
 
+ENの390pxでもstage 0–7を確認した。EN maxで`Core derives Effective + read model`の左端だけが欠けたため、ENのCore注釈のみ15px右へ寄せた。JAの位置と他の図版は変更していない。代表は次の通りである。
+
+| EN実行 | EN Core/client直前 | EN Core/client終端 |
+| --- | --- | --- |
+| ![EN mobile execution](journey-mobile-en-stage-4.jpg) | ![EN mobile core stop](journey-mobile-en-stage-6.jpg) | ![EN mobile core end](journey-mobile-en-end.jpg) |
+
+ENの全段階は[stage 0](journey-mobile-en-stage-0.jpg)、[stage 1](journey-mobile-en-stage-1.jpg)、[stage 2](journey-mobile-en-stage-2.jpg)、[stage 3](journey-mobile-en-stage-3.jpg)、[stage 4](journey-mobile-en-stage-4.jpg)、[stage 5](journey-mobile-en-stage-5.jpg)、[stage 6](journey-mobile-en-stage-6.jpg)、[stage 7 / max](journey-mobile-en-stage-7.jpg)に保存した。`en-readability-proof.json`では、各段階のrequired textとdetail linkがすべてviewport内である。
+
 ## 操作の往復実測
 
 `interaction-result.json`は、更新headの静的実描画に対するPlaywright実測である。desktop viewportは1440×1000、mobile viewportは390×844、reduced motionを有効化している。
@@ -84,8 +92,10 @@ Heroの英語見出しは`Life’s requirements,`を一行に保ち、accent部�
 - scoped ESLint: exit 0
 - `bunx vitest run src/features/marketing/ui/PricingTeaser.test.tsx`: 2 tests passed
 - `bun run site:build`: exit 0
-- desktop/mobile、英日Home: horizontal overflow 0、console errors 0、external requests 0 (`matrix-proof.json`)
-- mobile stage 4/6/maxのrequired textとdetail link: viewport内 (`local-readability-proof.json`)
+- desktop/mobile、英日Home: horizontal overflow 0、console errors 0、external requests 0 — 成立済み証跡を継承 (`matrix-proof.json`)
+- JA mobile stage 4/6/maxのrequired textとdetail link: viewport内 — 成立済み証跡を継承 (`local-readability-proof.json`)
+- EN mobile stage 0–7のrequired textとdetail link: viewport内 (`en-readability-proof.json`)
+- `bun run doctor`: `no-nested-component-definition` / `no-unstable-nested-components` 0件、`CapabilityJourney`指摘0件。全体exit 1は既存の非対象指摘による
 - 静的HTML内の`api.tastile.app`、localhost、外部font/CDN参照: 0件
 - `git diff --check`: exit 0
 

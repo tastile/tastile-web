@@ -4,12 +4,13 @@ import type { Dict, Lang } from "./LandingPage";
 
 type CapabilityId = "task-constraints" | "recurring-generation" | "time-placement" | "execution-lifecycle" | "replanning" | "api-clients";
 const IDS: CapabilityId[] = ["task-constraints", "recurring-generation", "time-placement", "execution-lifecycle", "replanning", "api-clients"];
+const JOURNEY_MUTED = "var(--foreground-muted)";
 
+const T = ({ x, y, children, fill = JOURNEY_MUTED, size = 18, weight = 700, anchor = "start" }: { x: number | string; y: number | string; children: React.ReactNode; fill?: string; size?: number | string; weight?: number | string; anchor?: "start" | "middle" | "end" | "inherit" }) => <text x={x} y={y} fill={fill} fontSize={size} fontWeight={weight} textAnchor={anchor}>{children}</text>;
 
-
-function IntegratedVisual({ c }: { c: Dict["bento"]["journey"] }) {
-  const blue = "var(--primary)"; const mint = "#15936f"; const amber = "#c47b11"; const red = "var(--danger)"; const line = "var(--border)"; const muted = "var(--foreground-muted)"; const surface = "var(--surface-0)";
-  const T = ({ x, y, children, fill = muted, size = 18, weight = 700, anchor = "start" }: { x: number | string; y: number | string; children: React.ReactNode; fill?: string; size?: number | string; weight?: number | string; anchor?: "start" | "middle" | "end" | "inherit" }) => <text x={x} y={y} fill={fill} fontSize={size} fontWeight={weight} textAnchor={anchor}>{children}</text>;
+function IntegratedVisual({ c, lang }: { c: Dict["bento"]["journey"]; lang: Lang }) {
+  const blue = "var(--primary)"; const mint = "#15936f"; const amber = "#c47b11"; const red = "var(--danger)"; const line = "var(--border)"; const muted = JOURNEY_MUTED; const surface = "var(--surface-0)";
+  const annotationX = lang === "en" ? 3115 : 3100;
   return (
     <svg className="block h-auto w-full" viewBox="0 0 3300 620" role="img" aria-label={c.scenario}>
       <path d="M 100 292 H 3200" stroke={line} strokeWidth={4} strokeLinecap="round" />
@@ -62,7 +63,7 @@ function IntegratedVisual({ c }: { c: Dict["bento"]["journey"] }) {
       <rect x="2915" y="260" width="86" height="46" rx="18" fill={surface} stroke={line} strokeWidth={2} /><T x="2958" y="289" anchor="middle" size="12">clients</T>
       <path d="M 2958 260 C 2958 205, 3008 200, 3024 190" stroke={amber} strokeWidth={3} fill="none" markerEnd="url(#arrAmber)" />
       <T x="2958" y="335" anchor="middle" fill={amber} size="12">command</T>
-      <T x="3100" y="386" anchor="end" fill={blue} size="12">{c.core}</T><T x="3100" y="418" anchor="end" fill={amber} size="12">{c.clients}</T>
+      <T x={annotationX} y="386" anchor="end" fill={blue} size="12">{c.core}</T><T x={annotationX} y="418" anchor="end" fill={amber} size="12">{c.clients}</T>
       </g>
       <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M 0 8 L 8 0" stroke={line} strokeWidth={2} opacity=".65" /></pattern><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={blue} /></marker><marker id="arrMint" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={mint} /></marker><marker id="arrAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill={amber} /></marker></defs>
     </svg>
@@ -90,7 +91,7 @@ export function CapabilityJourney({ t, lang }: { t: Dict["bento"]; lang: Lang })
         <noscript><p className="lp-read px-5 text-sm text-foreground-muted sm:px-0">{c.noScript}</p></noscript>
         <div className="lp-journey-rail overflow-x-auto pb-8 pt-2 lg:pb-12" tabIndex={0}>
           <div className="w-[3300px] pl-[max(1.25rem,calc((100vw-60rem)/2))] pr-[max(1.25rem,calc((100vw-60rem)/2))]">
-            <IntegratedVisual c={t.journey} />
+            <IntegratedVisual c={t.journey} lang={lang} />
             <div className="mt-2 grid grid-cols-6">
               {IDS.map((id,index)=>{
                 const copy=t.rows[index];
