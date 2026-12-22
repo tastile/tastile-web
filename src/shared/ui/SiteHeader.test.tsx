@@ -33,6 +33,7 @@ if (typeof window.matchMedia !== "function") {
 
 const mockTranslations = {
 	features: "Features",
+	docs: "Docs",
 	pricing: "Pricing",
 	download: "Download",
 	login: "Sign in",
@@ -51,6 +52,9 @@ describe("SiteHeader", () => {
 	it("renders shared marketing navigation links", () => {
 		renderHeader();
 
+		expect(
+			screen.getByRole("link", { name: "Docs" }).getAttribute("href"),
+		).toBe("/docs");
 		expect(
 			screen.getByRole("link", { name: "Pricing" }).getAttribute("href"),
 		).toBe("/pricing");

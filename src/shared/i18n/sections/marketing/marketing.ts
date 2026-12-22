@@ -1,6 +1,7 @@
 export const marketingJa = {
   nav: {
     features: "機能",
+    docs: "ドキュメント",
     pricing: "料金",
     download: "Android",
     login: "ログイン",
@@ -65,6 +66,7 @@ export const marketingJa = {
 export const marketingEn = {
   nav: {
     features: "Features",
+    docs: "Docs",
     pricing: "Pricing",
     download: "Android",
     login: "Log in",
@@ -133,6 +135,7 @@ export const marketingEn = {
 export const marketingZhCn = {
   nav: {
     features: "功能",
+    docs: "文档",
     pricing: "价格",
     download: "Android",
     login: "登录",
@@ -197,6 +200,7 @@ export const marketingZhCn = {
 export const marketingKo = {
   nav: {
     features: "기능",
+    docs: "문서",
     pricing: "요금제",
     download: "Android",
     login: "로그인",
@@ -261,6 +265,7 @@ export const marketingKo = {
 export const marketingEs = {
   nav: {
     features: "Funciones",
+    docs: "Documentación",
     pricing: "Precios",
     download: "Android",
     login: "Iniciar sesión",

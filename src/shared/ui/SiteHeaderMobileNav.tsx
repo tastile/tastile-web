@@ -8,6 +8,7 @@ import Link from "next/link";
 
 interface SiteHeaderMobileNavProps {
   translations: {
+    docs: string;
     pricing: string;
     download: string;
     login: string;
@@ -53,6 +54,13 @@ export function SiteHeaderMobileNav({ translations, hideAuth }: SiteHeaderMobile
         closeOnClickOutside
       >
         <nav className="flex flex-col gap-1">
+          <Link
+            href="/docs"
+            onClick={close}
+            className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
+          >
+            {translations.docs}
+          </Link>
           <Link
             href="/pricing"
             onClick={close}

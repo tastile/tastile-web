@@ -8,6 +8,7 @@ export function SiteFooter({
 }: {
   translations: {
     webApp: string;
+    docs: string;
     download: string;
     pricing: string;
     privacy: string;
@@ -28,6 +29,9 @@ export function SiteFooter({
         <nav className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-foreground-muted">
           <Link href="/login" className="hover:text-foreground">
             {translations.webApp}
+          </Link>
+          <Link href="/docs" className="hover:text-foreground">
+            {translations.docs}
           </Link>
           <Link href="/download" className="hover:text-foreground">
             {translations.download}

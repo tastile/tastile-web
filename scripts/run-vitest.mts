@@ -21,6 +21,11 @@ const repoRoot = path.resolve(here, "..");
 const vitestEntry = path.join(repoRoot, "node_modules", "vitest", "vitest.mjs");
 const testEnv = { ...process.env };
 
+// Several wire-format tests intentionally assert Asia/Tokyo local-midnight
+// behaviour. Pin the default zone so the canonical check is reproducible on
+// UTC runners while still allowing an explicit operator override.
+testEnv.TZ ??= "Asia/Tokyo";
+
 // Vitest 5 writes per-run transform dumps to `os.tmpdir()/<nanoid>` for the
 // forks pool and only removes the per-project dir on a clean close; the root
 // dir leaks every run (vitest-dev/vitest#11224). On the self-hosted runner
