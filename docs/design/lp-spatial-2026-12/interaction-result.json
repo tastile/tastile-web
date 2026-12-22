@@ -1,0 +1,96 @@
+{
+  "desktopDirect": {
+    "name": "desktopDirect",
+    "forward": [
+      0,
+      240,
+      710,
+      1180,
+      1650,
+      1860
+    ],
+    "atEnd": {
+      "scrollLeft": 1860,
+      "max": 1860,
+      "nextDisabled": true
+    },
+    "backward": [
+      1860,
+      1650,
+      1180,
+      710,
+      240,
+      0
+    ],
+    "atStart": {
+      "scrollLeft": 0,
+      "prevDisabled": true
+    },
+    "reversible": true,
+    "noDuplicateStops": true
+  },
+  "mobileDirect": {
+    "name": "mobileDirect",
+    "forward": [
+      0,
+      20,
+      563,
+      1107,
+      1650,
+      2193,
+      2737,
+      2910
+    ],
+    "atEnd": {
+      "scrollLeft": 2910,
+      "max": 2910,
+      "nextDisabled": true
+    },
+    "backward": [
+      2910,
+      2737,
+      2193,
+      1650,
+      1107,
+      563,
+      20,
+      0
+    ],
+    "atStart": {
+      "scrollLeft": 0,
+      "prevDisabled": true
+    },
+    "reversible": true,
+    "noDuplicateStops": true
+  },
+  "desktopAfterInternalNavigation": {
+    "name": "desktopAfterInternalNavigation",
+    "forward": [
+      0,
+      240,
+      710,
+      1180,
+      1650,
+      1860
+    ],
+    "atEnd": {
+      "scrollLeft": 1860,
+      "max": 1860,
+      "nextDisabled": true
+    },
+    "backward": [
+      1860,
+      1650,
+      1180,
+      710,
+      240,
+      0
+    ],
+    "atStart": {
+      "scrollLeft": 0,
+      "prevDisabled": true
+    },
+    "reversible": true,
+    "noDuplicateStops": true
+  }
+}

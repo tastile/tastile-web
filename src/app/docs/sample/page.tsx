@@ -10,6 +10,6 @@ export const metadata = {
 export default async function SamplePage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   return await renderProductDocsFrame({
     searchParams,
-    children: (_locale, copy) => <DocsSamplePage copy={copy} />,
+    children: (locale, copy) => <DocsSamplePage copy={copy} locale={locale} />,
   });
 }

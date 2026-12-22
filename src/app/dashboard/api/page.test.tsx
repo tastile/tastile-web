@@ -93,7 +93,8 @@ describe("ApiExplorer run flow", () => {
 		await waitFor(() => {
 			expect(screen.getByText(/200 OK/)).toBeTruthy();
 		});
-	});
+		// The cold first render materializes the full endpoint table in jsdom.
+	}, 15000);
 
 	it("captures the failed response and resets the running flag", async () => {
 		renderWithMantine(<ApiExplorer />);

@@ -38,6 +38,8 @@ const mockTranslations = {
 	download: "Download",
 	login: "Sign in",
 	getStarted: "Get started",
+	menuTitle: "Menu",
+	openMenuAria: "Open navigation menu",
 };
 
 function renderHeader(props: { hideAuth?: boolean; translations?: typeof mockTranslations } = {}) {
@@ -53,39 +55,39 @@ describe("SiteHeader", () => {
 		renderHeader();
 
 		expect(
-			screen.getByRole("link", { name: "Docs" }).getAttribute("href"),
+			screen.getAllByRole("link", { name: "Docs" })[0].getAttribute("href"),
 		).toBe("/docs");
 		expect(
-			screen.getByRole("link", { name: "Pricing" }).getAttribute("href"),
+			screen.getAllByRole("link", { name: "Pricing" })[0].getAttribute("href"),
 		).toBe("/pricing");
 		expect(
-			screen.getByRole("link", { name: "Download" }).getAttribute("href"),
+			screen.getAllByRole("link", { name: "Download" })[0].getAttribute("href"),
 		).toBe("/download");
 		expect(
-			screen.getByRole("link", { name: "Sign in" }).getAttribute("href"),
+			screen.getAllByRole("link", { name: "Sign in" })[0].getAttribute("href"),
 		).toBe("/login");
 	});
 
 	it("renders a mobile navigation trigger button", () => {
 		renderHeader();
 
-		expect(screen.getByRole("button", { name: "nav.openMenuAria" })).toBeInTheDocument();
+		expect(screen.getByRole("button", { name: "Open navigation menu" })).toBeInTheDocument();
 	});
 
-	it("opens the mobile drawer when the trigger is clicked", async () => {
+	it("opens the mobile menu when the trigger is clicked", async () => {
 		const user = userEvent.setup();
 		renderHeader();
 
-		await user.click(screen.getByRole("button", { name: "nav.openMenuAria" }));
+		const trigger = screen.getByRole("button", { name: "Open navigation menu" });
+		await user.click(trigger);
 
-		const drawer = await screen.findByRole("dialog");
-		expect(drawer).toBeInTheDocument();
+		expect(trigger.closest("details")).toHaveAttribute("open");
 	});
 
 	it("hides auth links when hideAuth is set", () => {
 		renderHeader({ hideAuth: true });
 
-		expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull();
-		expect(screen.queryByRole("link", { name: "Get started" })).toBeNull();
+		expect(screen.queryAllByRole("link", { name: "Sign in" })).toHaveLength(0);
+		expect(screen.queryAllByRole("link", { name: "Get started" })).toHaveLength(0);
 	});
 });

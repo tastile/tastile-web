@@ -139,11 +139,11 @@
 
 .mkt-loop-orbit {
   animation: mkt-orbit 7s linear infinite;
-  transform-box: fill-box;
+  transform-box: view-box;
 }
 
 .mkt-loop-node-active {
-  transform-box: fill-box;
+  transform-box: view-box;
   transform-origin: center;
   animation: mkt-node-pulse 2.2s ease-in-out infinite;
 }
@@ -368,5 +368,105 @@
   }
   .mkt-details summary::after {
     transition: none;
+  }
+}
+
+/* Hero causal motion: the movable block reseats only after the observed overrun. */
+@keyframes hero-causal-shift {
+  0%,
+  42% {
+    transform: translateX(0);
+  }
+  62%,
+  100% {
+    transform: translateX(33.6667px);
+  }
+}
+
+.hero-movable-shift {
+  animation: hero-causal-shift 5.8s cubic-bezier(0.16, 1, 0.3, 1) 420ms both;
+  transform-box: view-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-movable-shift {
+    animation: none;
+    transform: translateX(33.6667px);
+  }
+}
+
+/* Landing-page width hierarchy. The shared app/docs shell intentionally stays unchanged. */
+.lp-shell {
+  width: min(100%, 60rem);
+  margin-inline: auto;
+}
+
+.lp-read {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+}
+
+.lp-wide {
+  width: min(100%, 80rem);
+  margin-inline: auto;
+}
+
+.lp-full-bleed {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.lp-rail-start {
+  margin-left: max(0px, calc((100vw - 60rem) / 2));
+}
+
+.lp-rail-end {
+  margin-right: max(1.25rem, calc((100vw - 60rem) / 2));
+}
+
+.lp-journey-rail {
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.lp-journey-rail > div > article {
+  scroll-snap-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-journey-rail {
+    scroll-behavior: auto;
+  }
+}
+
+.lp-bleed-visual {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+}
+
+.lp-journey-rail {
+  scrollbar-color: var(--foreground-subtle) transparent;
+}
+
+.lp-journey-rail::-webkit-scrollbar {
+  height: 0.55rem;
+}
+
+.lp-journey-rail::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lp-journey-rail::-webkit-scrollbar-thumb {
+  background: var(--foreground-subtle);
+  border-radius: 999px;
+}
+
+.lp-journey-rail {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-journey-rail {
+    scroll-behavior: auto;
   }
 }

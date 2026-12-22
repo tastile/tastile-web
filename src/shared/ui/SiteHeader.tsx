@@ -14,6 +14,8 @@ export function SiteHeader({
     download: string;
     login: string;
     getStarted: string;
+    menuTitle: string;
+    openMenuAria: string;
   };
 }) {
   return (
@@ -51,7 +53,7 @@ export function SiteHeader({
                 {translations.login}
               </Link>
               <Link
-                href="/login"
+                href="/docs"
                 className="ml-1 hidden rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background hover:bg-interactive-hover sm:inline-flex"
               >
                 {translations.getStarted}

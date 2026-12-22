@@ -10,16 +10,16 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ l
   // lives in resolve-locale; the landing dict only distinguishes ja / en,
   // so other locales fall through to the en tree inside getMarketingDict.
   const locale = await resolveMarketingLocale({ searchParams });
-  const lang = locale as Lang;
+  const lang: Lang = locale === "ja" ? "ja" : "en";
   const t = getMarketingDict(lang);
 
   return (
     <div className="min-h-dvh bg-background text-foreground flex flex-col">
-      <SiteHeader translations={getHeaderTranslations(lang)} />
+      <SiteHeader translations={getHeaderTranslations(locale)} />
       <main className="flex-1">
         <LandingPage t={t} lang={lang} />
       </main>
-      <SiteFooter translations={getFooterTranslations(lang)} locale={locale} />
+      <SiteFooter translations={getFooterTranslations(locale)} locale={locale} />
     </div>
   );
 }
