@@ -1,5 +1,4 @@
-// axe-audit-detail.mjs — Detailed axe-core audit with node info
-import fs from "node:fs";
+// axeAuditDetail.mjs — Detailed axe-core audit with node info
 import path from "node:path";
 import { chromium } from "playwright";
 

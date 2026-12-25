@@ -6,9 +6,9 @@
 #   - ../../docs/adr/0008-structured-recovery-checkpoint.md (canonical checkpoint shape)
 #
 # Usage:
-#   ./scripts/release/init-journal.sh development
-#   ENV=production ./scripts/release/init-journal.sh
-#   ./scripts/release/init-journal.sh staging --with-readme
+#   ./scripts/publishing/init-journal.sh development
+#   ENV=production ./scripts/publishing/init-journal.sh
+#   ./scripts/publishing/init-journal.sh staging --with-readme
 
 set -euo pipefail
 
@@ -45,7 +45,7 @@ if [[ "${WRITE_README}" == "1" ]] && [[ ! -f "${JOURNAL_DIR}/README.md" ]]; then
   cat >"${JOURNAL_DIR}/README.md" <<EOF
 # External side-effect journal — ${ENV_NAME}
 
-Append-only JSONL stream written by \`scripts/release/release-checkpoint.sh\`
+Append-only JSONL stream written by \`scripts/publishing/release-checkpoint.sh\`
 and other canonical scripts that produce external side effects
 (\`docs/journal/\` per \`docs/agent-orchestration.md\` §6).
 

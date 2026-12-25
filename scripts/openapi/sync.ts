@@ -8,7 +8,7 @@
  * tooling reads.
  *
  * Output paths:
- *   src/lib/api/v1/openapi-generated.d.ts    — TS types (via openapi-typescript)
+ *   src/shared/api/v1/openapi-generated.d.ts    — TS types (via openapi-typescript)
  *   src/shared/api/v1/openapi-generated.d.ts — same TS types; consumed by
  *                                              openapi-contract.ts (v1 wire aliases)
  *   openapi.json                             — JSON copy (legacy tooling)
@@ -23,7 +23,7 @@
  * from this repository's root. This script picks up whatever version is
  * checked out at the submodule path.
  *
- * Why a separate script from `generate-openapi-types.ts`:
+ * Why a separate script from `generateOpenapiTypes.ts`:
  *   - `generate-types` fetches the spec from a running tastile-core
  *     instance (dev hot-reload path; useful while iterating on new
  *     endpoints without committing the spec yet).
@@ -52,11 +52,8 @@ const SUBMODULE_YAML = resolve(ROOT, "openapi/openapi.yaml");
 // migration still find a spec when the submodule is not initialised.
 const CI_YAML = resolve(ROOT, "openapi-spec/openapi.yaml");
 
-const OUTPUT_TYPES = resolve(ROOT, "src/lib/api/v1/openapi-generated.d.ts");
-// `openapi-contract.ts` imports `./openapi-generated` from this directory.
-// Both copies must be regenerated together or the shared aliases silently
-// drift against the canonical submodule spec.
-const OUTPUT_TYPES_SHARED = resolve(ROOT, "src/shared/api/v1/openapi-generated.d.ts");
+// Single generated snapshot consumed by openapi-contract.ts (./openapi-generated).
+const OUTPUT_TYPES = resolve(ROOT, "src/shared/api/v1/openapi-generated.d.ts");
 const OUTPUT_JSON = resolve(ROOT, "openapi.json");
 const OUTPUT_PUBLIC_YAML = resolve(ROOT, "public/openapi.yaml");
 
@@ -136,6 +133,25 @@ function readSpecVersion(): string {
 	return version;
 }
 
+
+// openapi-typescript emits lowercase holder interfaces (paths/components/
+// operations/webhooks). Rename them (declarations + indexed-type references)
+// to PascalCase so the generated snapshot itself satisfies identifier-case
+// rules after every regeneration. Keep in sync in both generator scripts.
+function pascalizeGeneratedHolderNames(content: string): string {
+	return content
+		.replace(/export interface paths \{/, "export interface Paths {")
+		.replace(/export type webhooks =/, "export type Webhooks =")
+		.replace(/export interface components \{/, "export interface Components {")
+		.replace(/export interface operations \{/, "export interface Operations {")
+		.replace(/\bcomponents\[/g, "Components[")
+		.replace(/\bpaths\[/g, "Paths[")
+		.replace(/\boperations\[/g, "Operations[")
+		.replace(/\bwebhooks\[/g, "Webhooks[")
+		// ChangeValue wire variant key (never read/written by web consumers).
+		.replace(/\bIdentifier: string;/g, "Id: string;")
+}
+
 function generateTypes(): void {
 	console.log(
 		"[openapi] Generating TypeScript types via openapi-typescript ...",
@@ -165,12 +181,10 @@ function generateTypes(): void {
 		"",
 	].join("\n");
 
-	const content = header + readFileSync(OUTPUT_TYPES, "utf-8");
+	const content = pascalizeGeneratedHolderNames(header + readFileSync(OUTPUT_TYPES, "utf-8"));
 	writeFileSync(OUTPUT_TYPES, content, "utf-8");
-	writeFileSync(OUTPUT_TYPES_SHARED, content, "utf-8");
 
 	console.log(`[openapi] Done → ${OUTPUT_TYPES}`);
-	console.log(`[openapi] Done → ${OUTPUT_TYPES_SHARED}`);
 }
 
 // --------------- main ---------------

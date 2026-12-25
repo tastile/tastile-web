@@ -5,7 +5,7 @@
 // Read-only audit that scans src ts/tsx files for hardcoded Japanese /
 // Chinese / Korean literals and reports policy §11 violations. Never writes
 // to any file. Stdout-only JSON output. Per policy §30, callers should
-// redirect into .tmp/audit-i18n-literals.json.
+// redirect into .tmp/auditI18nLiterals.json.
 //
 // Exits:
 //   0 = CLEAN
@@ -38,7 +38,7 @@ const ALWAYS_EXCLUDE_PATH_PREFIXES = [
   "src/shared/i18n/",
   "src/test/",
   "src/lib/test/",
-  "src/lib/api/v1/openapi-generated.",
+  "src/shared/api/v1/openapi-generated.",
 ];
 
 const ALWAYS_EXCLUDE_PATH_SUFFIXES = [

@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 
-const verifier = resolve("scripts/verify-cloudflare-config.mts");
+const verifier = resolve("scripts/cloudflare/verifyConfig.mts");
 
 function runVerifier(args: string[]) {
   const directory = mkdtempSync(join(tmpdir(), "cloudflare-config-test-"));

@@ -9,12 +9,12 @@
  * `source.schedule.generation` for read-back verification.
  *
  * For each synthetic schedule case this script:
- *   1. derives the v2 SchedulerEvalInput exactly like V2ScheduleEval does,
+ *   1. derives the v2 SchedulerEvalInput exactly like SchedulerEvaluation does,
  *   2. runs the real tastile-v2 binary through evaluateSchedulerV2 twice
  *      (determinism check),
  *   3. submits the SAME QuickCreate state through the real v1 path
  *      (buildQuickCreateSchedulePayload -> POST /v1/schedule-definitions),
- *   4. polls GET /v1/source-tiles/{id} until occurrences/placements
+ *   4. polls GET /v1/sources/{id} until occurrences/placements
  *      materialize (async worker) or a timeout distinguishes "pending"
  *      from "mismatch", and reads back `source.schedule.generation` to
  *      confirm which semantics Core actually stored,
@@ -38,16 +38,16 @@
  *
  * Usage:
  *   source /tmp/t13-web-env.sh
- *   bun scripts/v2-v1-occurrence-diff.ts [--out <dir>] [--cases a,b]
+ *   bun scripts/scheduler/occurrenceDiff.ts [--out <dir>] [--cases a,b]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { buildDefaultQuickCreateState } from "../src/shared/stores/quick-create-store";
-import { buildQuickCreateSchedulePayload } from "../src/shared/api/v1/quick-create-schedule-wire";
-import { deriveV2SchedulerInput } from "../src/lib/v2-adapter/schedule-eval-input";
+import { buildDefaultQuickCreateState } from "../../src/shared/stores/quick-create-store";
+import { buildQuickCreateSchedulePayload } from "../../src/shared/api/v1/quick-create-schedule-wire";
+import { deriveV2SchedulerInput } from "../../src/lib/v2-adapter/schedule-eval-input";
 import {
   evaluateSchedulerV2,
   v2AdapterConfigFromEnv,
-} from "../src/lib/v2-adapter/scheduler-eval";
+} from "../../src/lib/v2-adapter/scheduler-eval";
 
 // Verification endpoints are REQUIRED and fail-closed: this harness writes
 // schedule-definitions and polls materialization, so it must never default
@@ -195,7 +195,7 @@ async function makeSession(caseName: string) {
 
 
 
-// ---------- evalState mapping (mirrors V2ScheduleEval.tsx) ----------
+// ---------- evalState mapping (mirrors SchedulerEvaluation.tsx) ----------
 type StoreState = ReturnType<typeof buildDefaultQuickCreateState>;
 function evalStateOf(state: StoreState, nowMs: number) {
   return {
@@ -258,7 +258,7 @@ interface CaseDef {
   apply(state: StoreState, now: Date, anchor: Date): void;
 }
 
-function baseState(now: Date): StoreState {
+function baseState(_now: Date): StoreState {
   const state = buildDefaultQuickCreateState();
   state.identity = { ...state.identity, title: "" };
   state.source = { ...state.source, offsetMin: 540 }; // JST, deterministic
@@ -446,7 +446,7 @@ async function fetchDetailFull(
   let plcCursor: string | null = null;
   let source: SourceDetailRaw["source"] | null = null;
   for (let page = 0; page < 50; page++) {
-    const u = new URL(`${CORE}/v1/source-tiles/${sourceTileId}`);
+    const u = new URL(`${CORE}/v1/sources/${sourceTileId}`);
     u.searchParams.set("occurrence_limit", "1000");
     u.searchParams.set("placement_limit", "1000");
     if (occCursor) u.searchParams.set("occurrence_cursor", occCursor);
@@ -909,7 +909,7 @@ for (const c of cases) {
   // Locate the created source tile by title.
   let sourceTileId: string | null = null;
   for (let i = 0; i < 20 && !sourceTileId; i++) {
-    const r = await fetch(`${CORE}/v1/source-tiles`, { headers: coreHeaders });
+    const r = await fetch(`${CORE}/v1/sources`, { headers: coreHeaders });
     const list = (await r.json().catch(() => null)) as unknown;
     const items = Array.isArray(list)
       ? list
@@ -944,7 +944,7 @@ for (const c of cases) {
   const deadline = Date.now() + POLL_TIMEOUT_MS;
   while (Date.now() < deadline) {
     const r = await fetch(
-      `${CORE}/v1/source-tiles/${sourceTileId}?occurrence_limit=1000&placement_limit=1000`,
+      `${CORE}/v1/sources/${sourceTileId}?occurrence_limit=1000&placement_limit=1000`,
       { headers: coreHeaders },
     );
     const raw = (await r.json().catch(() => null)) as SourceDetailRaw | null;

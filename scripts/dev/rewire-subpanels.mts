@@ -64,7 +64,7 @@ const PANELS = {
 // Locate each <section ... data-subpanel="X" ...> opening. The opening tag
 // spans multiple lines until the `>` closing brace. Returns the index of the
 // line with `<section` start.
-function findOpeningIndex(lines, panelKey) {
+function _findOpeningIndex(lines, panelKey) {
   for (let i = 0; i < lines.length; i++) {
     if (!/^\s*<section\b/.test(lines[i])) continue;
     // Walk forward until we find `data-subpanel="X"` or hit a non-attribute line
@@ -132,16 +132,16 @@ for (let i = 0; i < lines.length; i++) {
   const block = lines.slice(panelStart, closing + 1);
 
   // Strip the <SubPanelHeader ... /> block (multi-line self-closing)
-  let body = [];
+  const body = [];
   let inHeader = false;
-  let headerEnd = -1;
+  let _headerEnd = -1;
   for (let k = 0; k < block.length; k++) {
     const l = block[k];
     if (inHeader) {
       // The header is multi-line, ending with `/>` possibly on its own line
       if (/\/>\s*$/.test(l)) {
         inHeader = false;
-        headerEnd = k;
+        _headerEnd = k;
         // skip this line too
         continue;
       }
@@ -152,7 +152,7 @@ for (let i = 0; i < lines.length; i++) {
       // Check if it's all on one line ending in />
       if (/\/>\s*$/.test(l)) {
         inHeader = false;
-        headerEnd = k;
+        _headerEnd = k;
         continue;
       }
       continue;
@@ -186,20 +186,20 @@ for (let i = 0; i < lines.length; i++) {
   // Strip leading <div className="flex-1 overflow-auto[ p-4]"> wrapper
   const innerDivPadded = /^\s*<div className="flex-1 overflow-auto p-4">\s*$/;
   const innerDiv = /^\s*<div className="flex-1 overflow-auto">\s*$/;
-  let leadingStripped = false;
+  let _leadingStripped = false;
   if (innerBody.length > 0 && innerDivPadded.test(innerBody[0])) {
     innerBody = innerBody.slice(1);
     // Strip the matching trailing </div>
     if (innerBody.length > 0 && /^\s*<\/div>\s*$/.test(innerBody[innerBody.length - 1])) {
       innerBody = innerBody.slice(0, -1);
     }
-    leadingStripped = true;
+    _leadingStripped = true;
   } else if (innerBody.length > 0 && innerDiv.test(innerBody[0])) {
     innerBody = innerBody.slice(1);
     if (innerBody.length > 0 && /^\s*<\/div>\s*$/.test(innerBody[innerBody.length - 1])) {
       innerBody = innerBody.slice(0, -1);
     }
-    leadingStripped = true;
+    _leadingStripped = true;
   }
 
   // Build the SubPanelShell wrapper

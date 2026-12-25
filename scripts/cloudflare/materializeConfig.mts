@@ -19,15 +19,15 @@ function optionalArg(name: string): string | undefined {
   return index >= 0 ? process.argv[index + 1] : undefined;
 }
 
-const environment = arg("--env");
+const env = arg("--env");
 const hyperdriveId = arg("--hyperdrive-id");
 const appUrl = arg("--app-url");
 const workerName = optionalArg("--worker-name");
 const output = resolve(arg("--output"));
 const source = resolve("wrangler.jsonc");
 const config = JSON.parse(await readFile(source, "utf8")) as WranglerConfig;
-const target = config.env?.[environment];
-if (!target) throw new Error(`unknown Wrangler environment: ${environment}`);
+const target = config.env?.[env];
+if (!target) throw new Error(`unknown Wrangler environment: ${env}`);
 
 if (workerName) target.name = workerName;
 

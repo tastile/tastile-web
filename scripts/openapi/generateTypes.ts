@@ -1,10 +1,10 @@
 #!/usr/bin/env bun
 /**
- * generate-openapi-types.ts
+ * generateOpenapiTypes.ts
  *
  * Fetches the v1 OpenAPI spec from tastile-core and generates TypeScript
  * types via openapi-typescript. Output goes to
- * `src/lib/api/v1/openapi-generated.d.ts`.
+ * `src/shared/api/v1/openapi-generated.d.ts`.
  *
  * Usage:
  *   bun run generate-types              # fetch from core → generate
@@ -22,10 +22,8 @@ import { resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dir, "..");
 const CACHE_PATH = resolve(ROOT, ".openapi-cache.json");
-const OUTPUT_PATH = resolve(ROOT, "src/lib/api/v1/openapi-generated.d.ts");
-// Mirror of the generated types consumed by `openapi-contract.ts`.
-// Keep in sync with `scripts/sync-openapi.ts`.
-const OUTPUT_PATH_SHARED = resolve(ROOT, "src/shared/api/v1/openapi-generated.d.ts");
+// Single generated snapshot consumed by openapi-contract.ts. Keep in sync with scripts/openapi/sync.ts.
+const OUTPUT_PATH = resolve(ROOT, "src/shared/api/v1/openapi-generated.d.ts");
 
 // --------------- fetch spec ---------------
 
@@ -51,6 +49,25 @@ async function fetchSpec(): Promise<string> {
   // Validate it's real JSON
   JSON.parse(text);
   return text;
+}
+
+
+// openapi-typescript emits lowercase holder interfaces (paths/components/
+// operations/webhooks). Rename them (declarations + indexed-type references)
+// to PascalCase so the generated snapshot itself satisfies identifier-case
+// rules after every regeneration. Keep in sync in both generator scripts.
+function pascalizeGeneratedHolderNames(content: string): string {
+	return content
+		.replace(/export interface paths \{/, "export interface Paths {")
+		.replace(/export type webhooks =/, "export type Webhooks =")
+		.replace(/export interface components \{/, "export interface Components {")
+		.replace(/export interface operations \{/, "export interface Operations {")
+		.replace(/\bcomponents\[/g, "Components[")
+		.replace(/\bpaths\[/g, "Paths[")
+		.replace(/\boperations\[/g, "Operations[")
+		.replace(/\bwebhooks\[/g, "Webhooks[")
+		// ChangeValue wire variant key (never read/written by web consumers).
+		.replace(/\bIdentifier: string;/g, "Id: string;")
 }
 
 // --------------- main ---------------
@@ -115,12 +132,10 @@ async function main() {
     "",
   ].join("\n");
 
-  const content = header + readFileSync(OUTPUT_PATH, "utf-8");
+  const content = pascalizeGeneratedHolderNames(header + readFileSync(OUTPUT_PATH, "utf-8"));
   writeFileSync(OUTPUT_PATH, content, "utf-8");
-  writeFileSync(OUTPUT_PATH_SHARED, content, "utf-8");
 
   console.log(`[openapi] Done → ${OUTPUT_PATH}`);
-  console.log(`[openapi] Done → ${OUTPUT_PATH_SHARED}`);
 }
 
 main().catch((err) => {

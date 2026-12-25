@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/audit-responsive-breakpoints.sh
+# scripts/checks/auditResponsiveBreakpoints.sh
 # Audit that all numeric breakpoint literals in the codebase match the
 # Tailwind v4 default breakpoint table (sm:640 / md:768 / lg:1024 / xl:1280
 # / 2xl:1536) or the corresponding .98px boundary variants.
@@ -126,7 +126,7 @@ IGNORE_BLOCK_START='^[[:digit:]]+:[[:space:]]*/\*[^*]*[0-9]+(\.[0-9]+)?px[^*]*$'
 IGNORE_PATTERN="(${IGNORE_BRIEF}|${IGNORE_BRACKET}|${IGNORE_QUOTED_SHORT}|${IGNORE_QUOTED_PROSE}|${IGNORE_VAR_FALLBACK}|${IGNORE_CONTAINER}|${IGNORE_CSS_DECL}|${IGNORE_JSX_STYLE}|${IGNORE_CALC}|${IGNORE_REM}|${IGNORE_RGBA}|${IGNORE_BLOCK_COMMENT}|${IGNORE_LINE_COMMENT}|${IGNORE_JSDOC_CONT}|${IGNORE_INDENT_COMMENT}|${IGNORE_BLOCK_START})"
 
 # Search scope: src/, e2e/, globals.css, scripts/audit/ (itself).
-SEARCH_PATHS=(src e2e scripts/audit scripts/audit-responsive-breakpoints.sh)
+SEARCH_PATHS=(src e2e scripts/audit scripts/checks/auditResponsiveBreakpoints.sh)
 SEARCH_FILES=("src/app/globals.css")
 
 # Collect grep candidates
@@ -136,24 +136,36 @@ declare -a OFFENDERS=()
 for ext in ts tsx css js mjs cjs mts cts; do
   while IFS= read -r -d '' file; do
     # Grep for any px literal
-    matches=$(grep -nE "[0-9]+(\.[0-9]+)?px" "$file" 2>/dev/null || true)
+    matches=""
+    if ! matches=$(grep -nE "[0-9]+(\.[0-9]+)?px" "$file" 2>/dev/null); then
+      matches=""
+    fi
     if [ -z "$matches" ]; then continue; fi
     # Filter out allowed + ignored
-    bad=$(echo "$matches" | grep -vE "$ALLOWED_PATTERN" | grep -vE "$IGNORE_PATTERN" || true)
+    bad=""
+    if ! bad=$(echo "$matches" | grep -vE "$ALLOWED_PATTERN" | grep -vE "$IGNORE_PATTERN"); then
+      bad=""
+    fi
     if [ -n "$bad" ]; then
       OFFENDERS+=("$file")
       echo "OFFENDER: $file"
       echo "$bad" | head -20
       echo "---"
     fi
-  done < <(find src e2e -type f -name "*.$ext" -print0 2>/dev/null)
+  done < <(find src tests/e2e -type f -name "*.$ext" -print0 2>/dev/null)
 done
 
 # Scan globals.css separately
 if [ -f "src/app/globals.css" ]; then
-  matches=$(grep -nE "[0-9]+(\.[0-9]+)?px" src/app/globals.css 2>/dev/null || true)
+  matches=""
+  if ! matches=$(grep -nE "[0-9]+(\.[0-9]+)?px" src/app/globals.css 2>/dev/null); then
+    matches=""
+  fi
   if [ -n "$matches" ]; then
-    bad=$(echo "$matches" | grep -vE "$ALLOWED_PATTERN" | grep -vE "$IGNORE_PATTERN" || true)
+    bad=""
+    if ! bad=$(echo "$matches" | grep -vE "$ALLOWED_PATTERN" | grep -vE "$IGNORE_PATTERN"); then
+      bad=""
+    fi
     if [ -n "$bad" ]; then
       # Skip — already scanned above as part of src/. If the find above missed
       # globals.css for any reason, this is the safety net.
@@ -169,7 +181,7 @@ if [ ${#OFFENDERS[@]} -gt 0 ]; then
   echo ""
   echo "Either:"
   echo "  1. Replace the literal with a Tailwind utility (sm:/md:/lg:/xl:/2xl:)"
-  echo "  2. Replace it with a constant from src/shared/hooks/use-media-query.ts"
+  echo "  2. Replace it with a constant from src/shared/hooks/useMediaQuery.ts"
   echo "  3. Add the literal to the policy ignore list in this script (only if"
   echo "     it is genuinely not a breakpoint value)"
   exit 1
