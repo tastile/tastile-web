@@ -40,7 +40,7 @@ export default defineConfig({
       "eslint-local-rules/__tests__/*.test.mjs",
     ],
     exclude: [
-      "e2e/**",
+      "tests/e2e/**",
       "node_modules/**",
       "dist/**",
       ".next/**",
@@ -106,7 +106,7 @@ export default defineConfig({
         "src/**/__mocks__/**",
         "src/**/*.d.ts",
         "src/test/**",
-        "src/lib/api/v1/openapi-generated.{d.ts,ts}",
+        "src/shared/api/v1/openapiGenerated.{d.ts,ts}",
         "src/**/index.ts",
       ],
       thresholds: {
@@ -120,6 +120,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@external": path.resolve(__dirname, "./external"),
     },
   },
 });
