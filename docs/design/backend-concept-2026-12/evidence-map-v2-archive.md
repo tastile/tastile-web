@@ -1,6 +1,6 @@
 # Backend concept v2: 意味論・入力・視覚変数の根拠
 
-この文書は、現在の代表図 `concept-overview-v2` と能力図 `execution-adjustment-v2` が、どのCore意味論と入力データに対応するかを示す。図は公開説明のための視覚資料であり、Coreの新しい仕様、solver性能、顧客実績を証明するものではない。
+この文書は、現在の代表図 `conceptOverviewV2` と能力図 `executionAdjustmentV2` が、どのCore意味論と入力データに対応するかを示す。図は公開説明のための視覚資料であり、Coreの新しい仕様、solver性能、顧客実績を証明するものではない。
 
 ## 1. 使った公開派生シナリオ
 
@@ -33,7 +33,7 @@
 
 文字は対象名、曜日、時刻、分数、状態を特定する短いラベルに限定している。API schema、長い説明、検証証跡は図へ入れず、この文書とCore docsへ置く。
 
-## 3. concept-overview-v2 の対応
+## 3. conceptOverviewV2 の対応
 
 ### report
 
@@ -51,7 +51,7 @@ Sat 09:00〜12:00の枠内では、09:00〜11:30のfixed commitmentが150分を�
 
 Core意味論では、required duration が available duration を超えた場合に未配置として扱う関係に対応する。図は配置不能の理由を視覚化するが、失敗理由enumやJSON schemaは図へ入れず、Core API docsへ残す。
 
-## 4. execution-adjustment-v2 の対応
+## 4. executionAdjustmentV2 の対応
 
 ### plan / fact / quantity / future
 
@@ -93,7 +93,7 @@ T06 evidenceでは、explicit windowを持つ30分のsourceが30分のoccurrence
 ## 7. 再現方法
 
 ```bash
-bun docs/design/backend-concept-2026-12/src/render-relation-visuals.mjs
+bun docs/design/backend-concept-2026-12/src/renderRelationVisuals.mjs
 ```
 
-実行すると4組のSVG/PNGを `out/` へ生成する。編集可能な正本は `src/render-relation-visuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
+実行すると4組のSVG/PNGを `out/` へ生成する。編集可能な正本は `src/renderRelationVisuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。

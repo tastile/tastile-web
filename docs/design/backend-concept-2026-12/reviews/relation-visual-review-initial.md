@@ -17,7 +17,7 @@
 
 ここでは参照画像を開かず、製品意味論を評価基準として使わず、画像上で実際に見える関係だけを記録する。
 
-### 1.1 concept-overview-v2.png
+### 1.1 conceptOverviewV2.webp
 
 #### 最初に目に入るもの
 
@@ -57,7 +57,7 @@
 - 緑の枠は縦長なので、初見では時間が縦方向に進むカレンダー列にも見える。
 - report の点線は束になっており、どの分割片がどの曜日へ行くのかを目で追うのが難しい。
 
-### 1.2 execution-adjustment-v2.png
+### 1.2 adjustmentV2.webp
 
 #### 最初に目に入るもの
 
@@ -97,7 +97,7 @@ concept と同様、差は上部の凡例・スケールだけである。診断
 
 まず強調すべき点として、個々の区間長はかなり正確である。
 
-#### concept-overview-v2
+#### conceptOverviewV2
 
 - 上部スケールは 30分=45px、つまり 1.5px/min。
 - report の配置幅は 60分≈90px、90分≈135px で、Wed60/Thu90/Fri90 に一致する。
@@ -106,7 +106,7 @@ concept と同様、差は上部の凡例・スケールだけである。診断
 - Sat枠は 09:00–12:00=270px。fixed 部分は225px=150分、残りは45px=30分で一致する。
 - bank の比較棒も黄30分:赤15分≈2:1で一致する。
 
-#### execution-adjustment-v2
+#### executionAdjustmentV2
 
 - 上部スケールは 30分=120px、つまり 4px/min。
 - Thu fact は 19:00起点から約48px遅れて開始するので、19:12開始と一致する。
@@ -240,7 +240,7 @@ Tastile concept は、1日内部の区間長ではOR-Toolsに近い精度を持�
 
 Temporal参照では、現象・イベント・処理・補償が色、形、上下位置、矢印方向で明確に分かれている。特にSagaでは、forward flow と compensation flow が色と方向で分かれ、点線が対応関係を示す。
 
-execution-adjustment-v2 は plan/fact/future を行で分けており、Temporal的な境界分離としては良い。観測済みfactを未来再構成と混ぜず、future行だけが変わる構図も、不変条件に合う。
+executionAdjustmentV2 は plan/fact/future を行で分けており、Temporal的な境界分離としては良い。観測済みfactを未来再構成と混ぜず、future行だけが変わる構図も、不変条件に合う。
 
 一方で、Temporal参照ほど処理境界の visual variable が一貫していない。planが薄い塗りと破線の2形態で現れ、20の生成原因が因果bracketではなく浮いた小片として現れる。Sagaのように、原因→結果の接続が一目で追える構造にはまだ達していない。
 
@@ -260,10 +260,10 @@ execution-adjustment-v2 は plan/fact/future を行で分けており、Temporal
 
 | 図版 | 採否 | 理由 |
 |---|---|---|
-| concept-overview-v2.png | **修正して採用** | 量的精度は高いが、色規則の blocker、接続 identity、時間省略の誤読がある |
-| concept-overview-v2-diagnostic.png | **診断用としては修正後に採用** | 本体構造は同じ。凡例がない分、色状態と30/45の意味はより曖昧。公開主図ではなく診断用途に限定すべき |
-| execution-adjustment-v2.png | **修正して採用** | plan/fact/future分離と不変性は強いが、70/50/+20の包含矛盾は公開 blocker |
-| execution-adjustment-v2-diagnostic.png | **診断用としては修正後に採用** | 行構造は残るが、fact/plan/carried/pauseの区別は完成版より弱い。数量包含の修正後に再診断すべき |
+| conceptOverviewV2.webp | **修正して採用** | 量的精度は高いが、色規則の blocker、接続 identity、時間省略の誤読がある |
+| conceptOverviewV2Diagnostic.webp | **診断用としては修正後に採用** | 本体構造は同じ。凡例がない分、色状態と30/45の意味はより曖昧。公開主図ではなく診断用途に限定すべき |
+| adjustmentV2.webp | **修正して採用** | plan/fact/future分離と不変性は強いが、70/50/+20の包含矛盾は公開 blocker |
+| adjustmentV2Diagnostic.webp | **診断用としては修正後に採用** | 行構造は残るが、fact/plan/carried/pauseの区別は完成版より弱い。数量包含の修正後に再診断すべき |
 
 ## 4. 公開前の最小修正順序
 

@@ -1,6 +1,6 @@
 # Explanation units independent review
 
-この記録は、実装者とは別のtesting agentが `out/explanation-units.html` を実ブラウザで開いて行った独立批評である。無関係な人間レビューではなく、AI reviewerの観察なので、採用証明ではなく人間レビュー用の材料として扱う。
+この記録は、実装者とは別のtesting agentが `out/explanation/units.html` を実ブラウザで開いて行った独立批評である。無関係な人間レビューではなく、AI reviewerの観察なので、採用証明ではなく人間レビュー用の材料として扱う。
 
 ## 最終判定
 
@@ -63,6 +63,6 @@
 
 | 代表説明 | 実行能力説明 | bank周辺の最終確認 |
 | --- | --- | --- |
-| ![代表説明の実ブラウザ表示](explanation-unit1-browser.png) | ![実行能力説明の実ブラウザ表示](explanation-unit2-browser.png) | ![bank周辺の最終確認](explanation-bank-area-zoom.png) |
+| ![代表説明の実ブラウザ表示](explanationUnit1Browser.webp) | ![実行能力説明の実ブラウザ表示](explanationUnit2Browser.webp) | ![bank周辺の最終確認](explanationBankAreaZoom.webp) |
 
 testing agent側の録画はセッション一時領域にあるため、canonicalな証跡としてはこのディレクトリの画像と本文を使う。

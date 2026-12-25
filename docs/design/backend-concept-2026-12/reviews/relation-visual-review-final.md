@@ -138,10 +138,10 @@ Temporal参照では、現象・イベント・処理・補償が行・色・矢
 
 | 図版 | 採否 | 理由 |
 |---|---|---|
-| concept-overview-v2.png | **採用** | 色規則、接続終端、期限break、language tick、bank比較のいずれも公開品質に達した |
-| concept-overview-v2-diagnostic.png | **採用（診断用途限定）** | 構造診断には有効。凡例がないため単独公開には向かない |
-| execution-adjustment-v2.png | **採用** | 数量包含、plan統一、fact/quantity/future分離が成立した |
-| execution-adjustment-v2-diagnostic.png | **採用（診断用途限定）** | bracketと包含は残るが、hatch/state語彙は完成版依存。診断用としては有効 |
+| conceptOverviewV2.webp | **採用** | 色規則、接続終端、期限break、language tick、bank比較のいずれも公開品質に達した |
+| conceptOverviewV2Diagnostic.webp | **採用（診断用途限定）** | 構造診断には有効。凡例がないため単独公開には向かない |
+| adjustmentV2.webp | **採用** | 数量包含、plan統一、fact/quantity/future分離が成立した |
+| adjustmentV2Diagnostic.webp | **採用（診断用途限定）** | bracketと包含は残るが、hatch/state語彙は完成版依存。診断用としては有効 |
 
 ## 8. 最終判定
 

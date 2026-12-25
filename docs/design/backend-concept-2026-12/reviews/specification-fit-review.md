@@ -4,23 +4,23 @@
 
 ## 総評
 
-> 修正後の5枚をブラウザの縮小表示と実寸表示で確認し、今回は開示された制作契約との適合性を評価しました。結論として、**4枚は公開候補として採用できますが、`concept-overview.png` に公開前修正が残るため、セット全体では条件付き採用**です。
+> 修正後の5枚をブラウザの縮小表示と実寸表示で確認し、今回は開示された制作契約との適合性を評価しました。結論として、**4枚は公開候補として採用できますが、`concept-overview.webp` に公開前修正が残るため、セット全体では条件付き採用**です。
 >
 > **判定: 修正して採用 / ほぼ公開可能**
 >
 > - 公開候補として現状採用できるもの:
->   - `declaration-generation.png`
->   - `resolution-placement.png`
->   - `execution-adjustment.png`
->   - `backend-structure.png`
+>   - `declaration-generation.webp`
+>   - `resolution-placement.webp`
+>   - `adjustment.webp`
+>   - `backend-structure.webp`
 > - 現物のままでは公開を止めるべきもの:
->   - `concept-overview.png`
+>   - `concept-overview.webp`
 >
 > 制作契約との適合性は高いです。UI capture や架空アプリ画面は使われておらず、Core model、時間構造、実行事実、backend責務、unplaced reason、verified evidence が分かれています。必須テーマ5件もすべて揃っています。
 >
 > ただし、concept図は必須テーマの中心なので、そこに残っている視覚矛盾はセット全体の公開ブロッカーです。
 
-## `concept-overview.png`
+## `concept-overview.webp`
 
 > 概ね解消されています。
 >
@@ -52,7 +52,7 @@
 >
 > **修正して採用。現物は不採用。** SATの文字衝突と色規則の矛盾を直せば、セットの中心図として採用できます。
 
-## `declaration-generation.png`
+## `declaration-generation.webp`
 
 > 解消されています。
 >
@@ -76,7 +76,7 @@
 >
 > **採用**
 
-## `resolution-placement.png`
+## `resolution-placement.webp`
 
 > 解消されています。
 >
@@ -105,7 +105,7 @@
 >
 > **採用**。5枚の中で最も完成度が高いです。
 
-## `execution-adjustment.png`
+## `adjustment.webp`
 
 > 解消されています。
 >
@@ -128,7 +128,7 @@
 >
 > **採用**
 
-## `backend-structure.png`
+## `backend-structure.webp`
 
 > 概ね解消されています。
 >

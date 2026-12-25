@@ -1,6 +1,6 @@
 # Explanation units: Core意味論・入力・参照比較の根拠
 
-この文書は、`explanation-units.html` にある代表説明と実行能力説明が、何を説明し、どこまでをCoreの根拠として扱うかを示す。対象読者は、公開説明の妥当性をレビューする人である。
+この文書は、`units.html` にある代表説明と実行能力説明が、何を説明し、どこまでをCoreの根拠として扱うかを示す。対象読者は、公開説明の妥当性をレビューする人である。
 
 ## 1. 説明単位と問い
 
@@ -78,7 +78,7 @@
 
 批評は三段階だった。
 
-独立批評は実装者とは別のtesting agentが、実ブラウザで `explanation-units.html` を開いて行った。無関係な人間レビューではないため、採用証明にせず、人間レビュー用の独立観察として扱う。
+独立批評は実装者とは別のtesting agentが、実ブラウザで `units.html` を開いて行った。無関係な人間レビューではないため、採用証明にせず、人間レビュー用の独立観察として扱う。
 
 初回 Pass A では、宣言→Core配置と実行後の判断返却は読めた一方、report配分の選択理由、優先度の因果、実行イベントの入力元、判断後の還流が不足すると指摘された。これを受け、配置例の非唯一性、優先度の作用範囲、clientイベント、判断が新しい宣言・変更として戻る境界、保護された配置の扱いを局所注釈と本文へ追加した。
 
@@ -99,7 +99,7 @@ Pass B ではbank接続線がfixed区間に重なるmajorが残ったため、�
 再現は1コマンドである。
 
 ```bash
-bun docs/design/backend-concept-2026-12/src/render-explanation-units.mjs
+bun docs/design/backend-concept-2026-12/src/renderExplanationUnits.mjs
 ```
 
-`out/explanation-units.html`、2つの説明単位画像、全ページ画像を再生成する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
+`out/explanation/units.html`、2つの説明単位画像、全ページ画像を再生成する。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
