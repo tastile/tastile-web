@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
-const root = path.resolve(import.meta.dirname, "..");
+const root = path.resolve(import.meta.dirname, "../..");
 
 if (process.env.TASTILE_INFISICAL_INJECTED !== "1") {
   throw new Error("Production build requires secrets injected by Infisical");

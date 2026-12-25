@@ -7,10 +7,10 @@
     "external/**"
   ],
   "ignoreIssues": {
-    "src/shared/hooks/useMediaQuery.ts": [
+    "src/shared/hooks/viewport/useMediaQuery.ts": [
       "exports"
     ],
-    "src/features/manage-schedule/ui/useResponsiveBreakpoint.ts": [
+    "src/features/manage-schedule/ui/hooks/useResponsiveBreakpoint.ts": [
       "exports"
     ]
   },

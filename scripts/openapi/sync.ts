@@ -43,7 +43,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dir, "../..");
 
 // `openapi/openapi.yaml` is owned by this repository (see .gitmodules).
 const SUBMODULE_YAML = resolve(ROOT, "openapi/openapi.yaml");
