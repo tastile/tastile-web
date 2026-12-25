@@ -24,12 +24,12 @@ vi.mock("@external/mantine-schedule", () => ({
   ),
 }));
 
-vi.mock("./ErrorBanner", () => ({
+vi.mock("../dialogs/ErrorBanner", () => ({
   ErrorBanner: ({ error }: { error: Error | null }) =>
     error ? <div data-testid="error-banner">{error.message}</div> : null,
 }));
 
-vi.mock("./eventAdapter", () => ({
+vi.mock("../hooks/eventAdapter", () => ({
   toScheduleEvents: (e: CalendarEvent) => [
     {
       id: e.id,

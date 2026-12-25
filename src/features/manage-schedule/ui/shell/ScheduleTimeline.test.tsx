@@ -71,7 +71,7 @@ vi.mock("@/features/manage-schedule/ui/shell/CalendarSidePanel", () => ({
   CalendarSidePanel: () => <div data-testid="calendar-side-panel" />,
 }));
 
-vi.mock("./DayPanel", () => ({
+vi.mock("../views/DayPanel", () => ({
   DayPanel: ({ onSlotCreate, onZoomBy }: { onSlotCreate?: (start: string, end: string) => void; onZoomBy?: (d: number) => void }) => (
     <div data-testid="day-panel">
       <button data-testid="trigger-slot-create" onClick={() => onSlotCreate?.("2026-07-30 09:00:00", "2026-07-30 10:00:00")}>slot</button>
@@ -79,10 +79,10 @@ vi.mock("./DayPanel", () => ({
     </div>
   ),
 }));
-vi.mock("./WeekPanel", () => ({ WeekPanel: () => <div data-testid="week-panel" /> }));
-vi.mock("./MonthPanel", () => ({ MonthPanel: () => <div data-testid="month-panel" /> }));
-vi.mock("./YearPanel", () => ({ YearPanel: () => <div data-testid="year-panel" /> }));
-vi.mock("./AgendaPanel", () => ({ AgendaPanel: () => <div data-testid="agenda-panel" /> }));
+vi.mock("../views/WeekPanel", () => ({ WeekPanel: () => <div data-testid="week-panel" /> }));
+vi.mock("../views/MonthPanel", () => ({ MonthPanel: () => <div data-testid="month-panel" /> }));
+vi.mock("../views/YearPanel", () => ({ YearPanel: () => <div data-testid="year-panel" /> }));
+vi.mock("../views/AgendaPanel", () => ({ AgendaPanel: () => <div data-testid="agenda-panel" /> }));
 
 import { ScheduleTimeline } from './ScheduleTimeline';
 

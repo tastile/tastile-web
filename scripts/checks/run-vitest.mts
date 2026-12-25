@@ -17,7 +17,7 @@ import path from "node:path";
 import url from "node:url";
 
 const here = path.dirname(url.fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, "..");
+const repoRoot = path.resolve(here, "../..");
 const vitestEntry = path.join(repoRoot, "node_modules", "vitest", "vitest.mjs");
 const testEnv = { ...process.env };
 

@@ -38,12 +38,12 @@ vi.mock("@external/mantine-schedule", () => ({
   ),
 }));
 
-vi.mock("../ErrorBanner", () => ({
+vi.mock("../dialogs/ErrorBanner", () => ({
   ErrorBanner: ({ error }: { error: Error | null }) =>
     error ? <div data-testid="error-banner">{error.message}</div> : null,
 }));
 
-vi.mock("./eventAdapter", () => ({
+vi.mock("../hooks/eventAdapter", () => ({
   toScheduleEvents: (e: CalendarEvent) => [
     {
       id: e.id,
@@ -72,11 +72,11 @@ vi.mock("./eventAdapter", () => ({
   MONTH_LOADING_EVENT_TITLE: "__loading__",
 }));
 
-vi.mock("../renderEventBody", () => ({
+vi.mock("../hooks/renderEventBody", () => ({
   renderEventBody: () => <span>body</span>,
 }));
 
-vi.mock("./useResponsiveBreakpoint", () => ({
+vi.mock("../hooks/useResponsiveBreakpoint", () => ({
   useResponsiveBreakpoint: () => "desktop" as const,
 }));
 

@@ -20,7 +20,7 @@ import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const ROOT = resolve(import.meta.dir, "..");
+const ROOT = resolve(import.meta.dir, "../..");
 const CACHE_PATH = resolve(ROOT, ".openapi-cache.json");
 // Single generated snapshot consumed by openapi-contract.ts. Keep in sync with scripts/openapi/sync.ts.
 const OUTPUT_PATH = resolve(ROOT, "src/shared/api/v1/openapi-generated.d.ts");

@@ -83,16 +83,16 @@ vi.mock("@external/mantine-schedule", () => ({
 
 const bp = vi.hoisted(() => ({ current: "desktop" as "desktop" | "mobile" }));
 
-vi.mock("./useResponsiveBreakpoint", () => ({
+vi.mock("../hooks/useResponsiveBreakpoint", () => ({
   useResponsiveBreakpoint: () => bp.current,
 }));
 
-vi.mock("./ErrorBanner", () => ({
+vi.mock("../dialogs/ErrorBanner", () => ({
   ErrorBanner: ({ error }: { error: Error | null }) =>
     error ? <div data-testid="error-banner">{error.message}</div> : null,
 }));
 
-vi.mock("./eventAdapter", () => ({
+vi.mock("../hooks/eventAdapter", () => ({
   // Echo the times it was handed so tests can observe the virtual-day shift.
   toScheduleEvents: (e: CalendarEvent) => [
     {
@@ -125,7 +125,7 @@ vi.mock("./eventAdapter", () => ({
   MONTH_LOADING_EVENT_TITLE: "__loading__",
 }));
 
-vi.mock("./renderEventBody", () => ({
+vi.mock("../hooks/renderEventBody", () => ({
   renderEventBody: () => <span>body</span>,
 }));
 

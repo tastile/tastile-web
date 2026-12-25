@@ -15,7 +15,7 @@ const REQUIRED_SELECTORS = [
 ] as const;
 
 function main(): void {
-	const cssPath = resolve(scriptDir, "../src/app/globals.css");
+	const cssPath = resolve(scriptDir, "../../src/app/globals.css");
 	const css = readFileSync(cssPath, "utf8");
 
 	const missing: string[] = [];

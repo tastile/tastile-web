@@ -32,10 +32,10 @@ import tailwind from "@tailwindcss/postcss";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MantineProvider } from "@mantine/core";
-import { themeScript } from "../src/lib/script";
-import { translations } from "../src/shared/i18n/translations";
+import { themeScript } from "../../src/lib/theme/script";
+import { translations } from "../../src/shared/i18n/translations";
 
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SITE_DIR = join(REPO_ROOT, "site");
 const DIST_DIR = join(SITE_DIR, "dist");
 const BUILD_DIR = join(SITE_DIR, ".build");

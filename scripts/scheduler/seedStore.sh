@@ -17,7 +17,7 @@
 # Records the core checkout SHA next to the lock for evidence.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 CORE_DIR="${TASTILE_V2_CORE_DIR:?set TASTILE_V2_CORE_DIR to a tastile-core checkout}"
 CLI="${TASTILE_V2_CLI:?set TASTILE_V2_CLI to the tastile-v2 binary}"
 PROFILE="${V2_SCHEDULER_PROFILE:-scheduler-option}"
