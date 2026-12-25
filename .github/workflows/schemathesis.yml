@@ -48,7 +48,7 @@ jobs:
           export-type: env
 
       - name: Run schemathesis contract tests
-        run: node scripts/run-schemathesis.mjs --seed=42 --max-examples=5
+        run: node scripts/checks/run-schemathesis.mjs --seed=42 --max-examples=5
 
       - name: Upload schemathesis report on failure
         if: failure()
@@ -56,5 +56,5 @@ jobs:
         with:
           name: schemathesis-report
           path: |
-            .schemathesis/
+            .config/.schemathesis/
           retention-days: 7

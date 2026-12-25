@@ -11,7 +11,7 @@ name: Release-source check
 #   - docs/agent-orchestration.md §2 sprint workflow
 #   - .agents/skills/release-branch-workflow/SKILL.md
 #
-# Mirror of /home/basic/work/tastile/.github/workflows/release-source-check.yml
+# Mirror of tastile/tastile-root .github/workflows/releaseSourceCheck.yml
 # (tastile-root) — duplicated here so the workflow registers as a status
 # context reachable from PRs to tastile/tastile-web main. Without this mirror
 # the workspace-level workflow cannot satisfy gh api required_status_checks
@@ -27,6 +27,10 @@ on:
 permissions:
   contents: read
   pull-requests: read
+
+concurrency:
+  group: release-source-check=${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   release-source:
