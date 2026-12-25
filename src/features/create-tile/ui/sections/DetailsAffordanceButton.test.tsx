@@ -5,8 +5,8 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
+import { renderWithMantine } from "@/renderWithMantine";
 import { DetailsAffordanceButton } from "./DetailsAffordanceButton";
 
 function resetStore() {

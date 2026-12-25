@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mantineTheme } from '../mantine-theme';
+import { mantineTheme } from '../mantine';
 
 type AnyProps = Record<string, unknown>;
 

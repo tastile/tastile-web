@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "api",
-    "description": "Tastile v1 API.\n\nError contract: the API emits TWO error encodings. Domain failures return the structured `ApiError` JSON (kind code + status); transport-level failures (malformed JSON body, serde deserialization) return Axum/plaintext bodies. Treat any non-2xx as failure and parse the structured form when the body is a JSON object with an `error` field.\n\n`expected_revision` scope: enforced strictly on `/v1/source-tiles*` commands (stale → 409 + `current_revision`) and honoured by the tile/placement commands documented here; Execution lifecycle commands (`/v1/executions/{id}/pause|resume|finish`) currently ignore it — do not rely on it for execution optimistic locking.\n\nChangeSet writes (`POST /v1/placements/{id}/changes`): acceptance (200) is NOT proof of application — change values or activation windows the resolver cannot map may be stored without effect. Always read back via `GET /v1/placements/{id}` and `/v1/timeline`.\n\nCoverage: this document describes the v1 public contract. Routes absent from `paths` are internal, legacy, or ops surfaces and MUST NOT be treated as stable contract.",
+    "description": "Tastile v1 API.\n\nError contract: the API emits TWO error encodings. Domain failures return the structured `ApiError` JSON (kind code + status); transport-level failures (malformed JSON body, serde deserialization) return Axum/plaintext bodies. Treat any non-2xx as failure and parse the structured form when the body is a JSON object with an `error` field.\n\n`expected_revision` scope: enforced strictly on `/v1/sources*` commands (stale → 409 + `current_revision`) and honoured by the tile/placement commands documented here; Execution lifecycle commands (`/v1/executions/{id}/pause|resume|finish`) currently ignore it — do not rely on it for execution optimistic locking.\n\nChangeSet writes (`POST /v1/placements/{id}/changes`): acceptance (200) is NOT proof of application — change values or activation windows the resolver cannot map may be stored without effect. Always read back via `GET /v1/placements/{id}` and `/v1/timeline`.\n\nCoverage: this document describes the v1 public contract. Routes absent from `paths` are internal, legacy, or ops surfaces and MUST NOT be treated as stable contract.",
     "contact": {
       "name": "361do_sleep",
       "email": "rebuild.up.up@gmail.com"
@@ -2398,7 +2398,7 @@
         "x-tastile-required-scope": "tastile.write"
       }
     },
-    "/v1/source-tiles": {
+    "/v1/sources": {
       "get": {
         "tags": [
           "SourceTile"
@@ -2494,7 +2494,7 @@
         "x-tastile-required-scope": "tastile.write"
       }
     },
-    "/v1/source-tiles/{id}": {
+    "/v1/sources/{id}": {
       "get": {
         "tags": [
           "SourceTile"
@@ -2631,7 +2631,7 @@
         "x-tastile-required-scope": "tastile.write"
       }
     },
-    "/v1/source-tiles/{id}/cancel": {
+    "/v1/sources/{id}/cancel": {
       "post": {
         "tags": [
           "SourceTile"
@@ -2688,7 +2688,7 @@
         "x-tastile-required-scope": "tastile.write"
       }
     },
-    "/v1/source-tiles/{id}/completion": {
+    "/v1/sources/{id}/completion": {
       "get": {
         "tags": [
           "SourceTile"
@@ -2736,7 +2736,7 @@
         "x-tastile-required-scope": "tastile.read"
       }
     },
-    "/v1/source-tiles/{id}/placements": {
+    "/v1/sources/{id}/placements": {
       "get": {
         "tags": [
           "SourceTile"
@@ -2805,7 +2805,7 @@
         "x-tastile-required-scope": "tastile.read"
       }
     },
-    "/v1/source-tiles/{id}/reflow": {
+    "/v1/sources/{id}/reflow": {
       "post": {
         "tags": [
           "SourceTile"
@@ -2856,7 +2856,7 @@
         "x-tastile-required-scope": "tastile.write"
       }
     },
-    "/v1/source-tiles/{id}/reflow/preview": {
+    "/v1/sources/{id}/reflow/preview": {
       "post": {
         "tags": [
           "SourceTile"
@@ -3241,7 +3241,7 @@
         "tags": [
           "Commands"
         ],
-        "summary": "Create a Tile.  `kind = 0` (RECURRING) is rejected with 410 —\nrecurring creation goes through `/v1/source-tiles`; `frame_rule`\nmust be absent for accepted kinds.",
+        "summary": "Create a Tile.  `kind = 0` (RECURRING) is rejected with 410 —\nrecurring creation goes through `/v1/sources`; `frame_rule`\nmust be absent for accepted kinds.",
         "operationId": "create_tile",
         "requestBody": {
           "description": "OwnerCommandRequest<CreateTilePayload>",
@@ -3275,7 +3275,7 @@
             "description": "Stale revision or reused idempotency key"
           },
           "410": {
-            "description": "kind=RECURRING rejected; use /v1/source-tiles"
+            "description": "kind=RECURRING rejected; use /v1/sources"
           }
         },
         "x-tastile-required-scope": "tastile.write"
@@ -6432,7 +6432,7 @@
       },
       "CreateTilePayloadSchema": {
         "type": "object",
-        "description": "`payload` of `CREATE_TILE` (`domain::command::CreateTilePayload`).\n`kind` is the numeric `TileKind` registry value (0 RECURRING /\n1 PLACEMENT / 2 EXECUTION / 3 SOURCE); `plan_role` is the numeric\n`PlanRole` value (0 EXECUTABLE / 1 LABEL).  `kind = 0` (RECURRING) is\nrejected with 410 — recurring creation goes through `/v1/source-tiles`;\n`frame_rule` must be absent for every accepted kind.  Its `FrameRuleDef`\nJSON shape is owned by v1/04 (generator / active /\nplacement_duration_ms / rank).",
+        "description": "`payload` of `CREATE_TILE` (`domain::command::CreateTilePayload`).\n`kind` is the numeric `TileKind` registry value (0 RECURRING /\n1 PLACEMENT / 2 EXECUTION / 3 SOURCE); `plan_role` is the numeric\n`PlanRole` value (0 EXECUTABLE / 1 LABEL).  `kind = 0` (RECURRING) is\nrejected with 410 — recurring creation goes through `/v1/sources`;\n`frame_rule` must be absent for every accepted kind.  Its `FrameRuleDef`\nJSON shape is owned by v1/04 (generator / active /\nplacement_duration_ms / rank).",
         "required": [
           "kind",
           "title",

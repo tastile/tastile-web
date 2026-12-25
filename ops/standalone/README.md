@@ -23,7 +23,7 @@ Infisical を使うため、有料クラウド依存なしで build・起動・h
 ## build / 起動
 
 リポジトリルートで実行する。`infisical` CLI の machine identity 認証が
-前提（`ops/systemd/tastile-web.service.example` と同じ `/tastile/web`
+前提（`ops/tastile-web.service.example` と同じ `/tastile/web`
 path）。
 
 ```sh

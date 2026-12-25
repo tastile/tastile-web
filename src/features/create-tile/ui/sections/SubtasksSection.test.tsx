@@ -6,9 +6,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLocaleStore } from "@/shared/stores/locale-store";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
-import { renderWithMantine } from "@/test/render-with-mantine";
-import { TaskDetailsSubPanel } from "../TaskDetailsSubPanel";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
+import { renderWithMantine } from "@/renderWithMantine";
+import { TaskDetailsSubPanel } from "../taskDetails/OverviewPanel";
 import { SubtasksSection } from "./SubtasksSection";
 
 function resetStore() {

@@ -8,7 +8,7 @@ vi.mock("@/shared/auth/authenticated-session", () => ({
   resolveAuthenticatedUserSub,
 }));
 
-vi.mock("@/lib/account/api-token-session", () => ({
+vi.mock("@/lib/account/apiTokenSession", () => ({
   mintBrowserApiToken,
 }));
 

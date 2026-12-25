@@ -2,13 +2,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { renderWithMantine as render } from "@/test/render-with-mantine";
+import { renderWithMantine as render } from "@/renderWithMantine";
 
 const listMock = vi.fn();
 const runMock = vi.fn();
 
-vi.mock("@/shared/api/v1/prompts", async (actual) => ({
-  ...(await actual<typeof import("@/shared/api/v1/prompts")>()),
+vi.mock("@/shared/api/v1/schedules/prompts", async (actual) => ({
+  ...(await actual<typeof import("@/shared/api/v1/schedules/prompts")>()),
   listPendingPrompts: (...args: unknown[]) => listMock(...args),
   describePromptSubject: async (_client: unknown, prompt: { id: string }) => ({
     title: `Tile ${prompt.id}`,

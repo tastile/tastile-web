@@ -41,13 +41,13 @@
  *   bun scripts/scheduler/occurrenceDiff.ts [--out <dir>] [--cases a,b]
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { buildDefaultQuickCreateState } from "../../src/shared/stores/quick-create-store";
-import { buildQuickCreateSchedulePayload } from "../../src/shared/api/v1/quick-create-schedule-wire";
-import { deriveV2SchedulerInput } from "../../src/lib/v2-adapter/schedule-eval-input";
+import { buildDefaultQuickCreateState } from "../../src/shared/stores/quickCreateStore";
+import { buildQuickCreateSchedulePayload } from "../../src/shared/api/v1/schedules/quickCreateScheduleWire";
+import { deriveV2SchedulerInput } from "../../src/lib/scheduler-adapter/scheduleEvalInput";
 import {
   evaluateSchedulerV2,
   v2AdapterConfigFromEnv,
-} from "../../src/lib/v2-adapter/scheduler-eval";
+} from "../../src/lib/scheduler-adapter/eval";
 
 // Verification endpoints are REQUIRED and fail-closed: this harness writes
 // schedule-definitions and polls materialization, so it must never default

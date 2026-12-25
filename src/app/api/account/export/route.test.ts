@@ -7,7 +7,7 @@ vi.mock("@/lib/account/owner-upstream", () => ({
     mockResolveCredentials(...args),
 }));
 
-vi.mock("@/lib/account/api-token-session", () => ({
+vi.mock("@/lib/account/apiTokenSession", () => ({
   coreUrl: () => "https://core.tastile.test",
 }));
 

@@ -13,9 +13,9 @@
  * open with via the WorkflowChip dropdown. The wire payload is shared
  * across all four editors (single store schema).
  */
-import type { PlanRoleValue, TileKindValue } from "@/shared/model/v1/constants";
-import { PlanRole, TileKind } from "@/shared/model/v1/constants";
-import type { RepeatChoice } from "@/shared/stores/quick-create-store";
+import type { PlanRoleValue, TileKindValue } from "@/shared/model/v1/core/constants";
+import { PlanRole, TileKind } from "@/shared/model/v1/core/constants";
+import type { RepeatChoice } from "@/shared/stores/quickCreateStore";
 import { CalendarDays, CheckSquare, Layers, type LucideIcon, Repeat } from "lucide-react";
 
 export type WorkflowKind = "event" | "task" | "recurring" | "detailed";

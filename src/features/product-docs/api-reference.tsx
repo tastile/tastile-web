@@ -45,9 +45,9 @@ const copy = {
     eyebrow: "API reference",
     title: "Tastile v1 API contracts",
     lead:
-      "A server-rendered reference generated from the canonical OpenAPI snapshot vendored in this repository. It is readable without a running Core service, but the contract does not prove service availability or signup eligibility.",
+      "A server-rendered reference generated from the canonical OpenAPI snapshot vendored in this repo. It is readable without a running Core service, but the contract does not prove service availability or signup eligibility.",
     download: "Download OpenAPI YAML",
-    repository: "Open the public contract source",
+    repo: "Open the public contract source",
     operations: "Operations",
     schemas: "Schema index",
     paths: "paths",
@@ -71,7 +71,7 @@ const copy = {
     lead:
       "このリポジトリに固定されたOpenAPI正本から生成した、サーバー描画の公開リファレンスです。Coreサービスが停止していても読めますが、契約の存在はサービス稼働や登録可否の証明ではありません。",
     download: "OpenAPI YAMLを取得",
-    repository: "公開契約ソースを開く",
+    repo: "公開契約ソースを開く",
     operations: "操作",
     schemas: "スキーマ索引",
     paths: "経路",
@@ -198,7 +198,7 @@ export function ApiReferencePage({ spec, locale }: { spec: OpenApiSpec; locale: 
           href="https://github.com/tastile/tastile-openapi"
           className="inline-flex items-center gap-1 rounded-full bg-surface-0 px-5 py-3 text-sm font-medium text-foreground hover:bg-surface-2"
         >
-          {t.repository}
+          {t.repo}
           <ArrowUpRight className="size-4" aria-hidden="true" />
         </a>
       </div>

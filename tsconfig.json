@@ -1,11 +1,7 @@
 {
 	"compilerOptions": {
 		"target": "ES2017",
-		"lib": [
-			"dom",
-			"dom.iterable",
-			"esnext"
-		],
+		"lib": ["dom", "dom.iterable", "esnext"],
 		"allowJs": true,
 		"skipLibCheck": true,
 		"strict": true,
@@ -17,21 +13,15 @@
 		"isolatedModules": true,
 		"jsx": "react-jsx",
 		"incremental": true,
-		"types": [
-			"vitest/globals"
-		],
+		"types": ["vitest/globals"],
 		"plugins": [
 			{
 				"name": "next"
 			}
 		],
 		"paths": {
-			"@/*": [
-				"./src/*"
-			],
-			"@external/*": [
-				"./external/*"
-			]
+			"@/*": ["./src/*"],
+			"@external/*": ["./external/*"]
 		}
 	},
 	"include": [
@@ -52,9 +42,6 @@
 		"scripts/openapi/generateTypes.ts",
 		"scripts/openapi/sync.ts",
 		"tests/e2e/**/*.ts",
-		"tests/e2e/**/*.tsx",
-		"scripts/generate-openapi-types.ts",
-		"scripts/sync-openapi.ts",
-		"scripts/generateOpenapiTypes.ts"
+		"tests/e2e/**/*.tsx"
 	]
 }

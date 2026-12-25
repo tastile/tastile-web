@@ -1,11 +1,11 @@
 import type {
   PlacementTileRead,
   SourceOccurrenceRead,
-} from "@/shared/api/v1/source-tiles";
+} from "@/shared/api/v1/tiles/sources";
 
 /**
  * Authored-vs-materialized divergence for a recurring SourceTile
- * (web#219 item A). The hydrate-time `GET /v1/source-tiles/{id}` read
+ * (web#219 item A). The hydrate-time `GET /v1/sources/{id}` read
  * carries every occurrence's `nominal_at` (the time the v1 schedule
  * intends) next to the placements the placement algorithm actually
  * produced, plus `blocked` records for occurrences that could not be
@@ -53,7 +53,7 @@ export function computeScheduleDivergence(
     .filter((o) => ms(o.nominal_at) >= nowMs)
     .sort((a, b) => a.sequence_no - b.sequence_no);
 
-  const blockedUpcoming = upcoming.filter((o) => o.blocked != null);
+  const blockedUpcoming = upcoming.filter((o) => o.blocked !== null && o.blocked !== undefined);
   const blockedReasons = [
     ...new Set(blockedUpcoming.map((o) => o.blocked?.reason ?? -1)),
   ].filter((r) => r >= 0);
@@ -72,7 +72,7 @@ export function computeScheduleDivergence(
 
   let shift: ScheduleShift | null = null;
   for (const o of upcoming) {
-    if (o.blocked != null) continue;
+    if (o.blocked !== null && o.blocked !== undefined) continue;
     const actualStart = openStartByOccurrence.get(o.occurrence_id);
     if (actualStart === undefined) continue;
     const deltaMs = actualStart - ms(o.nominal_at);

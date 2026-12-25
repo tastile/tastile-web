@@ -1,2 +1,0 @@
-export { MobileMonthView } from "./MobileMonthView";
-;

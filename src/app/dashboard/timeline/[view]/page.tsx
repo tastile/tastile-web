@@ -1,7 +1,7 @@
 import { MinuteClockProvider } from "@/shared/hooks/minute-clock";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ViewPageClient } from "./view-page-client";
+import { ViewPageClient } from "./pageClient";
 
 const VALID_VIEWS = ["day", "week", "month", "year", "agenda"] as const;
 type View = (typeof VALID_VIEWS)[number];

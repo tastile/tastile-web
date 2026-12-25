@@ -6,7 +6,7 @@ process.env.STRIPE_WEBHOOK_SECRET = "whsec_test_dummy";
 const constructEvent = vi.fn();
 const invalidateSubscriptionCache = vi.fn();
 
-vi.mock("@/lib/stripe", () => ({
+vi.mock("@/lib/billing/stripe", () => ({
   getStripe: () => ({ webhooks: { constructEvent } }),
 }));
 vi.mock("@/lib/billing/server", () => ({ invalidateSubscriptionCache }));

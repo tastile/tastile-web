@@ -1,8 +1,8 @@
-export { FormDivider } from "./FormDivider";
-export { FormPanel } from "./FormPanel";
-export { FormRow } from "./FormRow";
+export { FormDivider } from "./panels/Divider";
+export { FormPanel } from "./panels/Panel";
+export { FormRow } from "./rows/Row";
 ;
-export { RowSegmented } from "./RowSegmented";
+export { RowSegmented } from "./rows/RowSegmented";
 ;
 ;
-export { SectionHeader } from "./SectionHeader";
+export { SectionHeader } from "./panels/SectionHeader";

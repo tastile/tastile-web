@@ -4,18 +4,18 @@ import { NextRequest } from "next/server";
 const insertGrantMock = vi.fn();
 const generateGrantCodeMock = vi.fn();
 
-vi.mock("@/shared/auth/cli/grant-store", () => ({
+vi.mock("@/shared/auth/cli/grants/grant-store", () => ({
   insertGrant: (...args: unknown[]) => insertGrantMock(...args),
 }));
 
-vi.mock("@/shared/auth/cli/pkce", () => ({
+vi.mock("@/shared/auth/cli/flows/pkce", () => ({
   generateGrantCode: (...args: unknown[]) => generateGrantCodeMock(...args),
 }));
 
 const insertPendingConsentMock = vi.fn();
 const atomicConsumePendingConsentMock = vi.fn();
 
-vi.mock("@/shared/auth/cli/pending-consent-store", () => ({
+vi.mock("@/shared/auth/cli/grants/pendingConsentStore", () => ({
   insertPendingConsent: (...args: unknown[]) => insertPendingConsentMock(...args),
   atomicConsumePendingConsent: (...args: unknown[]) =>
     atomicConsumePendingConsentMock(...args),

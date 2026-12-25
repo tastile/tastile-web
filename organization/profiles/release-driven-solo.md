@@ -2,13 +2,13 @@
 
 - Status: Current default
 - Constitutional authority: none; this profile must refine the Constitution
-- Related: ADR-0004, ADR-0008, ADR-0012, ADR-0013, ADR-0016, ADR-0018, ADR-0022, ADR-0023
+- Related: ADR-0004, ADR-0012
 
 ## Purpose
 
 Tastile Web の current release-driven development で使用する Operating Model を定義します。
 
-このprofileはproject-initの唯一の正しいorganization topologyではありません。別profileまたはproject-specific modelがConstitutionを満たす場合は置換できます。
+このprofileはaude-skillsの唯一の正しいorganization topologyではありません。別profileまたはproject-specific modelがConstitutionを満たす場合は置換できます。
 
 ## Current topology
 
@@ -152,11 +152,11 @@ explicit user/project decisionとして固定されたrelease scope/version/publ
 
 - Project-local Agent Skills の導入・更新は **`bunx skills` を canonical mechanism** とする。手動 copy / 個別 agent directory の内容を upstream freshness の SoT にしない。
 - Bun は Skills CLI 用の development prerequisite とする。Bun が application runtime / package manager でない repository でも、既存の project-local `mise` または established bootstrap から利用可能にし、application の native toolchain ownership は変更しない。
-- project-init Skills は floating source `rebuildup/project-init` を追跡する。上記の `release-0-3-0` は Constitution / Operating Model の reconciliation baseline であり、Skills の freeze/pin ではない。freeze が必要なら ADR で明示する。
-- canonical install layout は `.agents/skills/` と `.claude/skills/`。Codex / OpenCode / Cursor は universal `.agents/skills/` を共有し、Claude Code は `.claude/skills/` を使用する。
-- 初回導入 / scope変更は `bunx skills add rebuildup/project-init --list` で候補を確認し、標準bootstrapは `bunx skills add rebuildup/project-init --skill '*' --agent claude-code --agent codex -y` とする。repositoryに `mise.toml` taskがある場合は `mise run skills-bootstrap` を同じ入口とする。
+- aude-skills Skills は `rebuildup/aude-skills@v0.20.1` を pin する。`skills-lock.json` が source / ref / commit / content hash の durable metadata として正本。最新の正式版へ追従更新し、破壊的変更・reproducibility 要件がある場合だけ tag pin を ADR で明示する。
+- canonical install layout は `.agents/skills/`（universal、tracked）と `.claude/skills/`（symlink adapter、tracked）。Codex / OpenCode / Cursor は universal `.agents/skills/` を共有し、Claude Code は `.claude/skills/` を使用する。
+- 初回導入 / scope変更は `bunx skills add rebuildup/aude-skills@v0.20.1 --list` で候補を確認し、標準bootstrapは `bunx skills install --frozen-lockfile -a claude-code -a codex` とする。repositoryに `mise.toml` taskがある場合は `mise run skills-bootstrap` を同じ入口とする。
 - project-local `skills-lock.json` は source / skill path / content hash の durable metadata として commit する。通常の追従更新は `bunx skills update -p -y`（または `mise run skills-update`）を使う。
-- current Skills CLI の `skills install` は lock から universal `.agents/skills/` のみを復元するため、Claude Codeを含むfresh clone bootstrapの唯一の入口にはしない。
+- fresh clone / CI では `bunx skills install --frozen-lockfile` で同一内容を復元・検証する。
 - `--global` は通常運用で使用しない。user-global Skills を repository policy / freshness evidence にしない。
 - project固有 Skill や intentional customization は upstream update で無条件上書きせず、source ownershipを分けてreconcileする。
 
@@ -168,4 +168,4 @@ explicit user/project decisionとして固定されたrelease scope/version/publ
 
 ## Upstream source
 
-`rebuildup/project-init@release-0-3-0` (`57fb4a2e5abe6f52e4fd9cb2cb88234496e47d4b`) を基準にする。
+`rebuildup/aude-skills@v0.20.1` (`73b28b946ac59269363df1d1716f982e2b8a8e41`) を基準にする。旧称 `rebuildup/project-init` は redirect（移行状況: aude-skills Issue #212）。

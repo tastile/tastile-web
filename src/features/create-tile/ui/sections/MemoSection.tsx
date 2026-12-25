@@ -4,7 +4,7 @@ import { Textarea } from "@mantine/core";
 import { FileText } from "lucide-react";
 
 import { useTranslation } from "@/shared/i18n/use-translation";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
 import { FormRow } from "@/shared/ui/form";
 
 interface MemoSectionProps {

@@ -1,4 +1,4 @@
-import { applyThemeMode } from "@/lib/theme-mode";
+import { applyThemeMode } from "@/lib/theme/mode";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 

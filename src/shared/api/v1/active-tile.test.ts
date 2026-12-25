@@ -107,7 +107,7 @@ describe("fetchV1ActiveTile", () => {
     }>;
     expect(res.ok).toBe(true);
     if (res.ok) {
-      expect(res.data == null).toBe(true);
+      expect(res.data === null || res.data === undefined).toBe(true);
     }
   });
 

@@ -3,7 +3,7 @@ import "@mantine/dates/styles.css";
 import "yakuhanjp/dist/css/yakuhanjp.css";
 import "./globals.css";
 
-import { themeScript } from "@/lib/theme-script";
+import { themeScript } from "@/lib/theme/script";
 import { getPublicOrigin } from "@/shared/auth/public-origin";
 import { getTranslation } from "@/shared/i18n/get-translation";
 import { GoogleAnalytics } from "@/shared/ui/GoogleAnalytics";

@@ -1,4 +1,4 @@
-import { getProductDocsCopy } from "@/features/product-docs/copy";
+import { getProductDocsCopy } from "@/features/product-docs/textContent";
 import { renderProductDocsFrame } from "@/features/product-docs/frame";
 import { FeaturePage } from "@/features/product-docs/ui";
 

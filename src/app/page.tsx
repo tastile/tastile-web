@@ -1,9 +1,9 @@
-import { LandingPage } from "@/features/marketing/ui/LandingPage";
-import { type Lang, getMarketingDict } from "@/shared/i18n/marketing-dict";
-import { resolveMarketingLocale } from "@/shared/i18n/resolve-locale";
+import { LandingPage } from "@/features/marketing/landing/Page";
+import { type Lang, getMarketingDict } from "@/shared/i18n/marketing/dict";
+import { resolveMarketingLocale } from "@/shared/i18n/locale/resolve";
 import { getFooterTranslations, getHeaderTranslations } from "@/shared/i18n/server-translations";
-import { SiteFooter } from "@/shared/ui/SiteFooter";
-import { SiteHeader } from "@/shared/ui/SiteHeader";
+import { SiteFooter } from "@/shared/ui/site/Footer";
+import { SiteHeader } from "@/shared/ui/site/Header";
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   // Priority chain (?lang= > NEXT_LOCALE cookie > Accept-Language > en)

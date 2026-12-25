@@ -1,5 +1,5 @@
-import { coreUrl } from "@/lib/account/api-token-session";
-import { getAuth } from "@/shared/auth/better-auth/server";
+import { coreUrl } from "@/lib/account/apiTokenSession";
+import { getAuth } from "@/shared/auth/provider/server";
 import { isProtectedWebRuntime } from "@/shared/config/runtime-env";
 import { NextResponse } from "next/server";
 

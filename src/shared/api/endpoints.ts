@@ -17,10 +17,10 @@
  * null in browser code.
  */
 
-import { MissingCloudApiBaseError } from "@/lib/upstream/cloud-api-base";
-import { resolvePublicCloudApiBaseUrl } from "@/shared/config/cloud-api-base-url";
+import { MissingCloudApiBaseError } from "@/lib/upstream/cloudApiBase";
+import { resolvePublicCloudApiBaseUrl } from "@/shared/config/cloudApiBaseUrl";
 import { getCoreToken, refreshCoreToken } from "@/shared/api/core-token";
-import { toV1Path } from "@/shared/api/v1/path-map";
+import { toV1Path } from "@/shared/api/v1/core/path-map";
 import { COOKIE_DIRECT_DAEMON } from "@/shared/auth/cookie-names";
 
 export type ApiErrorKind =
@@ -627,13 +627,13 @@ POST /v1/executions/{id}/resume
 POST /v1/executions/{id}/finish
 GET /v1/timeline
 GET /v1/timeline/today
-GET /v1/source-tiles
-POST /v1/source-tiles
-GET /v1/source-tiles/{id}
-PUT /v1/source-tiles/{id}
-POST /v1/source-tiles/{id}/reflow
-POST /v1/source-tiles/{id}/reflow/preview
-GET /v1/source-tiles/{id}/placements
+GET /v1/sources
+POST /v1/sources
+GET /v1/sources/{id}
+PUT /v1/sources/{id}
+POST /v1/sources/{id}/reflow
+POST /v1/sources/{id}/reflow/preview
+GET /v1/sources/{id}/placements
 GET /v1/schedule-reference-catalog
 POST /v1/schedule-drafts
 GET /v1/schedule-drafts/{id}
