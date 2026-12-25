@@ -16,7 +16,7 @@
 | 2. `tastile_uid=e2e-bypass-user` を Chrome devtools で注入可能 | **MET (code path)** | cookie-name 定数 `COOKIE_USER_SUB = "tastile_uid"` (`src/shared/auth/cookie-names.ts:10`) — proxy route が `request.cookies.get(COOKIE_USER_SUB)?.value` で読む (`src/app/api/proxy/[...path]/route.ts:43`) |
 | 3. QuickCreate 送信 1 件で `v1_subject` に +1 | **DEFERRED** | `bun run dev` 起動していない + container 直接 port 31400 は Windows shell から到達不可 + bridge secret mismatch (`dev-e2e-secret` vs `.env.development` の 64-char 値)。baseline count のみ取得 |
 | 4. core log に `bridge_auth_from_headers succeeded` 相当の log 行 | **DEFERRED** | 観測可能な QuickCreate 送信が実行できないため log line pin も不可 |
-| 5. 既存 4 spec file が flip 後に fail + rollback 手順 | **MET (3-of-3 reference updated)** | 計画書記載の "4 spec file" 想定 (G7a/G6a 配下) は現状コードに存在せず、bypass env を参照する file は **2 件のみ** (`e2e/scenario-A-test-study.spec.ts`, `e2e/recurring-edit-title.spec.ts`) に縮退済。`playwright.config.ts` は既に `E2E_BYPASS_AUTH: "0"` 設定済。rollback 手順は §4 |
+| 5. 既存 4 spec file が flip 後に fail + rollback 手順 | **MET (3-of-3 reference updated)** | 計画書記載の "4 spec file" 想定 (G7a/G6a 配下) は現状コードに存在せず、bypass env を参照する file は **2 件のみ** (`e2e/scenarioATestStudy.spec.ts`, `e2e/recurringEditTitle.spec.ts`) に縮退済。`playwright.config.ts` は既に `E2E_BYPASS_AUTH: "0"` 設定済。rollback 手順は §4 |
 
 ## 1. Pre-flight checklist (concrete evidence)
 
@@ -109,16 +109,16 @@ Plan 想定の "4 spec file (G7a/G6a 配下)" は現状コードに存在しな�
 実際に `E2E_BYPASS_AUTH` / `NEXT_PUBLIC_E2E_BYPASS_AUTH` / `TASTILE_BYPASS_AUTH` を参照する file は **2 件のみ**:
 
 ```text
-e2e/scenario-A-test-study.spec.ts:11    // Env: NEXT_PUBLIC_E2E_BYPASS_AUTH=1 ...
-e2e/scenario-A-test-study.spec.ts:110-113 // process.env.NEXT_PUBLIC_E2E_BYPASS_AUTH !== "1" ガード
-e2e/recurring-edit-title.spec.ts:11      // // forwards to 127.0.0.1:31400 and pins the bypass-auth actor.
+e2e/scenarioATestStudy.spec.ts:11    // Env: NEXT_PUBLIC_E2E_BYPASS_AUTH=1 ...
+e2e/scenarioATestStudy.spec.ts:110-113 // process.env.NEXT_PUBLIC_E2E_BYPASS_AUTH !== "1" ガード
+e2e/recurringEditTitle.spec.ts:11      // // forwards to 127.0.0.1:31400 and pins the bypass-auth actor.
 playwright.config.ts:18                  // E2E_BYPASS_AUTH: "0"
 playwright.config.ts:19                  // NEXT_PUBLIC_E2E_BYPASS_AUTH: "0"
 ```
 
-`playwright.config.ts` は既に `E2E_BYPASS_AUTH: "0"` / `NEXT_PUBLIC_E2E_BYPASS_AUTH: "0"` で **bridge-mode 前提**。`scenario-A-test-study.spec.ts` の `process.env.NEXT_PUBLIC_E2E_BYPASS_AUTH !== "1"` ガードは webServer.env で `=0` が渡るため fail する可能性 → H4b の対象。
+`playwright.config.ts` は既に `E2E_BYPASS_AUTH: "0"` / `NEXT_PUBLIC_E2E_BYPASS_AUTH: "0"` で **bridge-mode 前提**。`scenarioATestStudy.spec.ts` の `process.env.NEXT_PUBLIC_E2E_BYPASS_AUTH !== "1"` ガードは webServer.env で `=0` が渡るため fail する可能性 → H4b の対象。
 
-`recurring-edit-title.spec.ts` の reference は **コメントのみ** (動作に影響なし)。実害なし。
+`recurringEditTitle.spec.ts` の reference は **コメントのみ** (動作に影響なし)。実害なし。
 
 ## 2. Verification (DEFERRED items と理由)
 
@@ -191,7 +191,7 @@ sed -n '29p;30p' .env.development
 | 1 | `v1_subject` +1 の実機観測 | H4a 再 dispatch | §1.4 の baseline = 9 と比較可能 |
 | 2 | bridge_auth log line の実機 pin | H4a 再 dispatch | §2.2 参照 |
 | 3 | Bridge secret alignment (web `.env.development` ↔ core container) | H1a 再 dispatch | §1.3 参照 |
-| 4 | `e2e/scenario-A-test-study.spec.ts` の `NEXT_PUBLIC_E2E_BYPASS_AUTH !== "1"` ガード修正 | H4b | webServer.env で `=0` が渡るため fail する想定 |
+| 4 | `e2e/scenarioATestStudy.spec.ts` の `NEXT_PUBLIC_E2E_BYPASS_AUTH !== "1"` ガード修正 | H4b | webServer.env で `=0` が渡るため fail する想定 |
 | 5 | Chrome devtools での cookie 注入 + Network tab header 確認 (criterion 2 実機 pin) | H4a 再 dispatch (manual 操作要) | Codex 環境では不可 |
 
 ## 6. 関連

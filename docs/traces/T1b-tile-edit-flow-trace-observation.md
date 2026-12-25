@@ -7,7 +7,7 @@
 - **Plan source**: `docs/plans/T1b-tile-edit-flow-trace.md`
 - **Method**: 静的追跡のみ。Browser Network / live API / PostgreSQL は未観測。
 - **Result**: **REVIEWED**（runtime 値は `TBD`）
-- **結論**: 現行 QuickCreate edit は canonical `PUT /v1/source-tiles/{id}` ではない。必ず `POST /v1/tiles/{tileId}/update` を送り、placement id と span があれば続けて `POST /v1/placements/{placementId}/changes` を送る、client orchestrated 二段経路である。
+- **結論**: 現行 QuickCreate edit は canonical `PUT /v1/sources/{id}` ではない。必ず `POST /v1/tiles/{tileId}/update` を送り、placement id と span があれば続けて `POST /v1/placements/{placementId}/changes` を送る、client orchestrated 二段経路である。
 
 ---
 
@@ -26,7 +26,7 @@
 
 根拠: `submit.ts:67-108`, `tile-commands.ts:430-476`, `endpoints.ts:78-85,230-273`。日付のみの span は `tile-commands.ts:629-634` で `T00:00:00Z` に正規化される。
 
-**重要**: `quick-create-schedule-wire.ts:213-456` / `buildQuickCreateSchedulePayload` は create 専用で、edit 経路から呼ばれない。したがって edit は plan/completion/windows/flows/relations/source schedule を送らない (`submit.ts:62-63`)。
+**重要**: `quickCreateScheduleWire.ts:213-456` / `buildQuickCreateSchedulePayload` は create 専用で、edit 経路から呼ばれない。したがって edit は plan/completion/windows/flows/relations/source schedule を送らない (`submit.ts:62-63`)。
 
 ### AC-2: expected_revision / current / next revision
 
@@ -47,7 +47,7 @@
 
 **canonical alternative の静的 trace あり / 現行 Web path では非該当 / runtime count TBD**。
 
-Core route は `PUT /v1/source-tiles/{id}` (`main.rs:315-317`) → `source_tiles::update` → `CommandKind::UpdateSourceTile` (`source_tiles.rs:128-156`) → dispatcher (`dispatcher.rs:336-338`) → `source_tile_repo::update` (`source_tile_repo.rs:463-566`)。
+Core route は `PUT /v1/sources/{id}` (`main.rs:315-317`) → `source_tiles::update` → `CommandKind::UpdateSourceTile` (`source_tiles.rs:128-156`) → dispatcher (`dispatcher.rs:336-338`) → `source_tile_repo::update` (`source_tile_repo.rs:463-566`)。
 
 この canonical 経路なら owner schedule lock、`v1_source_tile FOR UPDATE`、optional expected revision check、`next=current+1` の後に以下を同一 dispatcher transaction で行う。
 
@@ -164,7 +164,7 @@ QuickCreate Submit
 5. stale expected revision を手動送信した response と DB non-change。
 6. 同一 idempotency key replay の result/status/body。
 7. request 2 を意図的に失敗させ、request 1 のみ commit 済みとなる DB snapshot。
-8. canonical `PUT /v1/source-tiles/{id}` を別 run で実行した各 child table count。
+8. canonical `PUT /v1/sources/{id}` を別 run で実行した各 child table count。
 
 ---
 

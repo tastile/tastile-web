@@ -8,13 +8,13 @@
 >
 > **判定: 修正して採用**
 >
-> - 最も強い図: `resolution-placement.png`
-> - 最も弱い図: `concept-overview.png`
-> - 次に弱い図: `execution-adjustment.png`
+> - 最も強い図: `resolution-placement.webp`
+> - 最も弱い図: `concept-overview.webp`
+> - 次に弱い図: `adjustment.webp`
 >
 > `concept-overview` は製品 conceptual model を伝える中心図ですが、文字の欠け・重なり・低コントラストが重なっており、公開図版としては最も未熟に見えます。`execution-adjustment` は見た目は整っていますが、残り20分が翌日の110分へ繋がる説明が欠けており、因果理解を妨げます。
 
-## `concept-overview.png`
+## `concept-overview.webp`
 
 > 宣言した作業を、発生インスタンス・時間配置・実行記録・未来の再評価へ変換する、スケジューリング/実行制御システムの説明に見えます。単なるカレンダーではなく、feedback loop を持つ backend/product concept だと分かります。
 >
@@ -41,7 +41,7 @@
 >
 > **修正して採用**。中心的な図として価値がありますが、現状のラベル欠けと低コントラストは公開品質ではありません。
 
-## `declaration-generation.png`
+## `declaration-generation.webp`
 
 > 1つの source declaration から、繰り返し occurrence と具体 placement を生成する scheduling backend の説明に見えます。カレンダーUIそのものよりも、宣言コンパイラまたは生成ルールの説明に近いです。
 >
@@ -67,7 +67,7 @@
 >
 > **修正して採用**。主図は良いですが、下部 evidence strip を「独立した検証例」と明確に分けるか、主例と値を一致させる必要があります。
 
-## `resolution-placement.png`
+## `resolution-placement.webp`
 
 > 固定予定と要求時間から容量を計算し、置けない場合に明示的な unplaced 結果を返す、 scheduling backend の resolver/placement engine の説明に見えます。
 >
@@ -95,7 +95,7 @@
 >
 > **修正して採用**。ほぼ採用できます。青色工程ラベルのコントラストだけは公開前に直すべきです。
 
-## `execution-adjustment.png`
+## `adjustment.webp`
 
 > 計画と実績を別々に記録し、実行のずれを根拠に未来の movable work を再構成するシステムの説明に見えます。単なる記録アプリではなく、自動調整の境界を説明する図です。
 >
@@ -131,7 +131,7 @@
 >
 > **修正して採用**。図の方向性は強いですが、`20 + 90 = 110 → 60 + 50` の算段を明示しないと、数値の信頼性を損ないます。
 
-## `backend-structure.png`
+## `backend-structure.webp`
 
 > clients / API / domain core / storage / worker の責務境界を示す backend architecture 図に見えます。製品機能そのものより、scheduling core の所有権とデータフローの説明です。
 >
