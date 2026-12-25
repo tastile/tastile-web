@@ -13,8 +13,13 @@ permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: quality=${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
+    timeout-minutes: 45
     runs-on: [self-hosted, linux, x64]
     permissions:
       contents: read
@@ -56,6 +61,7 @@ jobs:
         run: bun audit --production --ignore=GHSA-qx2v-qp2m-jg93 --ignore=GHSA-6g55-p6wh-862q --ignore=GHSA-r28c-9q8g-f849 --ignore=GHSA-f88m-g3jw-g9cj
 
   release-build:
+    timeout-minutes: 45
     if: >-
       (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-')))
       || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-')))
@@ -107,6 +113,7 @@ jobs:
   # release-grade gate proves the grant atomicity before a release-*
   # branch is cut.
   cli-auth-postgres:
+    timeout-minutes: 15
     runs-on: [self-hosted, linux, x64]
     services:
       postgres:
@@ -139,4 +146,4 @@ jobs:
           port="${{ job.services.postgres.ports['5432'] }}"
           echo "TASTILE_AUTH_DATABASE_URL=postgres://test:test@localhost:${port}/cli_auth_test" >> "$GITHUB_ENV"
       - name: Run grant-store concurrency integration test
-        run: bun test src/shared/auth/cli/grant-store.integration.test.ts
+        run: bun test src/shared/auth/cli/grantStore.db.test.ts
