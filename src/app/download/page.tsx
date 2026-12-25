@@ -4,9 +4,9 @@ import {
 	getHeaderTranslations,
 } from "@/shared/i18n/server-translations";
 import type { Locale } from "@/shared/stores/locale-store";
-import { SiteFooter } from "@/shared/ui/SiteFooter";
-import { SiteHeader } from "@/shared/ui/SiteHeader";
-import { TastileLogo } from "@/shared/ui/TastileLogo";
+import { SiteFooter } from "@/shared/ui/site/Footer";
+import { SiteHeader } from "@/shared/ui/site/Header";
+import { TastileLogo } from "@/shared/ui/site/TastileLogo";
 import { Badge, Button } from "@mantine/core";
 import { ArrowUpRight } from "lucide-react";
 

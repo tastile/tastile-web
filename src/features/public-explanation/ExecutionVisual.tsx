@@ -1,4 +1,4 @@
-import { executionVisualCopy, type PublicExplanationLocale } from "./visual-copy";
+import { executionVisualCopy, type PublicExplanationLocale } from "./visualText";
 
 const ink = "var(--foreground)";
 const muted = "var(--foreground-muted)";

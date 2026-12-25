@@ -1,6 +1,6 @@
 import { renderProductDocsFrame } from "@/features/product-docs/frame";
 import { DocsSamplePage } from "@/features/product-docs/ui";
-import { getProductDocsCopy } from "@/features/product-docs/copy";
+import { getProductDocsCopy } from "@/features/product-docs/textContent";
 
 export const metadata = {
   title: `${getProductDocsCopy("en").sample.title} — Tastile`,

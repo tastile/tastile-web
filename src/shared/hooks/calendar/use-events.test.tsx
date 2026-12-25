@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import type { CalendarEvent } from "@/calendar/model/calendar";
+import type { CalendarEvent } from "@/calendar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import React from "react";

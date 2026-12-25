@@ -1,2 +1,0 @@
-export { AgendaView } from "./AgendaView";
-;

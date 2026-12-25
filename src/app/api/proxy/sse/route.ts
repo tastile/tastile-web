@@ -1,7 +1,7 @@
 import {
   ensureDefaultApiTokenForUser,
   getApiTokenFromRequest,
-} from "@/lib/account/api-token-session";
+} from "@/lib/account/apiTokenSession";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import type { NextRequest } from "next/server";
 import { isE2EBypassEnabled } from "@/shared/config/runtime-env";

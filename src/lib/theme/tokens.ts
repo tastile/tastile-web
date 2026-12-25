@@ -11,7 +11,7 @@
  *   2. Add a corresponding entry here
  *   3. Never the reverse order — `as const` enforces compile-time
  *      whitelist of permitted var names via the
- *      `no-unknown-css-var-in-tokens` ESLint rule
+ *      `noUnknownCssVarInTokens` ESLint rule
  */
 export const designTokens = {
   color: {

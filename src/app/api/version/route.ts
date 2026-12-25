@@ -1,5 +1,5 @@
-import { getWebAppVersion } from "@/lib/app-version";
-import { fetchDesktopReleaseInfo } from "@/lib/desktop-release";
+import { getWebAppVersion } from "@/lib/version/buildInfo";
+import { fetchDesktopReleaseInfo } from "@/lib/version/desktop-release";
 import { NextResponse } from "next/server";
 
 export async function GET() {

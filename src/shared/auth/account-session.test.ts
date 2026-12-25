@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { getAccountOwnerId } from "./account-session";
 
-const originalEnvironment = process.env.TASTILE_ENV;
+const originalEnv = process.env.TASTILE_ENV;
 const originalBypass = process.env.E2E_BYPASS_AUTH;
 
 afterEach(() => {
-  if (originalEnvironment === undefined) delete process.env.TASTILE_ENV;
-  else process.env.TASTILE_ENV = originalEnvironment;
+  if (originalEnv === undefined) delete process.env.TASTILE_ENV;
+  else process.env.TASTILE_ENV = originalEnv;
   if (originalBypass === undefined) delete process.env.E2E_BYPASS_AUTH;
   else process.env.E2E_BYPASS_AUTH = originalBypass;
 });

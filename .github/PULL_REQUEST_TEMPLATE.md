@@ -33,7 +33,7 @@ pre-merge に発火する。
 - [ ] `bun test <focal-path>` を focal に実行し pass
 - [ ] `bun run test:e2e` が green (auth / billing / proxy / event 変更時のみ)
 - [ ] UI 変更は `.tmp/<screenshot>.png` を `docs/plans/evidence/` に保存した
-- [ ] `scripts/release/release-checkpoint.sh` の出力 journal を `docs/journal/<env>/<date>.jsonl` に記録した
+- [ ] `scripts/publishing/release-checkpoint.sh` の出力 journal を `docs/journal/<env>/<date>.jsonl` に記録した
 
 ## Project fields (ADR-0009)
 

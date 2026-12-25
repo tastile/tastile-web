@@ -20,7 +20,7 @@ vi.mock("next/headers", () => ({
 }));
 
 const { default: Home } = await import("./page");
-const { renderWithMantine } = await import("@/test/render-with-mantine");
+const { renderWithMantine } = await import("@/renderWithMantine");
 
 async function renderHome(searchParams: Record<string, string> = {}) {
   const ui = await Home({ searchParams: Promise.resolve(searchParams) });

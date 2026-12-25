@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // session (bearer() plugin accepts `Authorization: Bearer <sessionToken>`).
 const mockGetSession = vi.fn()
 
-vi.mock("@/shared/auth/better-auth/server", () => ({
+vi.mock("@/shared/auth/provider/server", () => ({
   getAuth: () => ({
     api: {
       getSession: mockGetSession,
@@ -12,7 +12,7 @@ vi.mock("@/shared/auth/better-auth/server", () => ({
   }),
 }))
 
-vi.mock("@/lib/account/api-token-session", () => ({
+vi.mock("@/lib/account/apiTokenSession", () => ({
   coreUrl: vi.fn().mockReturnValue("https://core.example"),
 }))
 
@@ -22,11 +22,11 @@ beforeEach(() => {
   mockGetSession.mockReset()
 })
 
-const originalEnvironment = process.env.TASTILE_ENV
+const originalEnv = process.env.TASTILE_ENV
 
 afterEach(() => {
-  if (originalEnvironment === undefined) delete process.env.TASTILE_ENV
-  else process.env.TASTILE_ENV = originalEnvironment
+  if (originalEnv === undefined) delete process.env.TASTILE_ENV
+  else process.env.TASTILE_ENV = originalEnv
 })
 
 describe("POST /api/mobile/api-token", () => {

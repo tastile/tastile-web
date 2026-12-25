@@ -9,7 +9,7 @@
 //! field conversion, the v1 command envelope wrapping, and HTTP error
 //! mapping.
 
-import { getCloudApiBase } from "@/lib/upstream/cloud-api-base";
+import { getCloudApiBase } from "@/lib/upstream/cloudApiBase";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import { NextResponse } from "next/server";
 import { v5 as uuidv5 } from "uuid";
@@ -291,7 +291,7 @@ export async function upstreamListTimeline(q: TimelineQuery): Promise<Response> 
       tags: [],
       memo: null,
       source:
-        raw.source?.kind != null
+        raw.source?.kind !== null && raw.source?.kind !== undefined
           ? { kind: raw.source.kind, detail: raw.source.detail ?? null }
           : null,
       createdAt: nowIso,

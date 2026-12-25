@@ -1,6 +1,6 @@
 import { toNextJsHandler } from "better-auth/next-js";
 
-import { getAuth } from "@/shared/auth/better-auth/server";
+import { getAuth } from "@/shared/auth/provider/server";
 
 // Mounts the BetterAuth route surface at /api/auth/*. Static siblings
 // (/api/auth/session, /api/auth/core-token, /api/auth/bridge) take precedence
