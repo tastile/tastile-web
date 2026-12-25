@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   verify:
+    timeout-minutes: 10
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release-')
     strategy:
       fail-fast: false
