@@ -12,10 +12,10 @@ for c in "${CONTAINERS[@]}"; do
   if wslc list -a -q 2>/dev/null | grep -q "^$c\$"; then
     if wslc list -q 2>/dev/null | grep -q "^$c\$"; then
       echo "Stopping $c..."
-      wslc stop "$c" >/dev/null 2>&1 || true
+      wslc stop "$c"
     fi
     echo "Removing $c..."
-    wslc rm -f "$c" >/dev/null 2>&1 || true
+    wslc rm -f "$c"
   else
     echo "$c: not present (skipping)."
   fi

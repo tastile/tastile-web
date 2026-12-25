@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 
-const [environment, separator, ...command] = process.argv.slice(2);
-const environments = new Set(["dev", "staging", "prod"]);
+const [env, separator, ...command] = process.argv.slice(2);
+const envs = new Set(["dev", "staging", "prod"]);
 const projectConfigPath = resolve(process.cwd(), ".infisical.json");
 let projectConfig: {
   domain?: string;
@@ -17,13 +17,13 @@ try {
 }
 
 const infisicalDomain = projectConfig.domain?.trim();
-const projectId = environment
-  ? projectConfig.projects?.[environment]?.projectId?.trim()
+const projectId = env
+  ? projectConfig.projects?.[env]?.projectId?.trim()
   : undefined;
 
-if (!environment || !environments.has(environment) || separator !== "--" || command.length === 0) {
+if (!env || !envs.has(env) || separator !== "--" || command.length === 0) {
   process.stderr.write(
-    "Usage: bun scripts/run-with-infisical.mts <dev|staging|prod> -- <command> [args...]\n",
+    "Usage: bun scripts/dev/runWithInfisical.mts <dev|staging|prod> -- <command> [args...]\n",
   );
   process.exit(2);
 }
@@ -55,7 +55,7 @@ const child = Bun.spawn(
     infisicalDomain,
     "run",
     `--projectId=${projectId}`,
-    `--env=${environment}`,
+    `--env=${env}`,
     "--path=/tastile/web",
     "--",
     ...command,

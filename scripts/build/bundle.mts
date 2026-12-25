@@ -8,16 +8,16 @@ if (process.env.TASTILE_INFISICAL_INJECTED !== "1") {
   throw new Error("Production build requires secrets injected by Infisical");
 }
 
-const localEnvironmentFiles = readdirSync(root).filter(
+const localEnvFiles = readdirSync(root).filter(
   (name) =>
     name === ".env" ||
     name === ".dev.vars" ||
     (name.startsWith(".env.") && !name.endsWith(".example")),
 );
 
-if (localEnvironmentFiles.length > 0) {
+if (localEnvFiles.length > 0) {
   throw new Error(
-    `Remove local environment files before building: ${localEnvironmentFiles.join(", ")}`,
+    `Remove local environment files before building: ${localEnvFiles.join(", ")}`,
   );
 }
 

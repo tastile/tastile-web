@@ -4,7 +4,7 @@
 # tastile-core/scripts/wslc/down.sh to fully tear down the v1 stack.
 #
 # Usage:
-#   bash scripts/e2e/down-stack.sh [run-id]
+#   bash scripts/browser-tests/down-stack.sh [run-id]
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -17,10 +17,13 @@ cd "$WEB_ROOT"
 if [ -f "$EVIDENCE_DIR/dev-server.pid" ]; then
   PID="$(cat "$EVIDENCE_DIR/dev-server.pid")"
   if kill -0 "$PID" 2>/dev/null; then
-    kill "$PID" 2>/dev/null || true
-    sleep 1
+    if kill "$PID" 2>/dev/null; then
+      sleep 1
+    else
+      echo "dev-server pid=$PID exited before SIGTERM"
+    fi
     if kill -0 "$PID" 2>/dev/null; then
-      kill -9 "$PID" 2>/dev/null || true
+      kill -9 "$PID"
     fi
     echo "killed dev-server pid=$PID"
   else
@@ -32,7 +35,14 @@ else
 fi
 
 # Defensive: kill any stray `bun run dev` listeners on :3000
-for p in $(lsof -ti:3000 2>/dev/null || true); do
-  kill "$p" 2>/dev/null || true
-  echo "killed stray listener pid=$p"
+LISTENERS=""
+if ! LISTENERS="$(lsof -ti:3000 2>/dev/null)"; then
+  LISTENERS=""
+fi
+for p in $LISTENERS; do
+  if kill "$p" 2>/dev/null; then
+    echo "killed stray listener pid=$p"
+  else
+    echo "stray listener pid=$p already exited"
+  fi
 done

@@ -6,7 +6,7 @@
 # (built once via `bash tastile-core/scripts/wslc/build.sh`).
 #
 # Usage:
-#   bash scripts/e2e/up-stack.sh [run-id]
+#   bash scripts/browser-tests/up-stack.sh [run-id]
 #
 # Defaults: run-id = 2026-08-09-usecase-e2e-30
 #
@@ -40,7 +40,7 @@ cd "$WEB_ROOT"
   echo
   echo '```'
   if wslc images 2>/dev/null | grep -qF "$IMAGE_NAME"; then
-    wslc images 2>&1 | grep -F "$IMAGE_NAME" || true
+    wslc images 2>&1 | grep -F "$IMAGE_NAME"
     echo "(image present)"
   else
     echo "(image MISSING — see Recovery section below)"
@@ -106,7 +106,10 @@ JSON
   echo "## Wait for /v1/ready"
   echo
   for i in 1 2 3 4 5 6; do
-    body="$(wslc container exec tastile-api curl -s http://127.0.0.1:31400/v1/ready || true)"
+    body=""
+    if ! body="$(wslc container exec tastile-api curl -s http://127.0.0.1:31400/v1/ready)"; then
+      body=""
+    fi
     echo "attempt $i: ${body:-<no response>}"
     if echo "$body" | grep -q '"status":"ready"'; then break; fi
     sleep 5
@@ -124,7 +127,11 @@ JSON
   echo
   # Kill any prior dev server on 3000 to keep this idempotent
   if [ -f "$EVIDENCE_DIR/dev-server.pid" ]; then
-    kill "$(cat "$EVIDENCE_DIR/dev-server.pid")" 2>/dev/null || true
+    if kill "$(cat "$EVIDENCE_DIR/dev-server.pid")" 2>/dev/null; then
+      echo "stopped prior dev-server"
+    else
+      echo "prior dev-server pid not running (stale pid file)"
+    fi
   fi
   nohup bun run dev > "$EVIDENCE_DIR/dev-server.log" 2>&1 &
   echo $! > "$EVIDENCE_DIR/dev-server.pid"

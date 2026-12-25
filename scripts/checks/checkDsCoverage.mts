@@ -19,7 +19,7 @@ import { join, relative } from 'node:path';
 const ROOT = process.cwd();
 const SCAN_DIRS = ['src/widgets', 'src/features', 'src/views', 'src/app'];
 const EXTS = ['.tsx'];
-const SKIP_DIRS = new Set(['node_modules', '.next', 'dist', 'src/lib/vendored']);
+const SKIP_DIRS = new Set(['node_modules', '.next', 'dist', 'external']);
 
 // Ruling 9-corrected: whitelist `border-border` / `border-border/NN` in
 // addition to border-0 / collapse / spacing / transparent (those are the

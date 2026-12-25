@@ -10,7 +10,7 @@
 #   TASTILE_V2_LOCK_OUT   lock file output path
 #                         (default: <store>/<profile>.lock.json)
 #   V2_SCHEDULER_PROFILE  artifact profile: `scheduler-option` (default,
-#                         legacy containment contract) or `scheduler-v1-expand`
+#                         legacy containment contract) or `v1Expand`
 #                         (v1 expand_occurrences_local overlap semantics,
 #                         provides status+occurrences)
 #
@@ -28,7 +28,7 @@ case "$PROFILE" in
   scheduler-option)
     COMPOSITION_LOGICAL="tastile-web/scheduler-option-eval"
     ;;
-  scheduler-v1-expand)
+  v1Expand)
     COMPOSITION_LOGICAL="tastile-web/scheduler-v1-expand-eval"
     ;;
   *)
@@ -39,7 +39,7 @@ esac
 
 ARTIFACT_JSON="${CORE_DIR}/crates-v2/examples/${PROFILE}-producer/artifact.json"
 WASM="${CORE_DIR}/crates-v2/examples/generated/${PROFILE}.wasm"
-COMPOSITION="${ROOT}/fixtures/v2/${PROFILE}.composition.json"
+COMPOSITION="${ROOT}/fixtures/profiles/${PROFILE}.composition.json"
 
 for f in "$CLI" "$ARTIFACT_JSON" "$WASM" "$COMPOSITION"; do
   [[ -f "$f" || -x "$f" ]] || { echo "missing: $f" >&2; exit 2; }
@@ -64,7 +64,7 @@ SMOKE_OUT="$("$CLI" --store "$STORE" run "$LOCK" \
 echo "$SMOKE_OUT" | grep -q '"status": "success"' || {
   echo "v2 smoke run failed:" >&2; echo "$SMOKE_OUT" >&2; exit 1;
 }
-if [[ "$PROFILE" == "scheduler-v1-expand" ]]; then
+if [[ "$PROFILE" == "v1Expand" ]]; then
   # v1-expand provides {status, occurrences}; status must be "ok" and the
   # overlap-semantics expansion of this fixture yields exactly 1 window.
   COUNT_OK="$(printf '%s' "$SMOKE_OUT" | bun -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);const root=r&&r.root||{};process.stdout.write(String(root.status==="ok"&&Array.isArray(root.occurrences)&&root.occurrences.length===1))}catch{process.stdout.write("false")}})')"

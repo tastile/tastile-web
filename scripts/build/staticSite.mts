@@ -1,13 +1,13 @@
 #!/usr/bin/env bun
 /**
- * scripts/build-site.mts — NF04-W05 (tastile-web#256)
+ * scripts/build/staticSite.mts — NF04-W05 (tastile-web#256)
  *
  * Builds the static product site into `site/dist/` for Cloudflare Pages
  * Free hosting. The static site carries the public marketing surface
  * (landing, pricing, download, legal pages) so product information stays
  * available even when the Core API / Next.js app is down.
  *
- * Boundary (see site/README.md and docs/decisions.md):
+ * Boundary (see docs/site.md and docs/decisions.md):
  *   - Static (this script): /, /pricing, /download, /privacy, /terms,
  *     /tokushoho — pure content, no session, no Core API.
  *   - Next.js app (unchanged): /login, /auth/*, /dashboard, /app, /cli,
@@ -32,7 +32,7 @@ import tailwind from "@tailwindcss/postcss";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { MantineProvider } from "@mantine/core";
-import { themeScript } from "../src/lib/theme-script";
+import { themeScript } from "../src/lib/script";
 import { translations } from "../src/shared/i18n/translations";
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -220,7 +220,7 @@ export function notFound() { throw new Error("notFound"); }`,
 			contents: `export async function cookies() { return { get() { return undefined; }, getAll() { return []; } }; }
 export async function headers() { return { get() { return null; } }; }`,
 		}));
-		// CSS imports (e.g. marketing.css loaded by LandingPage) are compiled
+		// CSS imports (e.g. styles.css loaded by LandingPage) are compiled
 		// separately; stub them out for the render pass.
 		build.onResolve({ filter: /\.css$/ }, (args) => ({
 			path: args.path,
@@ -537,7 +537,7 @@ function outputPath(spec: PageSpec, locale: SiteLocale): string {
 
 // ---------------------------------------------------------------------------
 // CSS build: reuse the app's real token/base stylesheet (globals.css minus
-// its tailwind import) + marketing.css + small static-site additions, then
+// its tailwind import) + styles.css + small static-site additions, then
 // compile utilities with Tailwind v4 scanning src/ and the emitted HTML.
 // ---------------------------------------------------------------------------
 
@@ -578,7 +578,7 @@ async function buildCss(): Promise<void> {
 		"",
 	);
 	const marketing = readFileSync(
-		join(REPO_ROOT, "src/features/marketing/ui/marketing.css"),
+		join(REPO_ROOT, "src/features/marketing/landing/styles.css"),
 		"utf8",
 	);
 	const input =

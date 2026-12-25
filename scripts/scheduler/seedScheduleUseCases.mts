@@ -1,18 +1,18 @@
 #!/usr/bin/env bun
-// scripts/seed-schedule-use-cases.mts
+// scripts/scheduler/seedScheduleUseCases.mts
 //
-// SCHEDULE.md §25 の実現確認用ユースケースを正規の POST /v1/source-tiles で
+// SCHEDULE.md §25 の実現確認用ユースケースを正規の POST /v1/sources で
 // 1 件ずつ投げるスクリプト。SQL 直書きなし、初期化時自動実行なし。
 // Bridge 認証 (TASTILE_WEB_BRIDGE_SECRET + x-tastile-web-session-user) を使用。
 //
-// idempotencyKey は UUIDv7 の fresh-random を使う(POST /v1/source-tiles の正規
+// idempotencyKey は UUIDv7 の fresh-random を使う(POST /v1/sources の正規
 // envelope と同じ。canonical source-tiles.ts の `commandEnvelope` を参照)。
 // 再実行時は source tile が二重作成されるので、clean DB での seed 専用スクリプト。
 // 冪等性が要る運用は `teardown-schedule-use-cases` か `DELETE` で対応。
 //
 // 使い方:
-//   bun scripts/run-with-infisical.mts dev -- bun scripts/seed-schedule-use-cases.mts
-//   bun scripts/run-with-infisical.mts dev -- bun scripts/seed-schedule-use-cases.mts --user-sub=dev-bypass
+//   bun scripts/dev/runWithInfisical.mts dev -- bun scripts/scheduler/seedScheduleUseCases.mts
+//   bun scripts/dev/runWithInfisical.mts dev -- bun scripts/scheduler/seedScheduleUseCases.mts --user-sub=dev-bypass
 //
 // Required environment variables are injected by Infisical at /tastile/web.
 //   TASTILE_WEB_BRIDGE_SECRET  (E2E_BYPASS_AUTH=1 のときは不要)
@@ -174,7 +174,7 @@ interface TileSpec {
 
 function recurringTile(spec: TileSpec) {
   // uuidv7 (fresh-random) + occurred_at = nowIso() matches the canonical
-  // `commandEnvelope()` from src/shared/api/v1/source-tiles.ts:511. Earlier
+  // `commandEnvelope()` from src/shared/api/v1/sources.ts:511. Earlier
   // second-resolution uuidv5 keys collided across runs (409 "idempotency_key
   // reused with different payload") because the inner spec-derived idem was
   // constant and any second-aligned namespace still hashed against the spec.
@@ -520,7 +520,7 @@ async function main() {
         headers["x-tastile-web-bridge-secret"] = BRIDGE_SECRET!;
         headers["x-tastile-web-session-user"] = SESSION_USER;
       }
-      const res = await fetch(`${BASE_URL}/v1/source-tiles`, {
+      const res = await fetch(`${BASE_URL}/v1/sources`, {
         method: "POST",
         headers,
         body: JSON.stringify(req),

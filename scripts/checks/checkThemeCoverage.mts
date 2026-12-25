@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const scriptDir = dirname(fileURLToPath(import.meta.url));
 
 const REQUIRED_SELECTORS = [
 	":root",
@@ -15,7 +15,7 @@ const REQUIRED_SELECTORS = [
 ] as const;
 
 function main(): void {
-	const cssPath = resolve(__dirname, "../src/app/globals.css");
+	const cssPath = resolve(scriptDir, "../src/app/globals.css");
 	const css = readFileSync(cssPath, "utf8");
 
 	const missing: string[] = [];

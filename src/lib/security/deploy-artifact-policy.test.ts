@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertSafeWebArtifact } from "../../../scripts/verify-web-artifact";
+import { assertSafeWebArtifact } from "../../../scripts/build/verifyWebArtifact";
 
 describe("deploy artifact secret policy", () => {
   it("accepts a packaged application without environment files", () => {

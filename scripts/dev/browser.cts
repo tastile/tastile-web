@@ -22,7 +22,7 @@ async function main() {
   await new Promise((resolve) => {
     const check = () => {
       const http = require('http');
-      http.get('http://localhost:3000', res => {
+      http.get('http://localhost:3000', _res => {
         resolve();
       }).on('error', () => setTimeout(check, 500));
     };

@@ -23,7 +23,7 @@ if [[ ! "${EXECUTION_GENERATION}" =~ ^[0-9]+$ ]]; then
   exit 2
 fi
 
-# 1. cd to repo root (script is in scripts/release/, repo root is one level up)
+# 1. cd to repo root (script is in scripts/publishing/, repo root is one level up)
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 REPO_ROOT="$(cd -- "${SCRIPT_DIR}/../.." &>/dev/null && pwd)"
 cd "${REPO_ROOT}"
