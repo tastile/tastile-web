@@ -32,13 +32,13 @@ i18n bundle (`src/shared/i18n/sections/**/*.ts`) は正しくできているた�
 
 ## 証跡
 
-- `bun run scripts/audit-i18n-literals.mts` の実行結果
+- `bun run scripts/checks/auditI18nLiterals.mts` の実行結果
 - journal への `i18n-literal-guard/{js-literal|attr-literal|comment-literal|identifier-literal}`
   カウンタ
 
 ## 既知の誤検知
 
-- `src/features/create-tile/ui/ConditionEditor.tsx` の placeholder / label は i18n 化済み
+- `src/features/create-tile/ui/Editor.tsx` の placeholder / label は i18n 化済み
   (`useT('create-tile.condition.*')`)。新規 placeholder 追加時は同じ hook を使う。
 - `src/shared/i18n/sections/**/*.ts` 内の日本語は移送不要 (i18n bundle 本体)。
 
