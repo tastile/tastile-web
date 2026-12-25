@@ -22,7 +22,7 @@ import { useTranslation } from "@/shared/i18n/use-translation";
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { DateTimePicker } from "@mantine/dates";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const DEFAULT_RANGE_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -87,11 +87,16 @@ export function ReflowSourceDialog({
     null,
   );
 
+  // Sequence guard: overlapping loads (reopen / target change) must not
+  // let a slower earlier response overwrite a newer one.
+  const loadSeq = useRef(0);
   const load = async () => {
+    const seq = ++loadSeq.current;
     setBusy("load");
     setLoadError(null);
     setNotice(null);
     const res = await getSourceTile(makeClient(), sourceTileId);
+    if (seq !== loadSeq.current) return;
     setBusy(null);
     if (!res.ok) {
       setLoadError(res.error.message);
