@@ -167,4 +167,36 @@ describe("ReflowSourceDialog", () => {
     await waitFor(() => expect(apply).toBeDisabled(), { timeout: 15000 });
     expect(reflowMock).toHaveBeenCalledTimes(1);
   }, 60000);
+
+  it("ignores a stale load response that resolves after a newer one", async () => {
+    const detailB = {
+      ...detail,
+      source: { source_tile_id: "src-2", revision: 9, title: "Other" },
+    } as unknown as SourceTileDetail;
+    let resolveStale: (v: unknown) => void = () => {};
+    getSourceTileMock
+      .mockReset()
+      .mockImplementationOnce(
+        () => new Promise((resolve) => { resolveStale = resolve; }),
+      )
+      .mockResolvedValueOnce({ ok: true, data: detailB, status: 200 });
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const tree = (sourceTileId: string) => (
+      <QueryClientProvider client={queryClient}>
+        <ReflowSourceDialog opened onClose={() => {}} sourceTileId={sourceTileId} title="Break" />
+      </QueryClientProvider>
+    );
+    const view = renderWithMantine(tree("src-1"));
+    await waitFor(() => expect(getSourceTileMock).toHaveBeenCalledTimes(1), { timeout: 15000 });
+    view.rerender(tree("src-2"));
+    await screen.findByText(/Revision 9|リビジョン 9/, {}, { timeout: 15000 });
+    await act(async () => {
+      resolveStale({ ok: true, data: detail, status: 200 });
+    });
+    // Stale response (revision 3) must not overwrite the newer detail.
+    expect(screen.queryByText(/Revision 3|リビジョン 3/)).toBeNull();
+    expect(screen.getByText(/Revision 9|リビジョン 9/)).toBeTruthy();
+  }, 60000);
 });
