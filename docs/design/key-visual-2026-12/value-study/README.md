@@ -75,13 +75,13 @@ MotionとSkedPalは、自動配置・優先度・変更時の再調整をすで�
 
 | 候補 | 表現原理 | 判断 |
 | --- | --- | --- |
-| [A material ribbon](candidates/value-a-material-ribbon.png) | 過去を固い材質、未来を透過した可動材として分け、fact / future の違いを造形で示す | 棄却。帯の意味を読み解く必要があり、何の手間が減るかが初見で伝わらない |
-| [B interrupted evening](candidates/value-b-interrupted-evening.png) | 遅れ・中断・実績・翌日調整を4コマの連続画像で示す | 主案としては棄却。中断の説明補助には使えるが、夜の修復負担の消失が弱い |
-| [C repair night gone](candidates/value-c-repair-night-gone.png) | 夜中に予定を直している状態と、事実を残しつつ未来だけが調整される状態を左右対比で示す | 人間レビューへ進める主案として採用。支払意思の実証ではなく検証用の価値仮説 |
+| [A material ribbon](candidates/valueAMaterialRibbon.webp) | 過去を固い材質、未来を透過した可動材として分け、fact / future の違いを造形で示す | 棄却。帯の意味を読み解く必要があり、何の手間が減るかが初見で伝わらない |
+| [B interrupted evening](candidates/valueBInterruptedEvening.webp) | 遅れ・中断・実績・翌日調整を4コマの連続画像で示す | 主案としては棄却。中断の説明補助には使えるが、夜の修復負担の消失が弱い |
+| [C repair night gone](candidates/valueCRepairNightGone.webp) | 夜中に予定を直している状態と、事実を残しつつ未来だけが調整される状態を左右対比で示す | 人間レビューへ進める主案として採用。支払意思の実証ではなく検証用の価値仮説 |
 
 Cの最終画像:
 
-![Selected value candidate](candidates/value-c-repair-night-gone.png)
+![Selected value candidate](candidates/valueCRepairNightGone.webp)
 
 Cでは、左側に22:47の手動修復、右側に木曜の実行事実、金曜へ増える残り50分、保護された睡眠、土曜正午へ収まらない銀行用事を置く。下部には、一度入力する生活要件と、実行中に必要な start / pause / resume / finish を示す。`was 30m` から `50m` への差は、当初の予定を消さずに、木曜の未達20分が未来へ反映されたことを示す合成fixtureである。
 

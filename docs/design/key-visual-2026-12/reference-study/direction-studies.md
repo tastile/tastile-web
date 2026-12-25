@@ -10,9 +10,9 @@
 
 | 系統 | 参照との同縮尺比較 | 借用した表現原理 | Tastileへ置換した理由 |
 | --- | --- | --- | --- |
-| Tiimo line — [execution anchor](directions/direction-tiimo-execution-anchor.png) | 原参照リンクとローカル同縮尺比較 | 実行中の一件を中央・最前面・最大に置き、入力や補助情報を背後の画面へ退ける。暗い実行画面を明るい情報画面で挟み、主従を即座に作る | 円形カウントダウンをそのまま借りるとfocus timerになるため、中央には計画・観測実行・中断・残りを示す横方向のsession mapを置いた。左右にはTastile固有の生活要求・保護時間・未来配置・人の判断を置く |
-| Things line — [execution object](directions/direction-things-execution-object.png) | 原参照リンクとローカル同縮尺比較 | 白い余白の上で、ソフトウェアを大きく切り取った広告物体として扱う。浅い傾き、影、少ない意味色で操作感と品質を見せる | 予定表やタスク一覧ではなく、PLANとFACTを分けたcontinuous-time workspaceを大きく見せる。美しいプランナーに見える場合は棄却条件に従って落とす |
-| Final Cut Pro line — [connected structure](directions/direction-fcp-connected-structure.png) | 原参照リンクとローカル同縮尺比較 | 主ストーリーライン、接続クリップ、接続点、現在線、幅を持つ時間ブロックで、移動後も関係が残ることを文章なしで示す | 映像編集UIは借りず、planned session、remaining report、fixed capacity、observed execution、human choiceへ置き換える。Tastileの本質である時間構造と実行事実の保護を最も直接に試す系統 |
+| Tiimo line — [execution anchor](directions/directionTiimoExecutionAnchor.webp) | 原参照リンクとローカル同縮尺比較 | 実行中の一件を中央・最前面・最大に置き、入力や補助情報を背後の画面へ退ける。暗い実行画面を明るい情報画面で挟み、主従を即座に作る | 円形カウントダウンをそのまま借りるとfocus timerになるため、中央には計画・観測実行・中断・残りを示す横方向のsession mapを置いた。左右にはTastile固有の生活要求・保護時間・未来配置・人の判断を置く |
+| Things line — [execution object](directions/directionThingsExecutionObject.webp) | 原参照リンクとローカル同縮尺比較 | 白い余白の上で、ソフトウェアを大きく切り取った広告物体として扱う。浅い傾き、影、少ない意味色で操作感と品質を見せる | 予定表やタスク一覧ではなく、PLANとFACTを分けたcontinuous-time workspaceを大きく見せる。美しいプランナーに見える場合は棄却条件に従って落とす |
+| Final Cut Pro line — [connected structure](directions/directionFcpConnectedStructure.webp) | 原参照リンクとローカル同縮尺比較 | 主ストーリーライン、接続クリップ、接続点、現在線、幅を持つ時間ブロックで、移動後も関係が残ることを文章なしで示す | 映像編集UIは借りず、planned session、remaining report、fixed capacity、observed execution、human choiceへ置き換える。Tastileの本質である時間構造と実行事実の保護を最も直接に試す系統 |
 
 ## Structured baselineとの差
 
@@ -26,15 +26,15 @@ Structuredは、選んだ一日を縦の時刻順で読む美しいdaily planner
 
 ### Tiimo line — execution anchor
 
-![Tiimo direct-reference direction](directions/direction-tiimo-execution-anchor.png)
+![Tiimo direct-reference direction](directions/directionTiimoExecutionAnchor.webp)
 
 ### Things line — execution object
 
-![Things direct-reference direction](directions/direction-things-execution-object.png)
+![Things direct-reference direction](directions/directionThingsExecutionObject.webp)
 
 ### Final Cut Pro line — connected structure
 
-![Final Cut Pro direct-reference direction](directions/direction-fcp-connected-structure.png)
+![Final Cut Pro direct-reference direction](directions/directionFcpConnectedStructure.webp)
 
 ## 採否判断
 
@@ -65,5 +65,5 @@ PLAN / FACT の分離は読めるが、白い余白、斜め切り取り、整�
 ## 再現手順
 
 ```sh
-PATH="$HOME/.bun/bin:$PATH" bun docs/design/key-visual-2026-12/reference-study/src/render-direction-studies.mjs
+PATH="$HOME/.bun/bin:$PATH" bun docs/design/key-visual-2026-12/reference-study/src/renderDirectionStudies.mjs
 ```

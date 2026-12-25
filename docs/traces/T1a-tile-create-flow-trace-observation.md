@@ -9,7 +9,7 @@
 - **Author**: agent (1ターン, 静的追跡のみ)
 - **Build / runtime**: **TBD** — DBおよび live API は未観測（Defender-blocked Windows host, CI=ubuntu-latest が green/red の source of truth）
 - **Scope**: QuickCreate の Create click → `/v1/schedule-definitions` POST → Core handler/dispatcher → DB transaction → response までを静的コードから固定
-- **結論 (TL;DR)**: QuickCreate の canonical write surface は **`POST /v1/schedule-definitions`** である。Core 側 `publish_schedule_repo::publish` は `source_client_local_id`/`source_schedule`/`source_horizon` が指定されていると内部で `publishes_source = true` と判定し、SourceTile (`v1_tile.kind=3 = Source`) を作成して `source_tile_repo` 経路を呼び出す。**結果として `/v1/schedule-definitions` と `/v1/source-tiles` は最終的に同一 aggregate (`Source` tile + plan + source schedule + horizon) を produce する**。ただし wire shape と command kind は別物である。
+- **結論 (TL;DR)**: QuickCreate の canonical write surface は **`POST /v1/schedule-definitions`** である。Core 側 `publish_schedule_repo::publish` は `source_client_local_id`/`source_schedule`/`source_horizon` が指定されていると内部で `publishes_source = true` と判定し、SourceTile (`v1_tile.kind=3 = Source`) を作成して `source_tile_repo` 経路を呼び出す。**結果として `/v1/schedule-definitions` と `/v1/sources` は最終的に同一 aggregate (`Source` tile + plan + source schedule + horizon) を produce する**。ただし wire shape と command kind は別物である。
 
 ---
 
@@ -33,27 +33,27 @@
 
 **Static observation (確定)**:
 
-- 入力 state: `tastile-web/src/shared/stores/quick-create-store.ts:1-120` の `QuickCreateState`（sections mirror v1/02, v1/03, v1/04, v1/05, v1/08, v1/13）。
-- 出力: `tastile-web/src/shared/api/v1/quick-create-schedule-wire.ts:212-348` の `buildQuickCreateSchedulePayload`。
+- 入力 state: `tastile-web/src/shared/stores/quickCreateStore.ts:1-120` の `QuickCreateState`（sections mirror v1/02, v1/03, v1/04, v1/05, v1/08, v1/13）。
+- 出力: `tastile-web/src/shared/api/v1/quickCreateScheduleWire.ts:212-348` の `buildQuickCreateSchedulePayload`。
 
 | 入力 (QuickCreateState) | 出力キー | 出力関数 |
 |---|---|---|
 | `identity.title`, `kind`, `visual`, `externalId` | `payload.tile.title` / `kind` / `visual` / `external_id` | `buildQuickCreateSchedulePayload` 内の identity セクション |
 | `plan.role`, `completion`, `planning`, `metrics`, `decisions`, `references` | `payload.plan.*` | `buildQuickCreateSchedulePayload` 内の plan セクション + `plan-wire.ts` |
-| `time.span.start`, `time.span.end` (UTC) | `payload.source_schedule.window_start_offset_ms` / `window_end_offset_ms` | `quick-create-schedule-wire.ts:24-63,74-109` |
+| `time.span.start`, `time.span.end` (UTC) | `payload.source_schedule.window_start_offset_ms` / `window_end_offset_ms` | `quickCreateScheduleWire.ts:24-63,74-109` |
 | `time.recurrence.kind` (OneTime/Recurring/DemandDriven) | `payload.source_schedule.generation_kind` | 数値定数 (0/1/2) |
-| `time.horizonDays` | `payload.source_horizon.*` (Span) | `quick-create-schedule-wire.ts:74-109` |
+| `time.horizonDays` | `payload.source_horizon.*` (Span) | `quickCreateScheduleWire.ts:74-109` |
 | `windows[]` | `payload.windows` | `windowRuleToWire` 等 |
 | `flows[]` | `payload.flows` | `flowToWire` 等 |
 | `relations[]` | `payload.relations` | `relationToWire` 等 |
 | `conditionTree` | `payload.condition` (optional) | `convertCondition` |
 
-- wire 関数 `buildQuickCreateSchedulePayload` は `source_client_local_id` (UUIDv7), `source_schedule` (SourceScheduleDefinition), `source_horizon` (Span) を必ず生成する。`quick-create-schedule-wire.ts:213-456` 全読。
+- wire 関数 `buildQuickCreateSchedulePayload` は `source_client_local_id` (UUIDv7), `source_schedule` (SourceScheduleDefinition), `source_horizon` (Span) を必ず生成する。`quickCreateScheduleWire.ts:213-456` 全読。
 - `PublishScheduleDefinitionPayload` は Core 側 `crates-v1/domain/src/command.rs:535-634` の `PublishScheduleDefinitionPayload` と JSON shape が一致（AC-5 参照）。
 
 → **静的対応は確定**。**実行時の state snapshot / wire JSON dump は TBD**。
 
-### AC-3: upstream path が `POST /v1/schedule-definitions` または `POST /v1/source-tiles` のどちらかとして実測され、proxy rewrite の有無を記録する
+### AC-3: upstream path が `POST /v1/schedule-definitions` または `POST /v1/sources` のどちらかとして実測され、proxy rewrite の有無を記録する
 
 **Static observation (確定)**:
 
@@ -67,9 +67,9 @@
 | Core handler | `handlers::commands::publish_schedule_definition` | `crates-v1/api/src/handlers/commands.rs:88-122` |
 | CommandKind | `CommandKind::PublishScheduleDefinition` (= `domain/src/command.rs:117` の 27) | `commands.rs:96-104` |
 | Dispatcher 行き先 | `crate::publish_schedule_repo::publish(&mut tx, &envelope, p.clone(), now)` | `crates-v1/storage/src/dispatcher.rs:330-332` |
-| SourceTile 専用 route | `POST /v1/source-tiles` → `handlers::source_tiles::create` (CommandKind::CreateSourceTile) | `crates-v1/api/src/main.rs:312-313`, `crates-v1/api/src/handlers/source_tiles.rs:107-125` |
+| SourceTile 専用 route | `POST /v1/sources` → `handlers::source_tiles::create` (CommandKind::CreateSourceTile) | `crates-v1/api/src/main.rs:312-313`, `crates-v1/api/src/handlers/source_tiles.rs:107-125` |
 
-**重要**: Web の QuickCreate は `POST /v1/schedule-definitions` を呼ぶ。`POST /v1/source-tiles` は別経路で、QuickCreate から **直接は呼ばれない**。ただし Core 側 `publish_schedule_repo::publish` は wire に `source_client_local_id`/`source_schedule`/`source_horizon` が含まれている場合、内部で `TileKind::Source` (= `kind=3`) の tile を生成し、`source_tile_repo::insert_published_source_definition` + `materialize_published_source_definition` を呼ぶ（AC-4 参照）。したがって **QuickCreate の wire 経路は「SourceTile を生成するための alternate surface」として機能している**。
+**重要**: Web の QuickCreate は `POST /v1/schedule-definitions` を呼ぶ。`POST /v1/sources` は別経路で、QuickCreate から **直接は呼ばれない**。ただし Core 側 `publish_schedule_repo::publish` は wire に `source_client_local_id`/`source_schedule`/`source_horizon` が含まれている場合、内部で `TileKind::Source` (= `kind=3`) の tile を生成し、`source_tile_repo::insert_published_source_definition` + `materialize_published_source_definition` を呼ぶ（AC-4 参照）。したがって **QuickCreate の wire 経路は「SourceTile を生成するための alternate surface」として機能している**。
 
 → **upstream path = `POST /v1/schedule-definitions` で確定**。**proxy rewrite は無い**（strip のみ）。**最終的な DB 上の tile kind は `Source` (= 3)**。
 
@@ -197,7 +197,7 @@
 [Web wire 層] src/shared/api/v1/submit.ts:41-51
   submitCreateTile({ client })
   → tasksForSubmission(store)
-  → buildQuickCreateSchedulePayload(state)   // src/shared/api/v1/quick-create-schedule-wire.ts:212-348
+  → buildQuickCreateSchedulePayload(state)   // src/shared/api/v1/quickCreateScheduleWire.ts:212-348
   → publishScheduleDefinition(client, payload) // src/shared/api/v1/schedule-definition.ts:202-247
   ↓
 fetch("/api/proxy/v1/schedule-definitions", {
@@ -250,13 +250,13 @@ fetch("/api/proxy/v1/schedule-definitions", {
   - 4xx/5xx: error (詳細 schedule-definition.ts:220-247 で missing id は failure)
 ```
 
-### 2.2 Core 別経路 (`/v1/source-tiles`): 参考
+### 2.2 Core 別経路 (`/v1/sources`): 参考
 
 ```text
 [Browser] (QuickCreate からは呼ばれない)
   ↓
 [Core API: crates-v1/api/src/main.rs:312-313]
-  POST /v1/source-tiles → handlers::source_tiles::create
+  POST /v1/sources → handlers::source_tiles::create
   ↓
 [crates-v1/api/src/handlers/source_tiles.rs:107-125]
   - dispatch(state, CommandKind::CreateSourceTile, CommandPayload::CreateSourceTile(payload), ...)
@@ -276,7 +276,7 @@ fetch("/api/proxy/v1/schedule-definitions", {
 
 | 計画手順 | 静的追跡結果 | runtime 実行 |
 |---|---|---|
-| `bun test src/shared/api/v1/quick-create-schedule-wire.test.ts` | wire の unit test は AC-2 / AC-5 の shape を検証。`quick-create-schedule-wire.test.ts` 存在 (read_file 結果 16931 chars)。 | **TBD** (CI 待ち) |
+| `bun test src/shared/api/v1/quickCreateScheduleWire.test.ts` | wire の unit test は AC-2 / AC-5 の shape を検証。`quickCreateScheduleWire.test.ts` 存在 (read_file 結果 16931 chars)。 | **TBD** (CI 待ち) |
 | `cargo test --manifest-path crates-v1/Cargo.toml -p storage --test at_source_tile_scheduling` | `crates-v1/api/tests/` 配下に同等テストが存在するかは **TBD**（grep 結果から `at_cancel_endpoint` は確認済みだが `at_source_tile_scheduling` の存在は **TBD**）。 | **TBD** (Defender-blocked). CI green/red が truth. |
 | `curl -i -X POST http://127.0.0.1:31400/v1/schedule-definitions` | 静的確認: content-type: application/json 必須, body は envelope shape (AC-5 参照). header は x-owner-id / x-actor-id (E2E bypass 時) または Authorization Bearer. | **TBD** |
 | `psql $TASTILE_DATABASE_URL -c "SELECT id,kind,owner_id,revision,plan_id FROM v1_tile WHERE id=$TILE_ID"` | 期待値: kind=3 (Source), revision は +1, plan_id は新規, owner_id は command owner. 出典: AC-4 の SQL 表. | **TBD** |
@@ -289,7 +289,7 @@ fetch("/api/proxy/v1/schedule-definitions", {
 
 | リスク | 評価 | 根拠 |
 |---|---|---|
-| **endpoint drift** | ✅ 確認 | QuickCreate は `POST /v1/schedule-definitions` を呼ぶ。`publish_schedule_repo::publish` 内部で SourceTile (`kind=3`) を生成し、最終的に `source_tile_repo` の write-time materialize を起動する。`POST /v1/source-tiles` は別経路だが、最終 DB shape は同種。 |
+| **endpoint drift** | ✅ 確認 | QuickCreate は `POST /v1/schedule-definitions` を呼ぶ。`publish_schedule_repo::publish` 内部で SourceTile (`kind=3`) を生成し、最終的に `source_tile_repo` の write-time materialize を起動する。`POST /v1/sources` は別経路だが、最終 DB shape は同種。 |
 | **proxy auth 二重経路** | ✅ 確認 | `route.ts:27-70` で通常認証時は Bearer + bridge headers、E2E bypass 時は `x-owner-id`/`x-actor-id`。token 本文は保存しない。 |
 | **lazy materialization の混同** | ✅ 確認 | write-time materialize (publish_schedule_repo → source_tile_repo) と worker tick (worker/main.rs) と read-time materialize (frame_repo::lazy_expand_owner_window, timeline.rs:182-221) の 3 系統が別。create response の row は write-time。 |
 | **partial commit の誤認** | ✅ 確認 | dispatcher.rs:347-377 で tile/plan/source/occurrence/placement の write と outbox + idempotency が **同一 transaction**。response だけ見て complete とせず、outbox (2 件) と idempotency (1 件) の row 存在で verify。 |
@@ -311,8 +311,8 @@ fetch("/api/proxy/v1/schedule-definitions", {
 
 ## 6. 関連ファイル (絶対パス)
 
-- `C:\Users\rebui\Desktop\tastile\tastile-web\src\shared\stores\quick-create-store.ts` (state 構造)
-- `C:\Users\rebui\Desktop\tastile\tastile-web\src\shared\api\v1\quick-create-schedule-wire.ts:212-456` (`buildQuickCreateSchedulePayload`)
+- `C:\Users\rebui\Desktop\tastile\tastile-web\src\shared\stores\quickCreateStore.ts` (state 構造)
+- `C:\Users\rebui\Desktop\tastile\tastile-web\src\shared\api\v1\quickCreateScheduleWire.ts:212-456` (`buildQuickCreateSchedulePayload`)
 - `C:\Users\rebui\Desktop\tastile\tastile-web\src\shared\api\v1\schedule-definition.ts:202-247` (`publishScheduleDefinition`)
 - `C:\Users\rebui\Desktop\tastile\tastile-web\src\shared\api\v1\submit.ts:41-51` (`submitCreateTile`)
 - `C:\Users\rebui\Desktop\tastile\tastile-web\src\app\api\proxy\[...path]\route.ts:3-189` (proxy)
@@ -336,7 +336,7 @@ fetch("/api/proxy/v1/schedule-definitions", {
 
 ## 7. 静的追跡の sanity self-check
 
-- [x] 1. Web の `PublishScheduleDefinitionPayload` が `source_client_local_id`/`source_schedule`/`source_horizon` を必ず生成する (`quick-create-schedule-wire.ts:213-456` 全読)
+- [x] 1. Web の `PublishScheduleDefinitionPayload` が `source_client_local_id`/`source_schedule`/`source_horizon` を必ず生成する (`quickCreateScheduleWire.ts:213-456` 全読)
 - [x] 2. `publish_schedule_repo::publish` は `Some/Some/Some` で `publishes_source = true` と判定し、`source_tile_repo` 経路を起動する (`publish_schedule_repo.rs:1-339` 全読)
 - [x] 3. `insert_published_source_definition` は `v1_tile(kind=3)` を前提に `v1_source_tile` を insert する (`source_tile_repo.rs:339-...`)
 - [x] 4. `materialize_published_source_definition` は同一 transaction で occurrence + placement + baseline + life を生成する (`source_tile_repo.rs:366-...`)
@@ -347,7 +347,7 @@ fetch("/api/proxy/v1/schedule-definitions", {
 
 ## 8. 結論
 
-T1a の受入条件 6 項目すべてについて **静的根拠は確立**。 QuickCreate の canonical write surface は `POST /v1/schedule-definitions` であり、Core 側 `publish_schedule_repo::publish` が `publishes_source = true` 判定で `source_tile_repo` を起動し、最終的に `v1_tile(kind=3, Source)` を作る。`POST /v1/source-tiles` は別 surface だが最終 DB shape は同種。
+T1a の受入条件 6 項目すべてについて **静的根拠は確立**。 QuickCreate の canonical write surface は `POST /v1/schedule-definitions` であり、Core 側 `publish_schedule_repo::publish` が `publishes_source = true` 判定で `source_tile_repo` を起動し、最終的に `v1_tile(kind=3, Source)` を作る。`POST /v1/sources` は別 surface だが最終 DB shape は同種。
 
 runtime / DB 実観測は本ターンでは未取得 (Defender-blocked 本ホスト + 1 ターン制約)。次に CI で関連テストを green にしてから Browser 実行で Network trace を取得し、本ファイルの TBD-1〜TBD-7 を潰すのが最短ルート。
 

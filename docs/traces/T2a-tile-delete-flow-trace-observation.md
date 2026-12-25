@@ -5,11 +5,11 @@
 - **ID**: T2a
 - **Phase**: runtime observation / canonical trace
 - **Sibling traces**: `T1a` (create), `T1b` (edit), `T2b` (TBD)
-- **Plan source**: `tastile-web/docs/plans/T2a-tile-delete-trace.md`
+- **Plan source**: `tastile-web/docs/plans/T2a-tile-delete.md`
 - **Author**: agent (1ターン, 静的追跡のみ)
 - **Build / runtime**: **TBD** — DBおよび live APIは未観測（Defender-blocked Windows host, CI=ubuntu-latest が green/red の source of truth）
 - **Scope**: v1 SourceTile cancel + v1 tile archive の二系統を静的コードから固定
-- **結論 (TL;DR)**: Web UI には `Delete/Remove` 系の tile アクションは **現状実装が存在しない**。Core の canonical 経路は `POST /v1/source-tiles/{id}/cancel`（source_state = CANCELLED, soft lifecycle）。Legacy v0 系は `DELETE /v1/tiles/{id}` → `archive_tile`（v1_tile.archived_at 設定, soft）で、双方とも **物理 DELETE は一切行わない**。
+- **結論 (TL;DR)**: Web UI には `Delete/Remove` 系の tile アクションは **現状実装が存在しない**。Core の canonical 経路は `POST /v1/sources/{id}/cancel`（source_state = CANCELLED, soft lifecycle）。Legacy v0 系は `DELETE /v1/tiles/{id}` → `archive_tile`（v1_tile.archived_at 設定, soft）で、双方とも **物理 DELETE は一切行わない**。
 
 ---
 
@@ -24,11 +24,11 @@
 **静的根拠**:
 
 - `tastile-web/src/views/dashboard/ApiExplorerPage.tsx:497-506` では `deleteTile` を `commands.deleteTile` メタ経由のエクスプローラ・サンプルとして列挙するだけで、本番 UI ボタンの呼び出しは存在しない。
-- `tastile-web/src/features/manage-projects/ui/ProjectsSidePanel.tsx:106` の `deleteWorkspace(id)` は **workspace**（subject）であり tile ではない。
+- `tastile-web/src/features/manage-projects/SidePanel.tsx:106` の `deleteWorkspace(id)` は **workspace**（subject）であり tile ではない。
 - `tastile-web/src/shared/api/v1/submit.ts` 113行に渡る `submitCreateTile` / `submitUpdateTile` のみで、**`submitDelete*` / `submitCancel*` 関数は定義なし**。
 - `tastile-web/src/shared/api/v1/tile-commands.ts` 770行を全読したが、`updateTileCommand` / `updatePlacementChanges` / `startTileCommand` / `startExecutionCommand` / `pauseExecutionCommand` / `resumeExecutionCommand` / `finishExecutionCommand` / `createManualPlacementCommand` までで **delete / cancel は 1 つも存在しない**。
-- `tastile-web/src/shared/api/v1/source-tiles.ts` 570行 (`SourceTileCreatePayload` / `SourceTileUpdatePayload` / `SourceTileDetail` など) にも `cancelSourceTile` / `deleteSourceTile` は **存在しない**。
-- `tastile-web/src/shared/api/v1/openapi-generated.d.ts:69-91` (`/v1/source-tiles/{id}/cancel`) および `:1552-1607` (`cancel_source_tile` operation) に型は生成されているが、それを呼び出す wire / UI は **現時点でコードベース上に存在しない**。
+- `tastile-web/src/shared/api/v1/sources.ts` 570行 (`SourceTileCreatePayload` / `SourceTileUpdatePayload` / `SourceTileDetail` など) にも `cancelSourceTile` / `deleteSourceTile` は **存在しない**。
+- `tastile-web/src/shared/api/v1/openapi-generated.d.ts:69-91` (`/v1/sources/{id}/cancel`) および `:1552-1607` (`cancel_source_tile` operation) に型は生成されているが、それを呼び出す wire / UI は **現時点でコードベース上に存在しない**。
 
 → Web UI から本経路を起動する経路は **TBD (現状コードに経路自体なし)**。ライブ Network trace は未取得。
 
@@ -38,12 +38,12 @@
 
 | 系統 | verb | URL | handler | 出典 |
 |---|---|---|---|---|
-| **Canonical v1 SourceTile** | `POST` | `/v1/source-tiles/{id}/cancel` | `storage::source_tile_repo::cancel_command` → `cancel` | `crates-v1/api/src/main.rs:324-325`, `crates-v1/api/src/handlers/source_tiles.rs:190-212`, `crates-v1/storage/src/dispatcher.rs:342-344` |
+| **Canonical v1 SourceTile** | `POST` | `/v1/sources/{id}/cancel` | `storage::source_tile_repo::cancel_command` → `cancel` | `crates-v1/api/src/main.rs:324-325`, `crates-v1/api/src/handlers/source_tiles.rs:190-212`, `crates-v1/storage/src/dispatcher.rs:342-344` |
 | **Legacy v0/v1 tile** | `DELETE` | `/v1/tiles/{id}` | `storage::tile_repo::archive` | `crates-v1/api/src/main.rs:679`, `crates-v1/api/src/handlers/commands.rs:895-922`, `crates-v1/storage/src/dispatcher.rs:291-294` |
 
 - SourceTile cancel の wire shape (確定):
   ```json
-  // { method: "POST", path: "/v1/source-tiles/{id}/cancel", query: "?owner_id={uuid}" }
+  // { method: "POST", path: "/v1/sources/{id}/cancel", query: "?owner_id={uuid}" }
   {
     "expected_revision": 7,            // null許容; null の場合は server 側で current_revision を補填
     "idempotency_key": "<uuid v7>",
@@ -216,16 +216,16 @@
   ↓ (現在はトリガー UI なし → TBD)
 [Web wire 層] (source-tiles.ts / tile-commands.ts に cancelSourceTile 未定義 → TBD)
   ↓
-fetch("/api/proxy/v1/source-tiles/{id}/cancel", { method: "POST", body: envelope({reason}) })
+fetch("/api/proxy/v1/sources/{id}/cancel", { method: "POST", body: envelope({reason}) })
   ↓
 [Next.js route: src/app/api/proxy/[...path]/route.ts:183-189]
-  - toV1Path("v1/source-tiles/{id}/cancel") → "v1/source-tiles/{id}/cancel" (prefix strip のみ)
+  - toV1Path("v1/sources/{id}/cancel") → "v1/sources/{id}/cancel" (prefix strip のみ)
   - method/body 透過、Content-Type 維持
   - 通常時: Authorization Bearer + bridge headers (x-tastile-web-bridge-secret, x-tastile-web-session-user) 付与
   - E2E bypass 時: x-owner-id / x-actor-id = 0000...0001
   ↓
 [Core API: crates-v1/api/src/main.rs:324-325]
-  POST /v1/source-tiles/{id}/cancel → handlers::source_tiles::cancel
+  POST /v1/sources/{id}/cancel → handlers::source_tiles::cancel
   ↓
 [crates-v1/api/src/handlers/source_tiles.rs:190-212]
   - command_scope: HeaderMap から owner / actor を resolveCommandOwner + read_owner で導出
@@ -308,7 +308,7 @@ plan の `## 検証手順` に従う。**本ターンで実行可能なのは静
 | 計画手順 | 静的追跡結果 | runtime 実行 |
 |---|---|---|
 | `cargo test --manifest-path crates-v1/Cargo.toml -p storage --test at_cancel_source_tile` | ❌ テスト名は `at_cancel_endpoint` (`crates-v1/api/tests/at_cancel_endpoint.rs:1-15`). `--test` 引数は `at_cancel_endpoint` か。Plan 側は typo でありファイル実態は `api/tests/` 配下。 | **TBD** (Defender-blocked). CI green/red が truth. |
-| `curl -i -X POST http://127.0.0.1:31400/v1/source-tiles/$SOURCE_ID/cancel` | 動作する経路としては `dispatcher → cancel_command` に到達。 STATIC 確認: header の `content-type: application/json` 必須, body は `{expected_revision, idempotency_key, occurred_at, payload:{reason}}` (reason が numeric 0/1/2 必須。test 7: `invalid_reason`). | **TBD** |
+| `curl -i -X POST http://127.0.0.1:31400/v1/sources/$SOURCE_ID/cancel` | 動作する経路としては `dispatcher → cancel_command` に到達。 STATIC 確認: header の `content-type: application/json` 必須, body は `{expected_revision, idempotency_key, occurred_at, payload:{reason}}` (reason が numeric 0/1/2 必須。test 7: `invalid_reason`). | **TBD** |
 | `cp $TASTILE_DATABASE_URL -c "SELECT source_tile_id, source_state, revision, state_changed_at, state_changed_by_actor_id FROM v1_source_tile" ` | 結果が WHAT を意味するか: cancel 成功時 `source_state=3 (CANCELLED)`, `revision` は +1, `state_changed_at=$now`, `state_changed_by_actor_id=$actor`. 出典: `source_tile_repo.rs:3110-3124`. | **TBD** |
 | `-c "SELECT id, prev_state, next_state, actor_id, occurred_at, reason FROM v1_source_lifecycle_event"` | 期待値: 1 行挿入 (id=uuid v7, prev_state=0, next_state=3, actor, occurred_at=$now, reason=0/1/2). 出典: `source_tile_repo.rs:3127-3136`, `V1_026:25-35`. | **TBD** |
 | `-c "SELECT p.id, p.revision, l.close, l.closed_at, p.auto_managed FROM v1_placement p JOIN v1_placement_life l ON l.placement_id=p.id WHERE p.source_tile_id=$SOURCE_ID"` | 期待値: 候補 `p.auto_managed=true AND l.close was false AND span overlap horizon` の row すべてで `l.close=true, l.closed_at=$now` および `p.revision += 1`. guard 早期 return 時 (active execution あり等) は何も変わらない。 | **TBD** |
@@ -328,7 +328,7 @@ plan の `## 検証手順` に従う。**本ターンで実行可能なのは静
 
 ## 5. 未観測値 (TBD) まとめ
 
-- **TBD-1**: ブラウザ実行による `POST /v1/source-tiles/{id}/cancel` の Network trace (verb, URL, body, status, response). 1 ターン制約により省略.
+- **TBD-1**: ブラウザ実行による `POST /v1/sources/{id}/cancel` の Network trace (verb, URL, body, status, response). 1 ターン制約により省略.
 - **TBD-2**: ブラウザ実行による `DELETE /v1/tiles/{id}` (archive_tile) の Network trace. 同上.
 - **TBD-3**: Web UI 上の Delete/Remove ボタンの現状有無. 静的 grep では **未検出** (workspace delete のみ存在). UX 上の実装有無は design レビューが必要.
 - **TBD-4**: active execution 付き source を cancel した際の `relation_lifecycle_repo::guard_source_close` の true/false シナリオ実観測.
