@@ -6,7 +6,7 @@ import {
   evaluateSchedulerV2,
   v2AdapterConfigFromEnv,
   type SchedulerEvalInput,
-} from "@/lib/v2-adapter/scheduler-eval";
+} from "@/lib/scheduler-adapter/eval";
 
 export const runtime = "nodejs";
 

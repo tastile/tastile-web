@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/AccountSettingsPage";
+export { default } from "@/views/AccountSettingsPage";

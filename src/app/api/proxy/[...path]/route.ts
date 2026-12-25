@@ -1,13 +1,13 @@
 import {
   injectTimelineTodayDefaults,
   toV1Path as toV1PathAbsolute,
-} from "@/shared/api/v1/path-map";
+} from "@/shared/api/v1/core/path-map";
 import {
   ensureDefaultApiTokenForUser,
   setApiTokenCookie,
-} from "@/lib/account/api-token-session";
+} from "@/lib/account/apiTokenSession";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
-import { getCloudApiBase as getConfiguredCloudApiBase } from "@/lib/upstream/cloud-api-base";
+import { getCloudApiBase as getConfiguredCloudApiBase } from "@/lib/upstream/cloudApiBase";
 import { COOKIE_API_TOKEN, COOKIE_USER_SUB } from "@/shared/auth/cookies";
 import { isE2EBypassEnabled } from "@/shared/config/runtime-env";
 import { type NextRequest, NextResponse } from "next/server";

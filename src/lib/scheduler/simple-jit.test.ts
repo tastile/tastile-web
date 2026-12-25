@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AppState } from "@/execution/model/state";
+import { AppState } from "@/execution/state";
 import { TileId } from '@/shared/model/ids';
 import { Tile } from "@/tile/model/types";
 import { selectNextTile } from "./simple-jit";

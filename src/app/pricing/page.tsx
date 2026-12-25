@@ -5,8 +5,8 @@ import {
 } from "@/shared/i18n/server-translations";
 import { translations } from "@/shared/i18n/translations";
 import type { Locale } from "@/shared/stores/locale-store";
-import { SiteFooter } from "@/shared/ui/SiteFooter";
-import { SiteHeader } from "@/shared/ui/SiteHeader";
+import { SiteFooter } from "@/shared/ui/site/Footer";
+import { SiteHeader } from "@/shared/ui/site/Header";
 import { Check } from "lucide-react";
 import Link from "next/link";
 

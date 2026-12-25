@@ -1,5 +1,5 @@
 import { type Result, getCoreClient } from "@/shared/api/endpoints";
-import { ExecutionState } from "@/shared/model/v1/constants";
+import { ExecutionState } from "@/shared/model/v1/core/constants";
 import * as z from "zod";
 
 /**
@@ -69,7 +69,7 @@ function invalidActiveTileResponse(): Result<V1ActiveTileSnapshot | null> {
 export async function fetchV1ActiveTile(): Promise<Result<V1ActiveTileSnapshot | null>> {
   const res = await getCoreClient().call<unknown>("getActiveTile");
   if (!res.ok) return res;
-  if (res.data == null) {
+  if (res.data === null || res.data === undefined) {
     return { ...res, data: null };
   }
   const parsed = v1ActiveTileSchema.safeParse(res.data);

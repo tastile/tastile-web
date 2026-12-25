@@ -1,9 +1,9 @@
 "use client";
 
-import { TasksMain } from "@/features/manage-tasks/ui/TasksMain";
-import { TasksSidePanel } from "@/features/manage-tasks/ui/TasksSidePanel";
-import { useSidePanel } from "@/shared/context/side-panel-context";
-import { useTrackVisit } from "@/shared/hooks/use-track-visit";
+import { TasksMain } from "@/features/manage-tasks/Main";
+import { TasksSidePanel } from "@/features/manage-tasks/SidePanel";
+import { useSidePanel } from "@/shared/context/sidePanel";
+import { useTrackVisit } from "@/shared/hooks/useTrackVisit";
 
 const TASKS_SIDE_PANEL = <TasksSidePanel />;
 

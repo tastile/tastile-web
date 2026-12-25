@@ -1,6 +1,6 @@
 "use client";
 
-import { TILE_CARD_STYLES } from "@/lib/styles/tile-card-styles";
+import { TILE_CARD_STYLES } from "@/lib/theme/tileCardStyles";
 import { cn } from "@/shared/lib/cn";
 import { Skeleton } from "@mantine/core";
 

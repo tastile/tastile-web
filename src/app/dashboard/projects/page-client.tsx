@@ -1,9 +1,9 @@
 "use client";
 
-import { ProjectsMain } from "@/features/manage-projects/ui/ProjectsMain";
-import { ProjectsSidePanel } from "@/features/manage-projects/ui/ProjectsSidePanel";
-import { useSidePanel } from "@/shared/context/side-panel-context";
-import { useTrackVisit } from "@/shared/hooks/use-track-visit";
+import { ProjectsMain } from "@/features/manage-projects/Main";
+import { ProjectsSidePanel } from "@/features/manage-projects/SidePanel";
+import { useSidePanel } from "@/shared/context/sidePanel";
+import { useTrackVisit } from "@/shared/hooks/useTrackVisit";
 
 const PROJECTS_SIDE_PANEL = <ProjectsSidePanel />;
 

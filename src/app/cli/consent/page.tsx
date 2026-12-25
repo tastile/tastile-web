@@ -1,9 +1,9 @@
 import { cookies, headers } from "next/headers";
 
-import { loadPendingConsent } from "@/shared/auth/cli/pending-consent-store";
+import { loadPendingConsent } from "@/shared/auth/cli/grants/pendingConsentStore";
 import { getTranslation } from "@/shared/i18n/get-translation";
-import { LOCALE_COOKIE } from "@/shared/i18n/locale-cookie";
-import { resolveLocale } from "@/shared/i18n/resolve-locale";
+import { LOCALE_COOKIE } from "@/shared/i18n/locale/cookie";
+import { resolveLocale } from "@/shared/i18n/locale/resolve";
 import type { Locale } from "@/shared/stores/locale-store";
 
 // /cli/consent — Server Component (Issue #153, plan D6).
@@ -21,8 +21,8 @@ import type { Locale } from "@/shared/stores/locale-store";
 // src/app/cli/consent/submit/route.ts.
 //
 // DS v2 compliance: no Mantine `Card` / `withBorder` (forbidden by
-// `localRules/no-mantine-border`); no raw `border-*` Tailwind classes
-// (forbidden by `localRules/no-token-violations`). Visual hierarchy
+// `localRules/noMantineBorder`); no raw `border-*` Tailwind classes
+// (forbidden by `localRules/noTokenViolations`). Visual hierarchy
 // comes from `bg-surface-elevated`.
 
 export const dynamic = "force-dynamic";

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type {
   PlacementTileRead,
   SourceOccurrenceRead,
-} from "@/shared/api/v1/source-tiles";
+} from "@/shared/api/v1/tiles/sources";
 import {
   computeScheduleDivergence,
   DIVERGENCE_THRESHOLD_MS,

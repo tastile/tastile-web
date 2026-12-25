@@ -1,4 +1,4 @@
-import { LoginPanel } from "./login-panel";
+import { LoginPanel } from "./panel";
 
 // Server component: decides which social providers are configured from
 // server-only env, then renders the interactive form. Error keys come from

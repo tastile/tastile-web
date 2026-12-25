@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getAuth } from "@/shared/auth/better-auth/server";
+import { getAuth } from "@/shared/auth/provider/server";
 import { clearTastileCookies } from "@/shared/auth/cookies";
 import { getPublicOrigin } from "@/shared/auth/public-origin";
 

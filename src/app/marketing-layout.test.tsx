@@ -9,9 +9,9 @@ import LoginPage from "@/app/login/page";
 import PricingPage from "@/app/pricing/page";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { renderWithMantine } from "@/renderWithMantine";
 
-vi.mock("@/lib/desktop-release", () => ({
+vi.mock("@/lib/version/desktop-release", () => ({
 	fetchDesktopReleaseInfo: async () => ({ latestVersion: "test-version" }),
 }));
 vi.mock("@/components/NavControls", () => ({
@@ -79,7 +79,7 @@ describe("marketing page layout consistency", () => {
 		);
 
 		const staticBuildScript = readFileSync(
-			join(process.cwd(), "scripts/build-site.mts"),
+			join(process.cwd(), "scripts/build/staticSite.mts"),
 			"utf8",
 		);
 

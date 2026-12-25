@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "directory": "src/lib/migrations",
+  "policy": "Permanent runtime bootstrap migrations. Each module applies idempotent DDL (CREATE TABLE/INDEX IF NOT EXISTS plus a version row) lazily on first database access, guarded by its MIGRATION_VERSION row. They are not temporary patches: removing a module does not remove already-applied schema, and fresh environments still need the bootstrap to reach the current schema. Status evidence satisfies rules/hygiene/stale-patches.",
+  "migrations": [
+    {
+      "file": "webCliGrants.ts",
+      "version": "V1__web_cli_auth_grant",
+      "status": "permanent",
+      "issue": "tastile/tastile-web#153",
+      "notes": "CLI authorize/token grant store tables and partial indexes; lazy bootstrap on first auth DB access."
+    },
+    {
+      "file": "webSignupGate.ts",
+      "version": "V1__web_signup_gate",
+      "status": "permanent",
+      "issue": "tastile/tastile-web#258",
+      "notes": "Registration gate tables and BEFORE INSERT trigger on the BetterAuth user table; applied in one transaction per environment."
+    }
+  ],
+  "test_files": [
+    "webCliGrants.test.ts",
+    "webSignupGate.test.ts",
+    "webSignupGate.db.test.ts"
+  ]
+}

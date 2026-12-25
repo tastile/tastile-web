@@ -7,7 +7,7 @@ process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
 const customersSearch = vi.fn();
 const subscriptionsList = vi.fn();
 
-vi.mock("@/lib/stripe", () => ({
+vi.mock("@/lib/billing/stripe", () => ({
   getStripe: () => ({
     customers: { search: customersSearch },
     subscriptions: { list: subscriptionsList },

@@ -1,32 +1,32 @@
 import type { Locale } from "@/shared/stores/locale-store";
-import { activityBar } from "./sections/app/activityBar";
-import { common } from "./sections/app/common";
-import { floatingHeader } from "./sections/app/floatingHeader";
-import { header } from "./sections/app/header";
-import { language } from "./sections/app/language";
-import { languageToggle } from "./sections/app/languageToggle";
-import { metadata } from "./sections/app/metadata";
-import { nav } from "./sections/app/nav";
-import { searchOverlay } from "./sections/app/searchOverlay";
-import { shell } from "./sections/app/shell";
-import { sideToolPanel } from "./sections/app/sideToolPanel";
-import { sidebar } from "./sections/app/sidebar";
-import { calendar } from "./sections/features/calendar";
-import { createTile } from "./sections/features/createTile";
-import { dashboard } from "./sections/features/dashboard";
-import { projects } from "./sections/features/projects";
-import { promptCenter } from "./sections/features/promptCenter";
+import { activityBar } from "./sections/app/shell/activityBar";
+import { common } from "./sections/app/general/shared";
+import { floatingHeader } from "./sections/app/shell/floatingHeader";
+import { header } from "./sections/app/shell/header";
+import { language } from "./sections/app/general/language";
+import { languageToggle } from "./sections/app/general/languageToggle";
+import { metadata } from "./sections/app/general/metadata";
+import { nav } from "./sections/app/general/nav";
+import { searchOverlay } from "./sections/app/general/searchOverlay";
+import { shell } from "./sections/app/shell/chrome";
+import { sideToolPanel } from "./sections/app/shell/sideToolPanel";
+import { sidebar } from "./sections/app/shell/sidebar";
+import { calendar } from "./sections/features/schedule/calendar";
+import { createTile } from "./sections/features/create/tileCreation";
+import { dashboard } from "./sections/features/schedule/dashboard";
+import { projects } from "./sections/features/manage/projects";
+import { promptCenter } from "./sections/features/manage/promptCenter";
 import {
   quickCreateEn,
   quickCreateEs,
   quickCreateJa,
   quickCreateKo,
   quickCreateZhCn,
-} from "./sections/features/quickcreate";
-import { schedule } from "./sections/features/schedule";
-import { tasks } from "./sections/features/tasks";
-import { tiles } from "./sections/features/tiles";
-import { timeline } from "./sections/features/timeline";
+} from "./sections/features/create/quickcreate";
+import { schedule } from "./sections/features/schedule/planning";
+import { tasks } from "./sections/features/manage/tasks";
+import { tiles } from "./sections/features/manage/tiles";
+import { timeline } from "./sections/features/schedule/timeline";
 import { demoBanner } from "./sections/marketing/demoBanner";
 import {
   marketingEn,
@@ -34,23 +34,23 @@ import {
   marketingJa,
   marketingKo,
   marketingZhCn,
-} from "./sections/marketing/marketing";
+} from "./sections/marketing/siteText";
 import {
   marketingLandingEn,
   marketingLandingJa,
-} from "./sections/marketing/marketingLanding";
-import { account } from "./sections/system/account";
-import { app } from "./sections/system/app";
-import { auth } from "./sections/system/auth";
-import { cliAuth } from "./sections/system/cliAuth";
-import { execution } from "./sections/system/execution";
-import { legal } from "./sections/system/legal";
-import { notFound } from "./sections/system/notFound";
-import { notifications } from "./sections/system/notifications";
-import { preferences } from "./sections/system/preferences";
-import { prompt } from "./sections/system/prompt";
-import { securityLock } from "./sections/system/securityLock";
-import { settings } from "./sections/system/settings";
+} from "./sections/marketing/landingText";
+import { account } from "./sections/system/account/identity";
+import { app } from "./sections/system/platform/app";
+import { auth } from "./sections/system/account/auth";
+import { cliAuth } from "./sections/system/account/cliAuth";
+import { execution } from "./sections/system/platform/execution";
+import { legal } from "./sections/system/platform/legal";
+import { notFound } from "./sections/system/platform/notFound";
+import { notifications } from "./sections/system/platform/notifications";
+import { preferences } from "./sections/system/account/preferences";
+import { prompt } from "./sections/system/platform/prompt";
+import { securityLock } from "./sections/system/account/securityLock";
+import { settings } from "./sections/system/account/settings";
 
 type Dict = Record<string, unknown>;
 

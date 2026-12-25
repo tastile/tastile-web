@@ -3,7 +3,7 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ApiExplorer from "./page";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { renderWithMantine } from "@/renderWithMantine";
 
 vi.mock("@/shared/i18n/use-translation", () => ({
 	useTranslation: () => ({
@@ -60,7 +60,7 @@ vi.mock("@/shared/api/endpoints", async () => {
 	};
 });
 
-vi.mock("@/lib/context/side-panel-context", () => ({
+vi.mock("@/lib/context/sidePanel", () => ({
 	useSidePanel: () => {},
 }));
 

@@ -3,7 +3,7 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import DownloadPage from "@/app/download/page";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { renderWithMantine } from "@/renderWithMantine";
 
 const ENV_KEYS = [
 	"NEXT_PUBLIC_TASTILE_STORE_URL",

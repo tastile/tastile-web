@@ -1,4 +1,4 @@
-import { coreUrl } from "@/lib/account/api-token-session";
+import { coreUrl } from "@/lib/account/apiTokenSession";
 import { getAccountUserSub } from "@/shared/auth/account-session";
 import { NextResponse } from "next/server";
 

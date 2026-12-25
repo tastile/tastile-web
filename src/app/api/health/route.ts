@@ -1,5 +1,5 @@
-import { getCloudApiBase } from "@/lib/upstream/cloud-api-base";
-import { getWebAppVersion } from "@/lib/app-version";
+import { getCloudApiBase } from "@/lib/upstream/cloudApiBase";
+import { getWebAppVersion } from "@/lib/version/buildInfo";
 import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";

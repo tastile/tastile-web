@@ -18,7 +18,7 @@ import type { Components } from "./openapi-generated";
 // ---------------------------------------------------------------
 
 /** Wire shape for `POST /v1/tiles/{tileId}/plan` body. */
-type WirePlan = Components["schemas"]["SchedulePlanDefinitionSchema"];
+type _WirePlan = Components["schemas"]["SchedulePlanDefinitionSchema"];
 
 /** Wire shape for Completion (root + time_requirements + tasks). */
 export type WireCompletion = Components["schemas"]["CompletionSchema"];
@@ -27,13 +27,13 @@ export type WireCompletion = Components["schemas"]["CompletionSchema"];
 export type WireTaskDefinition = Components["schemas"]["TaskDefinitionSchema"];
 
 /** Wire shape for TaskContent. */
-type WireTaskContent = Components["schemas"]["TaskContentSchema"];
+type _WireTaskContent = Components["schemas"]["TaskContentSchema"];
 
 /** Wire shape for TaskOrderRule. */
 export type WireTaskOrderRule = Components["schemas"]["TaskOrderRuleSchema"];
 
 /** Wire shape for TimeRequirement. */
-type WireTimeRequirement = Components["schemas"]["TimeRequirementSchema"];
+type _WireTimeRequirement = Components["schemas"]["TimeRequirementSchema"];
 
 // ---------------------------------------------------------------
 // Condition / Term wire types
@@ -49,7 +49,7 @@ export type WireTerm = Components["schemas"]["TermSchema"];
 export type WireCalendarTerm = Components["schemas"]["CalendarTermSchema"];
 
 /** Wire shape for TaskTerm. */
-type WireTaskTerm = Components["schemas"]["TaskTermSchema"];
+type _WireTaskTerm = Components["schemas"]["TaskTermSchema"];
 
 // ---------------------------------------------------------------
 // Planning wire types
@@ -59,30 +59,30 @@ type WireTaskTerm = Components["schemas"]["TaskTermSchema"];
 export type WirePlanning = Components["schemas"]["SchedulePlanningDefinitionSchema"];
 
 /** Wire shape for PlacementRule. */
-type WirePlacementRule = Components["schemas"]["PlacementRuleSchema"];
+type _WirePlacementRule = Components["schemas"]["PlacementRuleSchema"];
 
 /** Wire shape for NestingRule. */
-type WireNestingRule = Components["schemas"]["NestingRuleSchema"];
+type _WireNestingRule = Components["schemas"]["NestingRuleSchema"];
 
 // ---------------------------------------------------------------
 // Recurring / Schedule wire types
 // ---------------------------------------------------------------
 
 /** Wire shape for SourceGeneration. */
-type WireSourceGeneration = Components["schemas"]["SourceGenerationSchema"];
+type _WireSourceGeneration = Components["schemas"]["SourceGenerationSchema"];
 
 /** Wire shape for FlowDefinition (used by schedule creation). */
-type WireFlowDefinition = Components["schemas"]["FlowDefinitionSchema"];
+type _WireFlowDefinition = Components["schemas"]["FlowDefinitionSchema"];
 
 // ---------------------------------------------------------------
 // Primitive wire types
 // ---------------------------------------------------------------
 
 /** Wire shape for DateRange (start/end as date strings). */
-type WireDateRange = Components["schemas"]["DateRangeSchema"];
+type _WireDateRange = Components["schemas"]["DateRangeSchema"];
 
 /** Wire shape for Span. */
-type WireSpan = Components["schemas"]["SpanSchema"];
+type _WireSpan = Components["schemas"]["SpanSchema"];
 
 /** Wire shape for TimeOfDay. */
-type WireTimeOfDay = Components["schemas"]["TimeOfDaySchema"];
+type _WireTimeOfDay = Components["schemas"]["TimeOfDaySchema"];

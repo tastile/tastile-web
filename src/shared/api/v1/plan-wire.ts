@@ -3,7 +3,7 @@
  * accepted by `POST /v1/tiles/{tileId}/plan`.
  *
  * The QuickCreate store is the single source of truth for plan structure
- * (`@/lib/stores/quick-create-store.ts`). Its interfaces use camelCase
+ * (`@/lib/stores/quickCreateStore.ts`). Its interfaces use camelCase
  * (`Plan.completion.timeRequirements`, `TaskDefinition.content.note`) and
  * use **internally-tagged** discriminated unions for the Condition / Term
  * trees (`{kind: 0, children: [...]}` / `{kind: "task", value: {...}}`).
@@ -44,11 +44,11 @@
 import type {
   ConditionNode,
   Term,
-} from "@/shared/model/v1/condition";
-import { ConditionKind, HolidayKind } from "@/shared/model/v1/constants";
-import type { HolidayKindValue } from "@/shared/model/v1/constants";
-import { uuidv7 } from "@/shared/model/v1/envelope";
-import { type DecisionDef, serializeDecision } from "./decision";
+} from "@/shared/model/v1/condition/terms";
+import { ConditionKind, HolidayKind } from "@/shared/model/v1/core/constants";
+import type { HolidayKindValue } from "@/shared/model/v1/core/constants";
+import { uuidv7 } from "@/shared/model/v1/core/envelope";
+import { type DecisionDef, serializeDecision } from "./conditions/decision";
 import type { WireCompletion, WirePlanning } from "./openapi-contract";
 
 // ---------- UUIDv7 enforcement (v1/10 §1: identifiers are UUIDv7 only) ----------
@@ -153,7 +153,7 @@ export function parseCondition(wire: unknown): ConditionNode {
     return { kind: ConditionKind.ANY, children, term: null };
   }
   if ("Not" in wire) {
-    const child = wire.Not != null ? parseCondition(wire.Not) : null;
+    const child = wire.Not !== null && wire.Not !== undefined ? parseCondition(wire.Not) : null;
     return { kind: ConditionKind.NOT, children: child ? [child] : [], term: null };
   }
   if ("Term" in wire) {
@@ -690,7 +690,7 @@ export function toWireSetPlanBody(storePlan: StorePlanInput): WireSetPlanBody {
   const normalised = normaliseIds(storePlan);
   const metrics = normalised.metrics ?? [];
   if (metrics.length > 0) {
-    // The store `Metric` model (`@/shared/model/v1/metric`) uses a
+    // The store `Metric` model (`@/shared/model/v1/condition/metric`) uses a
     // string-keyed internally-tagged ScalarExpression tree that cannot be
     // mapped to core's `ScalarExpressionSchema` (`{"Literal": n}` /
     // `{"Read": ReadTarget}` / `{"Aggregate": AggregateExpr}` /

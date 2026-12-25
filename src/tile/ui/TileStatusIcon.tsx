@@ -1,6 +1,6 @@
 "use client";
 
-import { TILE_STATUS_COLORS } from "@/lib/styles/tile-card-styles";
+import { TILE_STATUS_COLORS } from "@/lib/theme/tileCardStyles";
 import { cn } from "@/shared/lib/cn";
 import type { TileLifecycle } from "@/tile/model/types";
 import { ActionIcon } from "@mantine/core";
