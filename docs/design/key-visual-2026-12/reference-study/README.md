@@ -6,13 +6,13 @@
 
 前回の先行探索として残る Execution Window:
 
-![Execution Window](candidates/candidate-execution-window.png)
+![Execution Window](candidates/candidateExecutionWindow.webp)
 
 ## 成果物の見方
 
 - `candidates/`: 参照準拠スタディ3点と、そこから発展させたTastile独自候補2点
 - `independent-review.md`: 初見評価と製品適合評価の原文
-- `src/render-reference-study.mjs`: 候補・比較画像の再現スクリプト
+- `src/renderReferenceStudy.mjs`: 候補・比較画像の再現スクリプト
 
 第三者の参照画像は権利上の制約により公開リポジトリへ残さない。比較は上表の原参照リンクとTastile側画像をローカルで同じ倍率に並べて確認する。Tastile側の画像は仕様に基づく合成モデルであり、製品画面のスクリーンショット、実エンジンの計測結果、顧客データ、一般提供中のUIではない。
 
@@ -29,9 +29,9 @@
 
 | スタディ | 同縮尺比較 | 得られた知見 | 残る問題 |
 | --- | --- | --- | --- |
-| [Tiimo study](candidates/study-tiimo.png) | 原参照リンクとローカル同縮尺比較 | 中央の実行画面、背面の補助画面、端末の重なりによって「いまやる一件」を主役にできる。Tastileでは背面に生活要求と時間構造を置ける | Tiimoの主役である大きな残り時間表示を移すと、execution controlではなくfocus timerに見える。この構図のまま採用しない |
-| [Things study](candidates/study-things.png) | 原参照リンクとローカル同縮尺比較 | 大きく切り取られた傾いたUIは、ソフトウェアを説明資料ではなく欲望の対象として見せる。白地・影・少量の意味色が有効 | この形式は製品画面の中身が弱いと generic SaaS dashboard になる。Tastile独自の時間関係が主役にならなければ採用できない |
-| [Connected-time study](candidates/study-fcp-connected-time.png) | 原参照リンクとローカル同縮尺比較 | 計画と観測実行を別レーンに置くと、中断が予定の上書きではなく事実として残る。未来配置を接続クリップにすると、移動しても関係が残る | 暗い図版と説明見出しを強めると、不採用になったD4の抽象模式図へ逆戻りする。最終候補へは局所表現だけを移す |
+| [Tiimo study](candidates/study-tiimo.webp) | 原参照リンクとローカル同縮尺比較 | 中央の実行画面、背面の補助画面、端末の重なりによって「いまやる一件」を主役にできる。Tastileでは背面に生活要求と時間構造を置ける | Tiimoの主役である大きな残り時間表示を移すと、execution controlではなくfocus timerに見える。この構図のまま採用しない |
+| [Things study](candidates/study-things.webp) | 原参照リンクとローカル同縮尺比較 | 大きく切り取られた傾いたUIは、ソフトウェアを説明資料ではなく欲望の対象として見せる。白地・影・少量の意味色が有効 | この形式は製品画面の中身が弱いと generic SaaS dashboard になる。Tastile独自の時間関係が主役にならなければ採用できない |
+| [Connected-time study](candidates/studyFcpConnectedTime.webp) | 原参照リンクとローカル同縮尺比較 | 計画と観測実行を別レーンに置くと、中断が予定の上書きではなく事実として残る。未来配置を接続クリップにすると、移動しても関係が残る | 暗い図版と説明見出しを強めると、不採用になったD4の抽象模式図へ逆戻りする。最終候補へは局所表現だけを移す |
 
 ## 独自候補の比較
 
@@ -79,5 +79,5 @@ Structuredは、日付を選び、その日の活動を縦の時刻順に読む�
 再現手順:
 
 ```sh
-PATH="$HOME/.bun/bin:$PATH" bun docs/design/key-visual-2026-12/reference-study/src/render-reference-study.mjs
+PATH="$HOME/.bun/bin:$PATH" bun docs/design/key-visual-2026-12/reference-study/src/renderReferenceStudy.mjs
 ```

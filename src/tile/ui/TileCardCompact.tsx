@@ -1,6 +1,6 @@
 "use client";
 
-import type { TileListView } from "@/shared/hooks/use-tile-list";
+import type { TileListView } from "@/shared/hooks/data/useTileList";
 import { useTranslation } from "@/shared/i18n/use-translation";
 import { cn } from "@/shared/lib/cn";
 import { formatDuration, formatFriendlyDateTime } from "@/shared/lib/tile-formatters";

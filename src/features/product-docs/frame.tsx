@@ -1,8 +1,8 @@
 import { getFooterTranslations, getHeaderTranslations } from "@/shared/i18n/server-translations";
-import { resolveMarketingLocale } from "@/shared/i18n/resolve-locale";
-import { SiteFooter } from "@/shared/ui/SiteFooter";
-import { SiteHeader } from "@/shared/ui/SiteHeader";
-import { getProductDocsCopy } from "./copy";
+import { resolveMarketingLocale } from "@/shared/i18n/locale/resolve";
+import { SiteFooter } from "@/shared/ui/site/Footer";
+import { SiteHeader } from "@/shared/ui/site/Header";
+import { getProductDocsCopy } from "./textContent";
 import { ProductDocsShell } from "./ui";
 
 export async function renderProductDocsFrame({

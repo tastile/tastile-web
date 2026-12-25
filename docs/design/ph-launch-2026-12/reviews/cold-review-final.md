@@ -18,17 +18,17 @@
 
 ## 4. 最も強い画像と最も弱い画像
 
-- **最も強い画像は `gallery-01-time-structure.png`。** 左の入力から右の週表示へ、同じ予定名を矢印で追える。何を入力すると何が見えるかを、4枚の中でいちばん早く理解できた。
-- **最も弱い画像は `representative-main.png`。** 1枚目としては、見慣れた週カレンダーの面積が大きすぎる。作業中のバーは上下に重複し、中央下の未着手カードは別のタスクを指す。機能は見えるが、どこを見ればこの製品ならではの使い方が分かるのか迷う。
+- **最も強い画像は `gallery01TimeStructure.webp`。** 左の入力から右の週表示へ、同じ予定名を矢印で追える。何を入力すると何が見えるかを、4枚の中でいちばん早く理解できた。
+- **最も弱い画像は `representative-main.webp`。** 1枚目としては、見慣れた週カレンダーの面積が大きすぎる。作業中のバーは上下に重複し、中央下の未着手カードは別のタスクを指す。機能は見えるが、どこを見ればこの製品ならではの使い方が分かるのか迷う。
 
 ## 5. 判定の根拠になった画面上の要素
 
 | 画像 | 画面のどこに何があるか |
 | --- | --- |
-| `representative-main.png` | 中央に青の `Work` と緑の `Lunch`、右にスマホの `Tasks`。上部と下部のバーにはともに `EXECUTING · Report · 29:47 left`。中央下のカードの件名は `Language review`。右上の注記 `actual client surfaces · synthetic life fixture` はカレンダーの外にあり、原寸で読める。 |
-| `gallery-01-time-structure.png` | 左の `Language review` に `Daily`、`Window + duration`、`07:00`、`08:00`、`30 min`。中央の矢印が右の週表示の7時台を指し、その先に同名の紫の枠が並ぶ。平日はその下に `Commute` と `Work` がある。 |
-| `gallery-02-execution-facts.png` | 左の週表示の19時台にオレンジの `Report`。手前のバーに `29:47 left`、`Pause`、`Finish`。右のスマホ下部には `Not started at the planned time · 12/11, 07:10 AM` と `Start now`、`Reschedule`、`Dismiss`。 |
-| `gallery-03-adjustment-decision.png` | 右のフォームで `07:00`〜`08:00` と `30 min` の下に `14 candidates` があり、先頭は `12/12 07:10 → 07:40`。一覧の下に `Adopt first candidate's time window` と `Discard`、中央の `after adopt: 07:10–07:40` の下に同じ時刻が入ったフォームがある。`V2 ENGINE EVALUATION` と `status: ok` は開発中の画面を思わせる。 |
+| `representative-main.webp` | 中央に青の `Work` と緑の `Lunch`、右にスマホの `Tasks`。上部と下部のバーにはともに `EXECUTING · Report · 29:47 left`。中央下のカードの件名は `Language review`。右上の注記 `actual client surfaces · synthetic life fixture` はカレンダーの外にあり、原寸で読める。 |
+| `gallery01TimeStructure.webp` | 左の `Language review` に `Daily`、`Window + duration`、`07:00`、`08:00`、`30 min`。中央の矢印が右の週表示の7時台を指し、その先に同名の紫の枠が並ぶ。平日はその下に `Commute` と `Work` がある。 |
+| `gallery02ExecutionFacts.webp` | 左の週表示の19時台にオレンジの `Report`。手前のバーに `29:47 left`、`Pause`、`Finish`。右のスマホ下部には `Not started at the planned time · 12/11, 07:10 AM` と `Start now`、`Reschedule`、`Dismiss`。 |
+| `gallery03AdjustmentDecision.webp` | 右のフォームで `07:00`〜`08:00` と `30 min` の下に `14 candidates` があり、先頭は `12/12 07:10 → 07:40`。一覧の下に `Adopt first candidate's time window` と `Discard`、中央の `after adopt: 07:10–07:40` の下に同じ時刻が入ったフォームがある。`V2 ENGINE EVALUATION` と `status: ok` は開発中の画面を思わせる。 |
 
 ## 6. 総合判定
 

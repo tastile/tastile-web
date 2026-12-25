@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { SourceTileDetail } from "@/shared/api/v1/source-tiles";
-import type { CommandResponse } from "@/shared/model/v1/envelope";
+import type { SourceTileDetail } from "@/shared/api/v1/tiles/sources";
+import type { CommandResponse } from "@/shared/model/v1/core/envelope";
 import {
   SOURCE_BLOCKED_REASON,
   blockedOccurrences,

@@ -19,7 +19,7 @@ vi.mock("next/headers", () => ({
 // fallback path (E2E_BYPASS_AUTH unset) actually calls the mocked
 // getAuth() and we can assert it.
 const getSession = vi.fn();
-vi.mock("./better-auth/server", () => ({
+vi.mock("./provider/server", () => ({
   getAuth: () => ({ api: { getSession } }),
 }));
 
@@ -30,19 +30,19 @@ async function loadModule() {
 
 describe("W06 #81 authenticated-session E2E bypass fail-closed regression guard", () => {
   let originalBypass: string | undefined;
-  let originalEnvironment: string | undefined;
+  let originalEnv: string | undefined;
 
   beforeEach(() => {
     originalBypass = process.env.E2E_BYPASS_AUTH;
-    originalEnvironment = process.env.TASTILE_ENV;
+    originalEnv = process.env.TASTILE_ENV;
     getSession.mockReset();
   });
 
   afterEach(() => {
     if (originalBypass === undefined) delete process.env.E2E_BYPASS_AUTH;
     else process.env.E2E_BYPASS_AUTH = originalBypass;
-    if (originalEnvironment === undefined) delete process.env.TASTILE_ENV;
-    else process.env.TASTILE_ENV = originalEnvironment;
+    if (originalEnv === undefined) delete process.env.TASTILE_ENV;
+    else process.env.TASTILE_ENV = originalEnv;
   });
 
   it("returns the synthetic bypass session when E2E_BYPASS_AUTH === '1'", async () => {

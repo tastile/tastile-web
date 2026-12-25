@@ -1,0 +1,48 @@
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import type { Dict, Lang } from "./Page";
+
+export function CtaSection({ t, lang }: { t: Dict["finalCta"]; lang: Lang }) {
+  const isJa = lang === "ja";
+  const display = isJa
+    ? "font-[family-name:var(--font-zen-kaku)]"
+    : "font-[family-name:var(--font-outfit)]";
+  const body = isJa ? "font-[family-name:var(--font-jp)]" : "";
+
+  return (
+    <section className="lp-read px-5 sm:px-0 relative overflow-hidden pt-10 pb-12 lg:pt-12 lg:pb-14">
+      <div className="relative z-10">
+        <div className="max-w-3xl">
+          <p className="text-caption font-medium uppercase tracking-[0.22em] text-foreground-muted">
+            {t.startHereLabel}
+          </p>
+          <h2 className={`mt-4 text-2xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-4xl text-foreground ${display}`}>
+            <span className="block">{t.title[0]}</span>
+            <span className="block text-primary">{t.title[1]}</span>
+          </h2>
+          <p className={`mt-4 max-w-[60ch] text-base leading-relaxed text-foreground-muted ${body}`}>
+            {t.note}
+          </p>
+        </div>
+
+        {/* CTAs. */}
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Link
+            href="/docs"
+            className={`mkt-cta inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3.5 text-sm font-medium text-background hover:bg-interactive-hover ${display}`}
+          >
+            {t.ctaPrimary}
+            <ArrowUpRight className="size-4" strokeWidth={1.75} />
+          </Link>
+          <Link
+            href="/docs/availability"
+            className={`mkt-cta inline-flex items-center gap-2 rounded-full bg-surface-0 px-6 py-3.5 text-sm font-medium text-foreground hover:bg-surface-2 ${display}`}
+          >
+            {t.ctaSecondary}
+          </Link>
+        </div>
+
+      </div>
+    </section>
+  );
+}

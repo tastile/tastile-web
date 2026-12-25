@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 
 const insertPendingConsentMock = vi.fn();
 
-vi.mock("@/shared/auth/cli/pending-consent-store", () => ({
+vi.mock("@/shared/auth/cli/grants/pendingConsentStore", () => ({
   insertPendingConsent: (...args: unknown[]) => insertPendingConsentMock(...args),
 }));
 

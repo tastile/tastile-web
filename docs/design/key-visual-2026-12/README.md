@@ -8,9 +8,9 @@
 
 ## 旧採用方向 — 不採用
 
-旧採用方向は **Execution Spiral**（`concept-d4-execution-spiral.png`）だったが、PR #331 review `6293525227` で不採用とされた。
+旧採用方向は **Execution Spiral**（`conceptD4ExecutionSpiral.webp`）だったが、PR #331 review `6293525227` で不採用とされた。
 
-![Execution Spiral](candidates/concept-d4-execution-spiral.png)
+![Execution Spiral](candidates/conceptD4ExecutionSpiral.webp)
 
 この方向では、主役をカレンダーや入力フォームではなく「いま実行している行動」に置く。中心にある現在の行動から、実行実績と中断、残り作業の再配置、動かせない生活の制約、人に残る判断が、一本の時間螺旋の上で関係づけられる。Tastileが予定を並べる道具ではなく、現実の実行を受けて先の構造を調整する execution-control system であることを、一枚の造形で伝える意図である。
 
@@ -20,15 +20,15 @@
 
 | 候補 | 主役 | 判断 |
 | --- | --- | --- |
-| [A — Continuity](candidates/concept-a-continuity.png) | 変化を抜けて続く流れ | 勢いはあるが、通信・データ基盤の広告に見える。何の流れかがコピー依存。不採用。 |
-| [B — Instrument](candidates/concept-b-instrument.png) | 次の一手を出す計器 | 最も惹かれるが、存在しない専用ハードウェアの広告に見える。ソフトウェアの提供価値を偽る危険があるため不採用。 |
-| [C — Structure](candidates/concept-c-structure.png) | 生活要素がつくる構造 | 明るく記憶に残るが、色や形の役割が読めず、抽象ブランドビジュアルに留まる。不採用。 |
-| [D — Execution Compass](candidates/concept-d-execution-compass.png) | いま取り組んでいる行動 | 製品固有性は最も高いが、時計・活動量計に見え、再配置と人の判断が曖昧。方向だけ採用し、形は改稿。 |
-| [E — Life Field](candidates/concept-e-lifefield.png) | 日常生活の机 | 生活の手触りは最も強く、Tastileが日常を扱うことは伝わる。一方、手帳・習慣化ツールの広告に見え、実行制御の意味は薄い。色調と親しみだけ採用。 |
-| [D2](candidates/concept-d2-execution-spiral.png) / [D3](candidates/concept-d3-execution-spiral.png) | 実行から再配置への時間螺旋 | 独立レビューで方向性が支持されたが、中断表示、移動元と移動先の接続、人の選択肢の分離に欠陥が残った。 |
-| [D4 — Execution Spiral](candidates/concept-d4-execution-spiral.png) | 現在の行動と、実績を受けた未来の調整 | 旧採用方向。review `6293525227` により不採用。暗い同心円と注釈が、従来の言語依存の模式図を再発させた。 |
+| [A — Continuity](candidates/conceptAContinuity.webp) | 変化を抜けて続く流れ | 勢いはあるが、通信・データ基盤の広告に見える。何の流れかがコピー依存。不採用。 |
+| [B — Instrument](candidates/conceptBInstrument.webp) | 次の一手を出す計器 | 最も惹かれるが、存在しない専用ハードウェアの広告に見える。ソフトウェアの提供価値を偽る危険があるため不採用。 |
+| [C — Structure](candidates/conceptCStructure.webp) | 生活要素がつくる構造 | 明るく記憶に残るが、色や形の役割が読めず、抽象ブランドビジュアルに留まる。不採用。 |
+| [D — Execution Compass](candidates/conceptDExecutionCompass.webp) | いま取り組んでいる行動 | 製品固有性は最も高いが、時計・活動量計に見え、再配置と人の判断が曖昧。方向だけ採用し、形は改稿。 |
+| [E — Life Field](candidates/conceptELifefield.webp) | 日常生活の机 | 生活の手触りは最も強く、Tastileが日常を扱うことは伝わる。一方、手帳・習慣化ツールの広告に見え、実行制御の意味は薄い。色調と親しみだけ採用。 |
+| [D2](candidates/conceptD2ExecutionSpiral.webp) / [D3](candidates/conceptD3ExecutionSpiral.webp) | 実行から再配置への時間螺旋 | 独立レビューで方向性が支持されたが、中断表示、移動元と移動先の接続、人の選択肢の分離に欠陥が残った。 |
+| [D4 — Execution Spiral](candidates/conceptD4ExecutionSpiral.webp) | 現在の行動と、実績を受けた未来の調整 | 旧採用方向。review `6293525227` により不採用。暗い同心円と注釈が、従来の言語依存の模式図を再発させた。 |
 
-比較対象の旧README画像は [`reference-study/materials/product-usecase.png`](reference-study/materials/product-usecase.png) として研究資料内に保持している。読み込めば製品仕組みは分かるが、初見ではカレンダーと右側カードが先に入り、独立した視覚作品ではなく説明資料として扱う。
+比較対象の旧README画像は [`reference-study/productUsecase.webp`](reference-study/productUsecase.webp) として研究資料内に保持している。読み込めば製品仕組みは分かるが、初見ではカレンダーと右側カードが先に入り、独立した視覚作品ではなく説明資料として扱う。
 
 ## 参考作品から借りた表現原理
 

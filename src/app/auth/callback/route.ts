@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { ensureDefaultApiTokenForUser } from "@/lib/account/api-token-session";
+import { ensureDefaultApiTokenForUser } from "@/lib/account/apiTokenSession";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import {
   clearLegacyAuthCookies,

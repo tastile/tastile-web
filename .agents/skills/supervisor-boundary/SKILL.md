@@ -5,7 +5,7 @@ description: 専用Supervisorセッションと実装Workerを権限で分離す
 
 # Supervisor Authority Boundary
 
-Layer: Operating Model + Skill. Canonical semantics: `organization/execution-roles.md`, ADR-0035.
+Layer: Operating Model + Skill. Canonical semantics: [`organization/execution-roles.md`](https://github.com/rebuildup/aude-skills/blob/main/organization/execution-roles.md), ADR-0035.
 
 ## Dedicated non-authoring Supervisor
 

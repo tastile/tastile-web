@@ -1,4 +1,4 @@
-import { coreUrl } from "@/lib/account/api-token-session";
+import { coreUrl } from "@/lib/account/apiTokenSession";
 import { resolveOwnerUpstreamCredentials } from "@/lib/account/owner-upstream";
 import { type NextRequest, NextResponse } from "next/server";
 

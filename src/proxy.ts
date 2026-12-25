@@ -1,8 +1,8 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
 
-import { resolveCanonicalHostRedirect } from "@/lib/host-routing";
-import { safeNextPath } from "@/shared/auth/safe-next-path";
+import { resolveCanonicalHostRedirect } from "@/lib/platform/host-routing";
+import { safeNextPath } from "@/shared/auth/safeNextPath";
 import { isE2EBypassEnabled } from "@/shared/config/runtime-env";
 
 

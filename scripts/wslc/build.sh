@@ -7,7 +7,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
 if [[ "${TASTILE_INFISICAL_INJECTED:-}" != "1" ]]; then
-  exec bun scripts/run-with-infisical.mts dev -- bash scripts/wslc/build.sh "$@"
+  exec bun scripts/dev/runWithInfisical.mts dev -- bash scripts/wslc/build.sh "$@"
 fi
 
 echo "== wslc build (web) =="

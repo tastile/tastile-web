@@ -1,5 +1,5 @@
 import { getSubscriptionForUser } from "@/lib/billing/server";
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/billing/stripe";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import { NextResponse } from "next/server";
 

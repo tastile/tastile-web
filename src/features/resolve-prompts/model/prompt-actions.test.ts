@@ -1,4 +1,4 @@
-import { PromptKind, PromptResolution, type PromptSubject, type PromptView } from "@/shared/api/v1/prompts";
+import { PromptKind, PromptResolution, type PromptSubject, type PromptView } from "@/shared/api/v1/schedules/prompts";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { actionsFor, runPromptAction } from "./prompt-actions";
 
@@ -7,14 +7,14 @@ const ok = { ok: true as const, data: {}, status: 200 };
 const failure = { ok: false as const, error: { kind: 0, message: "stale revision" } };
 let startResult: typeof ok | typeof failure = ok;
 
-vi.mock("@/shared/api/v1/prompts", async (actual) => ({
-  ...(await actual<typeof import("@/shared/api/v1/prompts")>()),
+vi.mock("@/shared/api/v1/schedules/prompts", async (actual) => ({
+  ...(await actual<typeof import("@/shared/api/v1/schedules/prompts")>()),
   resolvePromptCommand: vi.fn(async (o: { promptId: string; resolution: number }) => {
     calls.push(`resolve:${o.promptId}:${o.resolution}`);
     return ok;
   }),
 }));
-vi.mock("@/shared/api/v1/tile-commands", () => ({
+vi.mock("@/shared/api/v1/tiles/tile-commands", () => ({
   startExecutionCommand: vi.fn(async (o: { placementId: string }) => {
     calls.push(`start:${o.placementId}`);
     return startResult;
@@ -24,7 +24,7 @@ vi.mock("@/shared/api/v1/tile-commands", () => ({
     return ok;
   }),
 }));
-vi.mock("@/shared/api/v1/source-tiles", () => ({
+vi.mock("@/shared/api/v1/tiles/sources", () => ({
   getSourceTile: vi.fn(async () => ({ ok: true, status: 200, data: { source: { revision: 7 } } })),
   reflowSourceTileWithRevisionRetry: vi.fn(
     async (o: { sourceTileId: string; expectedRevision: number; range: { start: string; end: string } }) => {

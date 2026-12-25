@@ -1,4 +1,4 @@
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/billing/stripe";
 import type Stripe from "stripe";
 
 type SubscriptionInterval = "monthly" | "yearly";

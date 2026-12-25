@@ -1,16 +1,16 @@
-import type { ApiClient } from "@/shared/api/v1/endpoints";
+import type { ApiClient } from "@/shared/api/v1/core/endpoints";
 import {
   PromptKind,
   PromptResolution,
   type PromptSubject,
   type PromptView,
   resolvePromptCommand,
-} from "@/shared/api/v1/prompts";
+} from "@/shared/api/v1/schedules/prompts";
 import {
   getSourceTile,
   reflowSourceTileWithRevisionRetry,
-} from "@/shared/api/v1/source-tiles";
-import { finishExecutionCommand, startExecutionCommand } from "@/shared/api/v1/tile-commands";
+} from "@/shared/api/v1/tiles/sources";
+import { finishExecutionCommand, startExecutionCommand } from "@/shared/api/v1/tiles/tile-commands";
 
 export type PromptActionId =
   | "startNow"

@@ -3,8 +3,8 @@ import {
   getFooterTranslations,
   getHeaderTranslations,
 } from "@/shared/i18n/server-translations";
-import { SiteFooter } from "@/shared/ui/SiteFooter";
-import { SiteHeader } from "@/shared/ui/SiteHeader";
+import { SiteFooter } from "@/shared/ui/site/Footer";
+import { SiteHeader } from "@/shared/ui/site/Header";
 
 const PAGE_LOCALE = "en" as const;
 

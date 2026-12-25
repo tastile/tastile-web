@@ -4,15 +4,15 @@ Tastileの概念とCore/backendの処理能力を、フロントエンド画面�
 
 ## 現在の制作物
 
-実際の閲覧状態は `out/explanation-units.html` である。画像単体ではなく、見出し、具体的な問い、視覚、局所注釈、結果の意味を一つの説明単位として構成している。
+実際の閲覧状態は `out/explanation/units.html` である。画像単体ではなく、見出し、具体的な問い、視覚、局所注釈、結果の意味を一つの説明単位として構成している。
 
 | 説明単位 | 実ブラウザ確認 | 役割 |
 | --- | --- | --- |
-| 代表説明 | ![代表説明](out/explanation-unit-concept.png) | 利用者が予定を直接登録するのではなく、生活要求と条件を宣言し、Coreが発生・配置・保護・置けない理由を返すことを示す |
-| 実行能力説明 | ![実行能力説明](out/explanation-unit-execution.png) | 実行の事実を上書きせず、実働量と未充足を導出し、不足の扱いを利用者の判断へ返すことを示す |
-| 全ページ | ![全ページ](out/explanation-units-full.png) | 2つの説明単位を連続した閲覧状態で確認するためのレンダー |
+| 代表説明 | ![代表説明](out/explanation/unitConcept.webp) | 利用者が予定を直接登録するのではなく、生活要求と条件を宣言し、Coreが発生・配置・保護・置けない理由を返すことを示す |
+| 実行能力説明 | ![実行能力説明](out/explanation/unitExecution.webp) | 実行の事実を上書きせず、実働量と未充足を導出し、不足の扱いを利用者の判断へ返すことを示す |
+| 全ページ | ![全ページ](out/explanation/unitsFull.webp) | 2つの説明単位を連続した閲覧状態で確認するためのレンダー |
 
-編集可能な正本は `src/render-explanation-units.mjs`、Core意味論・入力・参照比較は `evidence-map.md`、独立批評は `reviews/explanation-units-review.md` にある。
+編集可能な正本は `src/renderExplanationUnits.mjs`、Core意味論・入力・参照比較は `evidence-map.md`、独立批評は `reviews/explanation-units-review.md` にある。
 
 ## 説明の組み立て
 
@@ -42,10 +42,10 @@ OR-Tools Job Shop、Temporal EDA/Saga、Inngest durable execution、Timefold con
 ## 検証と再現
 
 ```bash
-bun docs/design/backend-concept-2026-12/src/render-explanation-units.mjs
+bun docs/design/backend-concept-2026-12/src/renderExplanationUnits.mjs
 ```
 
-実行すると `out/explanation-units.html`、2つの説明単位画像、全ページ画像を再生成する。制作時点ではこのコマンドがexit 0で完了し、実ブラウザ表示を独立批評で確認した。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
+実行すると `out/explanation/units.html`、2つの説明単位画像、全ページ画像を再生成する。制作時点ではこのコマンドがexit 0で完了し、実ブラウザ表示を独立批評で確認した。図版生成の確認であり、アプリ全体の品質ゲートやE2Eを代替しない。
 
 ## 公開上の境界
 
@@ -59,4 +59,4 @@ bun docs/design/backend-concept-2026-12/src/render-explanation-units.mjs
 
 ## 旧制作物
 
-`out/concept-overview-v2.png`、`out/execution-adjustment-v2.png`、`src/render-relation-visuals.mjs`、`evidence-map-v2-archive.md` は研究記録として残している。旧v2は視覚符号化の改善材料にはなったが、説明単位としては不採用である。さらに古い5枚組と `evidence-map-v1-archive.md` も公開候補ではない。履歴rewriteは行わない。
+`out/concepts/conceptOverviewV2.webp`、`out/execution/adjustmentV2.webp`、`src/renderRelationVisuals.mjs`、`evidence-map-v2-archive.md` は研究記録として残している。旧v2は視覚符号化の改善材料にはなったが、説明単位としては不採用である。さらに古い5枚組と `evidence-map-v1-archive.md` も公開候補ではない。履歴rewriteは行わない。

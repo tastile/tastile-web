@@ -6,7 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useLocaleStore } from "@/shared/stores/locale-store";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { renderWithMantine } from "@/renderWithMantine";
 import { DateTimeRow } from "./DateTimeRow";
 
 // jsdom does not implement `scrollTo` on HTMLElements; Mantine's Combobox

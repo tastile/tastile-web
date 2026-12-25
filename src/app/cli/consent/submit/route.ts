@@ -1,11 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getClient } from "@/shared/auth/cli/clients";
-import { insertGrant } from "@/shared/auth/cli/grant-store";
-import { generateGrantCode } from "@/shared/auth/cli/pkce";
+import { getClient } from "@/shared/auth/cli/clients/client";
+import { insertGrant } from "@/shared/auth/cli/grants/grant-store";
+import { generateGrantCode } from "@/shared/auth/cli/flows/pkce";
 import {
   atomicConsumePendingConsent,
-} from "@/shared/auth/cli/pending-consent-store";
+} from "@/shared/auth/cli/grants/pendingConsentStore";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 
 // POST /cli/consent/submit — Issue #153, plan D6.

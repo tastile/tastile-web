@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
 import { submitCreateTile } from "./submit";
 
 const ORIGINAL_ENV = { ...process.env };

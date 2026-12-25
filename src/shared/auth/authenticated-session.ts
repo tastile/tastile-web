@@ -2,7 +2,7 @@ import { v5 as uuidv5 } from "uuid";
 
 import { headers } from "next/headers";
 
-import { getAuth } from "./better-auth/server";
+import { getAuth } from "./provider/server";
 import { isE2EBypassEnabled, isProtectedWebRuntime } from "@/shared/config/runtime-env";
 
 // Local-dev / CI bypass: when E2E_BYPASS_AUTH=1, return a synthetic

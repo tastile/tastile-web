@@ -4,8 +4,8 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Tile } from "@/tile/model/types";
 import { TileId } from "@/shared/model/ids";
-import type { TileListView } from "@/shared/hooks/use-tile-list";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import type { TileListView } from "@/shared/hooks/data/useTileList";
+import { renderWithMantine } from "@/renderWithMantine";
 import { TileCardCompact } from "./TileCardCompact";
 
 vi.mock("@/shared/i18n/use-translation", () => ({

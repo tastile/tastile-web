@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/QuotaPage";
+export { default } from "@/views/QuotaPage";
