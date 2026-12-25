@@ -51,7 +51,7 @@ function findSignatureFromEnd(view: DataView, signature: number): number {
 const invokedPath = process.argv[1] ? pathToFileURL(process.argv[1]).href : null;
 if (invokedPath === import.meta.url) {
   const artifactPath = process.argv[2];
-  if (!artifactPath) throw new Error("Usage: bun scripts/verify-web-artifact.ts <artifact.zip>");
+  if (!artifactPath) throw new Error("Usage: bun scripts/build/verifyWebArtifact.ts <artifact.zip>");
   const entries = assertSafeWebArtifact(readFileSync(artifactPath));
   console.log(`Verified ${entries.length} artifact entries: no environment files found.`);
 }

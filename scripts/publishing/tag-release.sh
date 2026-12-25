@@ -10,8 +10,8 @@
 # tag is a release attestation only; it triggers no deployment.
 #
 # Usage:
-#   ./scripts/release/tag-release.sh 1.0.1 [--push]
-#   DRY_RUN=1 ./scripts/release/tag-release.sh 1.0.1   # verify without writing
+#   ./scripts/publishing/tag-release.sh 1.0.1 [--push]
+#   DRY_RUN=1 ./scripts/publishing/tag-release.sh 1.0.1   # verify without writing
 
 set -euo pipefail
 

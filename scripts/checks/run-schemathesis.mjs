@@ -5,15 +5,16 @@
 // injects a Bearer auth header from TASTILE_TEST_TOKEN.
 //
 // Usage:
-//   node scripts/run-schemathesis.mjs                                # prod, unauth
-//   TASTILE_TEST_TOKEN=eyJ... node scripts/run-schemathesis.mjs      # prod, auth'd
-//   node scripts/run-schemathesis.mjs http://localhost:3000/api/openapi
-//   node scripts/run-schemathesis.mjs URL --checks=not_a_server_error --max-examples=2
+//   node scripts/checks/run-schemathesis.mjs                                # prod, unauth
+//   TASTILE_TEST_TOKEN=eyJ... node scripts/checks/run-schemathesis.mjs      # prod, auth'd
+//   node scripts/checks/run-schemathesis.mjs http://localhost:3000/api/openapi
+//   node scripts/checks/run-schemathesis.mjs URL --checks=not_a_server_error --max-examples=2
 //
-// See docs/archive/2026-08-06/2026-08-06-schemathesis-contract-testing.md (L1) and
-// docs/archive/2026-08-06/2026-08-06b-schemathesis-auth-and-state.md (L2).
+// See docs/research/contract-testing.md (L1) and
+// docs/research/auth-and-state.md (L2).
 
 import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const DEFAULT_URL = "https://app.tastile.app/api/openapi";
 
@@ -52,7 +53,14 @@ const proc = spawn(
     ...EXCLUDED_OPERATIONS.flatMap((op) => ["--exclude-operation-id", op]),
     ...rest,
   ],
-  { stdio: "inherit", env },
+  // schemathesis auto-loads schemathesis.toml from cwd; the config lives in
+  // .config/ (placement contract), so run from there. Reports land in
+  // .config/.schemathesis/.
+  {
+    stdio: "inherit",
+    env,
+    cwd: fileURLToPath(new URL("../.config", import.meta.url)),
+  },
 );
 
 proc.on("error", (err) => {
