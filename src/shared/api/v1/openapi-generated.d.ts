@@ -9,7 +9,7 @@
  * Do not make direct changes to the file.
  */
 
-export interface paths {
+export interface Paths {
     "/v1/access/grants": {
         parameters: {
             query?: never;
@@ -18,7 +18,7 @@ export interface paths {
             cookie?: never;
         };
         /** Grants visible to the actor (as owner or grantee), newest first. */
-        get: operations["list_access_grants"];
+        get: Operations["list_access_grants"];
         put?: never;
         post?: never;
         delete?: never;
@@ -35,7 +35,7 @@ export interface paths {
             cookie?: never;
         };
         /** PENDING grants where the actor is the recipient, newest first. */
-        get: operations["list_pending_access_grants"];
+        get: Operations["list_pending_access_grants"];
         put?: never;
         post?: never;
         delete?: never;
@@ -52,7 +52,7 @@ export interface paths {
             cookie?: never;
         };
         /** Audit history of one grant, most recent first. */
-        get: operations["list_access_grant_audit"];
+        get: Operations["list_access_grant_audit"];
         put?: never;
         post?: never;
         delete?: never;
@@ -72,7 +72,7 @@ export interface paths {
          * Notification inbox of the actor, newest first.  `unread_only`
          *     filters in SQL before pagination.
          */
-        get: operations["list_access_notifications"];
+        get: Operations["list_access_notifications"];
         put?: never;
         post?: never;
         delete?: never;
@@ -89,14 +89,14 @@ export interface paths {
             cookie?: never;
         };
         /** API tokens of the caller, newest first.  OwnerAdmin only. */
-        get: operations["list_api_tokens"];
+        get: Operations["list_api_tokens"];
         put?: never;
         /**
          * Mint an API token.  OwnerAdmin only; `expires_at` is required at
          *     the wire level (omitted/null is a 400 Validation error).  The raw
          *     `token` is returned exactly once.
          */
-        post: operations["create_api_token"];
+        post: Operations["create_api_token"];
         delete?: never;
         options?: never;
         head?: never;
@@ -113,7 +113,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Revoke the caller's credential (Bearer token or cookie). Idempotent: no resolvable credential is a 204 no-op. */
-        post: operations["signout"];
+        post: Operations["signout"];
         delete?: never;
         options?: never;
         head?: never;
@@ -128,7 +128,7 @@ export interface paths {
             cookie?: never;
         };
         /** Open placements without an active execution (candidates). */
-        get: operations["list_candidates"];
+        get: Operations["list_candidates"];
         put?: never;
         post?: never;
         delete?: never;
@@ -145,7 +145,7 @@ export interface paths {
             cookie?: never;
         };
         /** Read one ChangeSet (`domain::read::ChangeSetView`). */
-        get: operations["read_change_set"];
+        get: Operations["read_change_set"];
         put?: never;
         post?: never;
         delete?: never;
@@ -165,7 +165,7 @@ export interface paths {
          * Read one persisted Condition tree.  Returns `{id, owner_kind,
          *     owner_id, condition}`; cross-owner ids report 404 (v1/14 §8).
          */
-        get: operations["read_condition"];
+        get: Operations["read_condition"];
         put?: never;
         post?: never;
         delete?: never;
@@ -185,13 +185,13 @@ export interface paths {
          * Delivery destinations (push / web-push / email endpoints) of the
          *     caller, newest first.
          */
-        get: operations["list_endpoints"];
+        get: Operations["list_endpoints"];
         put?: never;
         /**
          * Register a delivery endpoint (push / web-push / email).  The token
          *     is stored encrypted and never returned (v1/14 §9-10).
          */
-        post: operations["create_endpoint"];
+        post: Operations["create_endpoint"];
         delete?: never;
         options?: never;
         head?: never;
@@ -206,7 +206,7 @@ export interface paths {
             cookie?: never;
         };
         /** Deliveries routed to one endpoint, most-recent first. */
-        get: operations["list_endpoint_deliveries"];
+        get: Operations["list_endpoint_deliveries"];
         put?: never;
         post?: never;
         delete?: never;
@@ -223,7 +223,7 @@ export interface paths {
             cookie?: never;
         };
         /** Read one Execution (`domain::read::ExecutionView`). */
-        get: operations["read_execution"];
+        get: Operations["read_execution"];
         put?: never;
         post?: never;
         delete?: never;
@@ -243,7 +243,7 @@ export interface paths {
          * Read the resolution basis captured at execution start
          *     (`GET /v1/executions/{id}/basis`).
          */
-        get: operations["read_execution_basis"];
+        get: Operations["read_execution_basis"];
         put?: never;
         post?: never;
         delete?: never;
@@ -262,7 +262,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Finish an execution. */
-        post: operations["finish_execution"];
+        post: Operations["finish_execution"];
         delete?: never;
         options?: never;
         head?: never;
@@ -279,7 +279,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pause an execution. */
-        post: operations["pause_execution"];
+        post: Operations["pause_execution"];
         delete?: never;
         options?: never;
         head?: never;
@@ -296,7 +296,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Resume an execution. */
-        post: operations["resume_execution"];
+        post: Operations["resume_execution"];
         delete?: never;
         options?: never;
         head?: never;
@@ -311,7 +311,7 @@ export interface paths {
             cookie?: never;
         };
         /** Distinct TIME_WINDOW annotation labels of the caller. */
-        get: operations["list_labels"];
+        get: Operations["list_labels"];
         put?: never;
         post?: never;
         delete?: never;
@@ -334,7 +334,7 @@ export interface paths {
          * Soft-tombstone one owner.  Returns the deletion timestamp and
          *     the retention window.
          */
-        delete: operations["delete_owner"];
+        delete: Operations["delete_owner"];
         options?: never;
         head?: never;
         patch?: never;
@@ -351,7 +351,7 @@ export interface paths {
          * Stream all owner rows as NDJSON (`application/x-ndjson`).
          *     Permitted for tombstoned owners too (GDPR Art.20 portability).
          */
-        get: operations["export_owner"];
+        get: Operations["export_owner"];
         put?: never;
         post?: never;
         delete?: never;
@@ -374,7 +374,7 @@ export interface paths {
          *     are returned; `bio`, `accent_color`, and `revision` are added
          *     for authenticated callers.
          */
-        get: operations["get_owner_profile"];
+        get: Operations["get_owner_profile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -386,7 +386,7 @@ export interface paths {
          *     replays the original `revision`, and the same key with a
          *     different body is `IDEMPOTENCY_KEY_REUSED` (v1/10 §4-2).
          */
-        patch: operations["patch_owner_profile"];
+        patch: Operations["patch_owner_profile"];
         trace?: never;
     };
     "/v1/placements": {
@@ -397,10 +397,10 @@ export interface paths {
             cookie?: never;
         };
         /** List placements visible to the caller. */
-        get: operations["list_placements"];
+        get: Operations["list_placements"];
         put?: never;
         /** Create a Placement for an existing tile/plan. */
-        post: operations["create_placement"];
+        post: Operations["create_placement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -418,7 +418,7 @@ export interface paths {
          * Read one Placement with its span, inside-scope, close state, and
          *     source-occurrence linkage (`handlers::read::PlacementRead`).
          */
-        get: operations["read_placement"];
+        get: Operations["read_placement"];
         put?: never;
         post?: never;
         delete?: never;
@@ -444,7 +444,7 @@ export interface paths {
          *     resolution — acceptance is NOT proof of application.  Read back
          *     via `GET /v1/placements/{id}` and `/v1/timeline` to confirm.
          */
-        post: operations["append_changes"];
+        post: Operations["append_changes"];
         delete?: never;
         options?: never;
         head?: never;
@@ -467,7 +467,7 @@ export interface paths {
          *     they are not re-materialized.  Fails 409 while an execution is
          *     active on the placement.
          */
-        post: operations["close_placement"];
+        post: Operations["close_placement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -484,7 +484,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Detach a Placement from its parent scope. */
-        post: operations["detach_placement"];
+        post: Operations["detach_placement"];
         delete?: never;
         options?: never;
         head?: never;
@@ -501,7 +501,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Start an execution for a placement. */
-        post: operations["start_execution"];
+        post: Operations["start_execution"];
         delete?: never;
         options?: never;
         head?: never;
@@ -518,7 +518,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Request a server-issued prompt. */
-        post: operations["request_prompt"];
+        post: Operations["request_prompt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -533,7 +533,7 @@ export interface paths {
             cookie?: never;
         };
         /** List pending prompts. */
-        get: operations["list_pending_prompts"];
+        get: Operations["list_pending_prompts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -552,7 +552,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Respond to a startup recovery prompt. */
-        post: operations["respond_startup_recovery"];
+        post: Operations["respond_startup_recovery"];
         delete?: never;
         options?: never;
         head?: never;
@@ -569,7 +569,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Resolve a prompt. */
-        post: operations["resolve_prompt"];
+        post: Operations["resolve_prompt"];
         delete?: never;
         options?: never;
         head?: never;
@@ -584,7 +584,7 @@ export interface paths {
             cookie?: never;
         };
         /** Frame instances generated for one Recurring definition. */
-        get: operations["list_recurring_instances"];
+        get: Operations["list_recurring_instances"];
         put?: never;
         post?: never;
         delete?: never;
@@ -601,10 +601,10 @@ export interface paths {
             cookie?: never;
         };
         /** List all runtime path entries for the caller's owner. */
-        get: operations["list_runtime_paths"];
+        get: Operations["list_runtime_paths"];
         put?: never;
         /** Upsert one runtime path entry for the caller's owner. */
-        post: operations["upsert_runtime_path"];
+        post: Operations["upsert_runtime_path"];
         delete?: never;
         options?: never;
         head?: never;
@@ -621,7 +621,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Publish a schedule definition. */
-        post: operations["publish_schedule_definition"];
+        post: Operations["publish_schedule_definition"];
         delete?: never;
         options?: never;
         head?: never;
@@ -641,7 +641,7 @@ export interface paths {
          * Create an empty unpublished schedule composition draft owned by
          *     the caller.  Returns the draft at revision 0.
          */
-        post: operations["create_schedule_draft"];
+        post: Operations["create_schedule_draft"];
         delete?: never;
         options?: never;
         head?: never;
@@ -659,7 +659,7 @@ export interface paths {
          * Read one schedule composition draft.  Cross-owner or unknown ids
          *     report 404.
          */
-        get: operations["get_schedule_draft"];
+        get: Operations["get_schedule_draft"];
         put?: never;
         post?: never;
         delete?: never;
@@ -681,7 +681,7 @@ export interface paths {
          * Append one operation to a draft.  `expected_revision` is the
          *     optimistic-locking precondition; a stale value reports 409.
          */
-        post: operations["append_schedule_draft_operation"];
+        post: Operations["append_schedule_draft_operation"];
         delete?: never;
         options?: never;
         head?: never;
@@ -700,7 +700,7 @@ export interface paths {
          *     `span_start ASC, placement_id ASC`.  Always scoped to the
          *     authenticated owner; there is no owner_id query parameter.
          */
-        get: operations["list_schedule_reference_catalog"];
+        get: Operations["list_schedule_reference_catalog"];
         put?: never;
         post?: never;
         delete?: never;
@@ -717,13 +717,13 @@ export interface paths {
             cookie?: never;
         };
         /** Open decision sessions of the caller, newest first. */
-        get: operations["list_sessions"];
+        get: Operations["list_sessions"];
         put?: never;
         /**
          * Create a Decision Session from evaluated decision runs and an
          *     interaction tree (v1/06).
          */
-        post: operations["create_session"];
+        post: Operations["create_session"];
         delete?: never;
         options?: never;
         head?: never;
@@ -738,20 +738,20 @@ export interface paths {
             cookie?: never;
         };
         /** Deliveries of one decision session, most-recent first. */
-        get: operations["list_session_deliveries"];
+        get: Operations["list_session_deliveries"];
         put?: never;
         /**
          * Enqueue a delivery of a session to an endpoint.  The payload
          *     `session_id` must equal the `{id}` path parameter.
          */
-        post: operations["enqueue_delivery"];
+        post: Operations["enqueue_delivery"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles": {
+    "/v1/sources": {
         parameters: {
             query?: never;
             header?: never;
@@ -759,17 +759,17 @@ export interface paths {
             cookie?: never;
         };
         /** List SourceTiles owned by the authenticated or queried owner. */
-        get: operations["list_source_tiles"];
+        get: Operations["list_source_tiles"];
         put?: never;
         /** Create a new SourceTile.  Server owns all aggregate ids. */
-        post: operations["create_source_tile"];
+        post: Operations["create_source_tile"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles/{id}": {
+    "/v1/sources/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -777,13 +777,13 @@ export interface paths {
             cookie?: never;
         };
         /** Read one SourceTile plus its occurrences and placements. */
-        get: operations["get_source_tile"];
+        get: Operations["get_source_tile"];
         /**
          * Replace the SourceTile schedule, occurrence set, and revision.
          *     Preserves historical occurrences/placement identity; advances
          *     the SourceTile revision.
          */
-        put: operations["update_source_tile"];
+        put: Operations["update_source_tile"];
         post?: never;
         delete?: never;
         options?: never;
@@ -791,7 +791,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles/{id}/cancel": {
+    "/v1/sources/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
@@ -808,14 +808,14 @@ export interface paths {
          *     the closed placements finish naturally; new work cannot be
          *     dispatched against them. Idempotent on retry.
          */
-        post: operations["cancel_source_tile"];
+        post: Operations["cancel_source_tile"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles/{id}/completion": {
+    "/v1/sources/{id}/completion": {
         parameters: {
             query?: never;
             header?: never;
@@ -829,7 +829,7 @@ export interface paths {
          *     parameters (`limit` / `cursor` / `offset` / `occurrence_*` /
          *     `placement_*`) are rejected with VALIDATION.
          */
-        get: operations["get_source_tile_completion"];
+        get: Operations["get_source_tile_completion"];
         put?: never;
         post?: never;
         delete?: never;
@@ -838,7 +838,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles/{id}/placements": {
+    "/v1/sources/{id}/placements": {
         parameters: {
             query?: never;
             header?: never;
@@ -846,7 +846,7 @@ export interface paths {
             cookie?: never;
         };
         /** List canonical Placement rows for a SourceTile in owner scope. */
-        get: operations["list_source_tile_placements"];
+        get: Operations["list_source_tile_placements"];
         put?: never;
         post?: never;
         delete?: never;
@@ -855,7 +855,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles/{id}/reflow": {
+    "/v1/sources/{id}/reflow": {
         parameters: {
             query?: never;
             header?: never;
@@ -869,14 +869,14 @@ export interface paths {
          *     auto-managed future placements and emits replacements without
          *     touching detached / execution / placement-override rows.
          */
-        post: operations["reflow_source_tile"];
+        post: Operations["reflow_source_tile"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/v1/source-tiles/{id}/reflow/preview": {
+    "/v1/sources/{id}/reflow/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -893,7 +893,7 @@ export interface paths {
          *     record, outbox event, or domain event.  `expected_revision` is
          *     enforced identically — a stale preview returns 409.
          */
-        post: operations["preview_source_tile_reflow"];
+        post: Operations["preview_source_tile_reflow"];
         delete?: never;
         options?: never;
         head?: never;
@@ -908,7 +908,7 @@ export interface paths {
             cookie?: never;
         };
         /** List sync entity changes after `cursor`. */
-        get: operations["get_sync"];
+        get: Operations["get_sync"];
         put?: never;
         post?: never;
         delete?: never;
@@ -925,7 +925,7 @@ export interface paths {
             cookie?: never;
         };
         /** Snapshot of the current read-model projection for offline sync. */
-        get: operations["get_sync_snapshot"];
+        get: Operations["get_sync_snapshot"];
         put?: never;
         post?: never;
         delete?: never;
@@ -950,7 +950,7 @@ export interface paths {
          *     cursor yields one `cursor-expired` event then close.  Delivery
          *     is best-effort.
          */
-        get: operations["get_sync_stream"];
+        get: Operations["get_sync_stream"];
         put?: never;
         post?: never;
         delete?: never;
@@ -972,14 +972,14 @@ export interface paths {
          *     the handler projects `domain::TileListView` so every Tile parameter is
          *     reachable through the API surface (v1/14 §9).
          */
-        get: operations["list_tiles"];
+        get: Operations["list_tiles"];
         put?: never;
         /**
          * Create a Tile.  `kind = 0` (RECURRING) is rejected with 410 —
-         *     recurring creation goes through `/v1/source-tiles`; `frame_rule`
+         *     recurring creation goes through `/v1/sources`; `frame_rule`
          *     must be absent for accepted kinds.
          */
-        post: operations["create_tile"];
+        post: Operations["create_tile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -998,7 +998,7 @@ export interface paths {
          *     segment identities through `segment_identity::effective_tile`, so
          *     a segment id of a RECURRING tile returns its derived view.
          */
-        get: operations["read_tile"];
+        get: Operations["read_tile"];
         put?: never;
         post?: never;
         /**
@@ -1008,7 +1008,7 @@ export interface paths {
          *     =10) and the tile remains.  Tiles without execution history are
          *     archived and disappear from listings.
          */
-        delete: operations["archive_tile"];
+        delete: Operations["archive_tile"];
         options?: never;
         head?: never;
         /**
@@ -1016,7 +1016,7 @@ export interface paths {
          *     the `If-Match` etag header (428 when absent; 409 `etag_mismatch`
          *     with `current_etag` when stale).
          */
-        patch: operations["patch_tile_meta"];
+        patch: Operations["patch_tile_meta"];
         trace?: never;
     };
     "/v1/tiles/{id}/complete": {
@@ -1034,7 +1034,7 @@ export interface paths {
          *     transition, `bump_extend` drives the extend-phase flow.  The same
          *     payload serves `/complete`, `/defer`, and `/extend-phase`.
          */
-        post: operations["complete_tile"];
+        post: Operations["complete_tile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1055,7 +1055,7 @@ export interface paths {
          *     `SetTileLifecyclePayload` (typically `state = 1` with
          *     `deferred_until`).
          */
-        post: operations["defer_tile"];
+        post: Operations["defer_tile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1073,7 +1073,7 @@ export interface paths {
          * Tile detail: base view + annotation labels + recurrence model for
          *     RECURRING tiles (`domain::read::TileDetailView`).
          */
-        get: operations["read_tile_detail"];
+        get: Operations["read_tile_detail"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1095,7 +1095,7 @@ export interface paths {
          * Tile lifecycle transition — extend-phase variant
          *     (`bump_extend = true`).
          */
-        post: operations["extend_phase_tile"];
+        post: Operations["extend_phase_tile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1112,7 +1112,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Attach a memo to a Tile (`ATTACH_MEMO` command). */
-        post: operations["attach_memo"];
+        post: Operations["attach_memo"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1129,7 +1129,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Set or replace a Tile's Plan (`SET_PLAN` command). */
-        post: operations["set_plan"];
+        post: Operations["set_plan"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1149,7 +1149,7 @@ export interface paths {
          * Start a Tile: attach a Plan and create the first Placement /
          *     Execution linkage (`START_TILE` command).
          */
-        post: operations["start_tile"];
+        post: Operations["start_tile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1170,7 +1170,7 @@ export interface paths {
          *     `PATCH /v1/tiles/{id}` for meta-min fields; this command covers
          *     title/description/color/icon/external_id with revision checks.
          */
-        post: operations["update_tile"];
+        post: Operations["update_tile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1192,7 +1192,7 @@ export interface paths {
          *     `include_*` flag follows the same opt-in rule.  The window may
          *     span at most 31 days.
          */
-        get: operations["get_timeline"];
+        get: Operations["get_timeline"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1216,13 +1216,13 @@ export interface paths {
          *     values) restricts to scope-eligible kinds for `scope_window`
          *     pickers; each element mirrors `read_window`'s shape.
          */
-        get: operations["list_windows"];
+        get: Operations["list_windows"];
         put?: never;
         /**
          * Create a Window (`domain::CreateWindowPayload`).  The response
          *     aggregate id is the new WindowRefId.
          */
-        post: operations["create_window"];
+        post: Operations["create_window"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1240,7 +1240,7 @@ export interface paths {
          * Read one Window with its rules.  Returns the handler's JSON
          *     document; cross-owner ids report 404.
          */
-        get: operations["read_window"];
+        get: Operations["read_window"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1262,7 +1262,7 @@ export interface paths {
          * Append one rule to an existing Window owned by the caller.
          *     Cross-owner or unknown window ids report 404.
          */
-        post: operations["add_window_rule"];
+        post: Operations["add_window_rule"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1270,8 +1270,8 @@ export interface paths {
         trace?: never;
     };
 }
-export type webhooks = Record<string, never>;
-export interface components {
+export type Webhooks = Record<string, never>;
+export interface Components {
     schemas: {
         /** @description Mirror of `storage::access_repo::AuditEventRow`. */
         AccessAuditEventSchema: {
@@ -1302,13 +1302,13 @@ export interface components {
         /** @description Mirror of `handlers::access::ListResponse<AuditEventRow>`. */
         AccessAuditListResponse: {
             count: number;
-            items: components["schemas"]["AccessAuditEventSchema"][];
+            items: Components["schemas"]["AccessAuditEventSchema"][];
             next_cursor?: string | null;
         };
         /** @description Mirror of `handlers::access::ListResponse<GrantRow>`. */
         AccessGrantListResponse: {
             count: number;
-            items: components["schemas"]["AccessGrantSchema"][];
+            items: Components["schemas"]["AccessGrantSchema"][];
             next_cursor?: string | null;
         };
         /**
@@ -1346,7 +1346,7 @@ export interface components {
         /** @description Mirror of `handlers::access::ListResponse<NotificationRow>`. */
         AccessNotificationListResponse: {
             count: number;
-            items: components["schemas"]["AccessNotificationSchema"][];
+            items: Components["schemas"]["AccessNotificationSchema"][];
             next_cursor?: string | null;
         };
         /** @description Mirror of `storage::access_repo::NotificationRow`. */
@@ -1372,10 +1372,10 @@ export interface components {
             /** Format: int32 */
             resource_kind?: number | null;
         };
-        ActiveConditionRefSchema: string | components["schemas"]["ConditionSchema"];
+        ActiveConditionRefSchema: string | Components["schemas"]["ConditionSchema"];
         /** @description `domain::AddWindowRulePayload`. */
         AddWindowRulePayloadSchema: {
-            rule: components["schemas"]["WindowRuleSchema"];
+            rule: Components["schemas"]["WindowRuleSchema"];
             /** Format: uuid */
             window_id: string;
         };
@@ -1392,7 +1392,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["AddWindowRulePayloadSchema"];
+            payload: Components["schemas"]["AddWindowRulePayloadSchema"];
         };
         AggregateExprSchema: {
             /**
@@ -1439,7 +1439,7 @@ export interface components {
              *     a caller learns *why* something is missing
              *     (v1/09 §配置競合の決定規則と未配置理由, v1/14 §4).
              */
-            unplaced_occurrences: components["schemas"]["UnplacedOccurrenceSchema"][];
+            unplaced_occurrences: Components["schemas"]["UnplacedOccurrenceSchema"][];
             window_ids: string[];
         };
         AggregateRefSchema: {
@@ -1449,8 +1449,8 @@ export interface components {
             kind: number;
         };
         AnchorSelectorSchema: {
-            pick: components["schemas"]["PickSchema"];
-            when: components["schemas"]["ConditionRefSchema"];
+            pick: Components["schemas"]["PickSchema"];
+            when: Components["schemas"]["ConditionRefSchema"];
         };
         /** @description `domain::read::AnnotationLabelView`. */
         AnnotationLabelViewSchema: {
@@ -1479,7 +1479,7 @@ export interface components {
              */
             kind: number;
             message: string;
-            violations: components["schemas"]["TimelineViolationSchema"][];
+            violations: Components["schemas"]["TimelineViolationSchema"][];
         };
         /**
          * @description `POST /v1/api-tokens` request body (ADR-0010 §D-1.1 + Issue #153 §A.1/A.2).
@@ -1522,7 +1522,7 @@ export interface components {
         /** @description Mirror of `handlers::paging::ListResponse<ApiTokenView>`. */
         ApiTokenListResponse: {
             count: number;
-            items: components["schemas"]["ApiTokenViewSchema"][];
+            items: Components["schemas"]["ApiTokenViewSchema"][];
             next_cursor?: string | null;
         };
         /**
@@ -1546,7 +1546,7 @@ export interface components {
         };
         /** @description `payload` of `APPEND_CHANGES` (`domain::command::AppendChangesPayload`). */
         AppendChangesPayloadSchema: {
-            changeset: components["schemas"]["ChangeSetWriteSchema"];
+            changeset: Components["schemas"]["ChangeSetWriteSchema"];
             /**
              * @description Companion placement proposals emitted by the same change set;
              *     v1/14 proposal definitions transported as JSON.
@@ -1585,7 +1585,7 @@ export interface components {
              * @description Optional WORKSPACE owner override; must be owned by the actor.
              */
             owner_id?: string | null;
-            payload: components["schemas"]["AppendChangesPayloadSchema"];
+            payload: Components["schemas"]["AppendChangesPayloadSchema"];
         };
         /**
          * @description Request body for `POST /v1/schedule-drafts/{id}/operations`
@@ -1594,7 +1594,7 @@ export interface components {
         AppendDraftOperationRequestSchema: {
             /** Format: int64 */
             expected_revision: number;
-            operation: components["schemas"]["DraftOperationSchema"];
+            operation: Components["schemas"]["DraftOperationSchema"];
         };
         /** @description `domain::command::ArchiveTilePayload`. */
         ArchiveTilePayloadSchema: {
@@ -1617,7 +1617,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["ArchiveTilePayloadSchema"];
+            payload: Components["schemas"]["ArchiveTilePayloadSchema"];
         };
         /** @description `domain::command::AttachMemoPayload`. */
         AttachMemoPayloadSchema: {
@@ -1641,10 +1641,10 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["AttachMemoPayloadSchema"];
+            payload: Components["schemas"]["AttachMemoPayloadSchema"];
         };
         CalendarTermSchema: {
-            date_range?: null | components["schemas"]["DateRangeSchema"];
+            date_range?: null | Components["schemas"]["DateRangeSchema"];
             /**
              * Format: int32
              * @description Numeric `HolidayKind` registry value.
@@ -1656,8 +1656,8 @@ export interface components {
              *     Zero explicitly selects UTC.
              */
             offset_min?: number | null;
-            time_end?: null | components["schemas"]["TimeOfDaySchema"];
-            time_start?: null | components["schemas"]["TimeOfDaySchema"];
+            time_end?: null | Components["schemas"]["TimeOfDaySchema"];
+            time_start?: null | Components["schemas"]["TimeOfDaySchema"];
             /** Format: int32 */
             weekday_mask: number;
         };
@@ -1682,10 +1682,10 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["CancelSourceTilePayloadSchema"];
+            payload: Components["schemas"]["CancelSourceTilePayloadSchema"];
         };
         CandidateEffectSchema: {
-            change?: null | components["schemas"]["ChangeRuleSchema"];
+            change?: null | Components["schemas"]["ChangeRuleSchema"];
             /** Format: uuid */
             idempotency_key?: string | null;
             /**
@@ -1693,13 +1693,13 @@ export interface components {
              * @description Numeric `CandidateEffectKind` registry value.
              */
             kind: number;
-            proposal?: null | components["schemas"]["PlacementProposalDraftSchema"];
-            request?: null | components["schemas"]["RequestDraftSchema"];
+            proposal?: null | Components["schemas"]["PlacementProposalDraftSchema"];
+            request?: null | Components["schemas"]["RequestDraftSchema"];
         };
         /** @description Mirror of `handlers::paging::ListResponse<CandidatePlacement>`. */
         CandidateListResponse: {
             count: number;
-            items: components["schemas"]["CandidatePlacementSchema"][];
+            items: Components["schemas"]["CandidatePlacementSchema"][];
             next_cursor?: string | null;
         };
         /** @description Mirror of `handlers::read::CandidatePlacement`. */
@@ -1730,7 +1730,7 @@ export interface components {
         ChangeRuleSchema: {
             /** Format: uuid */
             id: string;
-            key: components["schemas"]["ChangeKeySchema"];
+            key: Components["schemas"]["ChangeKeySchema"];
             /**
              * Format: int32
              * @description Numeric `ChangeKind` registry value.
@@ -1743,9 +1743,9 @@ export interface components {
              * @description Numeric `ChangeSource` registry value.
              */
             source: number;
-            source_ref?: null | components["schemas"]["ChangeSourceRefSchema"];
-            target: components["schemas"]["TargetRefSchema"];
-            value?: null | components["schemas"]["ChangeValueSchema"];
+            source_ref?: null | Components["schemas"]["ChangeSourceRefSchema"];
+            target: Components["schemas"]["TargetRefSchema"];
+            value?: null | Components["schemas"]["ChangeValueSchema"];
         };
         /**
          * @description `domain::change_set::Activation` — `when` is a v1/04 Condition AST and
@@ -1801,12 +1801,12 @@ export interface components {
          *     `GET /v1/placements/{id}` / `/v1/timeline` after appending.
          */
         ChangeSetWriteSchema: {
-            activation: components["schemas"]["ChangeSetActivationSchema"];
-            changes: components["schemas"]["ChangeWriteSchema"][];
+            activation: Components["schemas"]["ChangeSetActivationSchema"];
+            changes: Components["schemas"]["ChangeWriteSchema"][];
             /** Format: date-time */
             created_at: string;
             /** @description `domain::common::Stamp`. */
-            created_by: components["schemas"]["StampSchema"];
+            created_by: Components["schemas"]["StampSchema"];
             /** Format: uuid */
             id: string;
             /**
@@ -1819,14 +1819,14 @@ export interface components {
             owner_id: string;
             /** Format: int32 */
             rank: number;
-            revoked?: null | components["schemas"]["ChangeSetRevokedSchema"];
+            revoked?: null | Components["schemas"]["ChangeSetRevokedSchema"];
             /**
              * Format: int32
              * @description Numeric `ChangeSource` registry value.
              */
             source: number;
-            source_ref?: null | components["schemas"]["ChangeSourceRefSchema"];
-            target: components["schemas"]["ChangeTargetWriteSchema"];
+            source_ref?: null | Components["schemas"]["ChangeSourceRefSchema"];
+            target: Components["schemas"]["ChangeTargetWriteSchema"];
         };
         ChangeSourceRefSchema: {
             /** Format: uuid */
@@ -1854,7 +1854,7 @@ export interface components {
             Execution: string;
         };
         ChangeValueSchema: {
-            Span: components["schemas"]["SpanSchema"];
+            Span: Components["schemas"]["SpanSchema"];
         } | {
             /** Format: date-time */
             Instant: string;
@@ -1865,13 +1865,13 @@ export interface components {
             Text: string;
         } | {
             /** Format: uuid */
-            Identifier: string;
+            Id: string;
         } | {
-            Inside: components["schemas"]["InsideSchema"];
+            Inside: Components["schemas"]["InsideSchema"];
         } | {
-            RangeInteger: components["schemas"]["RangeI64Schema"];
+            RangeInteger: Components["schemas"]["RangeI64Schema"];
         } | {
-            RangeInstant: components["schemas"]["RangeInstantSchema"];
+            RangeInstant: Components["schemas"]["RangeInstantSchema"];
         } | {
             Bool: boolean;
         } | {
@@ -1885,7 +1885,7 @@ export interface components {
         ChangeWriteSchema: {
             /** Format: uuid */
             id: string;
-            key: components["schemas"]["ChangeKeySchema"];
+            key: Components["schemas"]["ChangeKeySchema"];
             /**
              * Format: int32
              * @description Numeric `ChangeKind` registry value (0 SET / 1 CLEAR / 2 PUT /
@@ -1904,16 +1904,16 @@ export interface components {
              * @description Numeric `ChangeSource` registry value.
              */
             source: number;
-            source_ref?: null | components["schemas"]["ChangeSourceRefSchema"];
-            value?: null | components["schemas"]["ChangeValueSchema"];
+            source_ref?: null | Components["schemas"]["ChangeSourceRefSchema"];
+            value?: null | Components["schemas"]["ChangeValueSchema"];
         };
         ChooseBranchSchema: {
-            then: components["schemas"]["ScalarExpressionRefSchema"];
-            when: components["schemas"]["ConditionRefSchema"];
+            then: Components["schemas"]["ScalarExpressionRefSchema"];
+            when: Components["schemas"]["ConditionRefSchema"];
         };
         ChooseExprSchema: {
-            branches: components["schemas"]["ChooseBranchSchema"][];
-            default?: null | components["schemas"]["ScalarExpressionRefSchema"];
+            branches: Components["schemas"]["ChooseBranchSchema"][];
+            default?: null | Components["schemas"]["ScalarExpressionRefSchema"];
         };
         /** @description `domain::command::ClosePlacementPayload`. */
         ClosePlacementPayloadSchema: {
@@ -1936,7 +1936,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["ClosePlacementPayloadSchema"];
+            payload: Components["schemas"]["ClosePlacementPayloadSchema"];
         };
         CommandResponse: {
             /**
@@ -1944,11 +1944,11 @@ export interface components {
              * @description Commit-confirmed time (v1/14 §1-1 "Committed at").
              */
             accepted_at: string;
-            aggregate?: null | components["schemas"]["AggregateRefSchema"];
-            aggregate_meta?: null | components["schemas"]["AggregateMetaSchema"];
+            aggregate?: null | Components["schemas"]["AggregateRefSchema"];
+            aggregate_meta?: null | Components["schemas"]["AggregateMetaSchema"];
             /** Format: uuid */
             command_id: string;
-            pending: components["schemas"]["PendingWorkSchema"][];
+            pending: Components["schemas"]["PendingWorkSchema"][];
             /**
              * Format: date-time
              * @description Server receipt time (v1/14 §1-1 "Received at").
@@ -1967,24 +1967,24 @@ export interface components {
             proposal_key: string;
             /** Format: int32 */
             relation_kind: number;
-            span: components["schemas"]["SpanSchema"];
+            span: Components["schemas"]["SpanSchema"];
             /** Format: uuid */
             target_plan_id: string;
         };
         CompletionSchema: {
-            root: components["schemas"]["ConditionSchema"];
-            tasks: components["schemas"]["TaskDefinitionSchema"][];
-            time_requirements: components["schemas"]["TimeRequirementSchema"][];
+            root: Components["schemas"]["ConditionSchema"];
+            tasks: Components["schemas"]["TaskDefinitionSchema"][];
+            time_requirements: Components["schemas"]["TimeRequirementSchema"][];
         };
-        ConditionRefSchema: components["schemas"]["ConditionSchema"];
+        ConditionRefSchema: Components["schemas"]["ConditionSchema"];
         ConditionSchema: {
-            All: components["schemas"]["ConditionRefSchema"][];
+            All: Components["schemas"]["ConditionRefSchema"][];
         } | {
-            Any: components["schemas"]["ConditionRefSchema"][];
+            Any: Components["schemas"]["ConditionRefSchema"][];
         } | {
-            Not: components["schemas"]["ConditionRefSchema"];
+            Not: Components["schemas"]["ConditionRefSchema"];
         } | {
-            Term: components["schemas"]["TermSchema"];
+            Term: Components["schemas"]["TermSchema"];
         };
         /**
          * @description `POST /v1/endpoints` body (`handlers::endpoints::EndpointInput`).
@@ -1992,7 +1992,7 @@ export interface components {
          *     (v1/14 §9-10).
          */
         CreateEndpointRequest: {
-            capability: components["schemas"]["EndpointCapabilitySchema"];
+            capability: Components["schemas"]["EndpointCapabilitySchema"];
             /**
              * Format: int32
              * @description Numeric `EndpointChannel` registry value (0 PUSH / 1 WEB_PUSH /
@@ -2006,7 +2006,7 @@ export interface components {
          *     (`domain::command::CreatePlacementPayload`).
          */
         CreatePlacementPayloadSchema: {
-            baseline: components["schemas"]["PlacementBaselineSchema"];
+            baseline: Components["schemas"]["PlacementBaselineSchema"];
             /** Format: uuid */
             plan_id: string;
             /**
@@ -2015,7 +2015,7 @@ export interface components {
              *     2 FLOW / 3 IMPORT / 4 SOURCE).
              */
             source: number;
-            source_ref: components["schemas"]["PlacementSourceRefSchema"];
+            source_ref: Components["schemas"]["PlacementSourceRefSchema"];
             /** Format: uuid */
             tile_id: string;
         };
@@ -2038,7 +2038,7 @@ export interface components {
              * @description Optional WORKSPACE owner override; must be owned by the actor.
              */
             owner_id?: string | null;
-            payload: components["schemas"]["CreatePlacementPayloadSchema"];
+            payload: Components["schemas"]["CreatePlacementPayloadSchema"];
         };
         /**
          * @description `payload` of `CREATE_SESSION`
@@ -2069,18 +2069,18 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["CreateSessionPayloadSchema"];
+            payload: Components["schemas"]["CreateSessionPayloadSchema"];
         };
         CreateSourceTilePayloadSchema: {
-            flows: components["schemas"]["FlowDefinitionSchema"][];
-            horizon: components["schemas"]["SpanSchema"];
-            plan: components["schemas"]["SchedulePlanDefinitionSchema"];
+            flows: Components["schemas"]["FlowDefinitionSchema"][];
+            horizon: Components["schemas"]["SpanSchema"];
+            plan: Components["schemas"]["SchedulePlanDefinitionSchema"];
             /** @description `null` or omitted means "no relations"; an array is the authored set. */
-            relations?: components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
-            schedule: components["schemas"]["SourceScheduleDefinitionSchema"];
+            relations?: Components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
+            schedule: Components["schemas"]["SourceScheduleDefinitionSchema"];
             /** Format: uuid */
             source_client_local_id?: string | null;
-            tile: components["schemas"]["ScheduleTileDefinitionSchema"];
+            tile: Components["schemas"]["ScheduleTileDefinitionSchema"];
         };
         CreateSourceTileRequest: {
             /** Format: int64 */
@@ -2095,14 +2095,14 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["CreateSourceTilePayloadSchema"];
+            payload: Components["schemas"]["CreateSourceTilePayloadSchema"];
         };
         /**
          * @description `payload` of `CREATE_TILE` (`domain::command::CreateTilePayload`).
          *     `kind` is the numeric `TileKind` registry value (0 RECURRING /
          *     1 PLACEMENT / 2 EXECUTION / 3 SOURCE); `plan_role` is the numeric
          *     `PlanRole` value (0 EXECUTABLE / 1 LABEL).  `kind = 0` (RECURRING) is
-         *     rejected with 410 — recurring creation goes through `/v1/source-tiles`;
+         *     rejected with 410 — recurring creation goes through `/v1/sources`;
          *     `frame_rule` must be absent for every accepted kind.  Its `FrameRuleDef`
          *     JSON shape is owned by v1/04 (generator / active /
          *     placement_duration_ms / rank).
@@ -2115,7 +2115,7 @@ export interface components {
             icon?: string | null;
             /** Format: int32 */
             kind: number;
-            meta_min?: null | components["schemas"]["TileMetaMinSchema"];
+            meta_min?: null | Components["schemas"]["TileMetaMinSchema"];
             /** Format: int32 */
             plan_role: number;
             title: string;
@@ -2139,18 +2139,18 @@ export interface components {
              * @description Optional WORKSPACE owner override; must be owned by the actor.
              */
             owner_id?: string | null;
-            payload: components["schemas"]["CreateTilePayloadSchema"];
+            payload: Components["schemas"]["CreateTilePayloadSchema"];
         };
         /** @description `domain::CreateWindowPayload`. */
         CreateWindowPayloadSchema: {
-            bounds: components["schemas"]["SpanSchema"];
+            bounds: Components["schemas"]["SpanSchema"];
             /**
              * Format: int32
              * @description Numeric `WindowKind` registry value (0 Calendar / 1 LabelSpan /
              *     2 ParentSpan / 3 Gap).
              */
             kind: number;
-            rules: components["schemas"]["WindowRuleSchema"][];
+            rules: Components["schemas"]["WindowRuleSchema"][];
         };
         CreateWindowRequest: {
             /** Format: int64 */
@@ -2165,7 +2165,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["CreateWindowPayloadSchema"];
+            payload: Components["schemas"]["CreateWindowPayloadSchema"];
         };
         DateRangeSchema: {
             /** Format: date */
@@ -2174,16 +2174,16 @@ export interface components {
             start: string;
         };
         DecisionCandidateSchema: {
-            effects: components["schemas"]["CandidateEffectSchema"][];
+            effects: Components["schemas"]["CandidateEffectSchema"][];
             /** Format: uuid */
             id: string;
             /** Format: int32 */
             rank: number;
-            when: components["schemas"]["ConditionRefSchema"];
+            when: Components["schemas"]["ConditionRefSchema"];
         };
         DecisionDefSchema: {
-            candidates: components["schemas"]["DecisionCandidateSchema"][];
-            dialog: components["schemas"]["InteractionNodeSchema"];
+            candidates: Components["schemas"]["DecisionCandidateSchema"][];
+            dialog: Components["schemas"]["InteractionNodeSchema"];
             /** Format: uuid */
             id: string;
             /**
@@ -2191,8 +2191,8 @@ export interface components {
              * @description Numeric `DecisionObserve` registry value.
              */
             observe: number;
-            reuse: components["schemas"]["FeedbackReuseRuleSchema"][];
-            when?: null | components["schemas"]["ConditionRefSchema"];
+            reuse: Components["schemas"]["FeedbackReuseRuleSchema"][];
+            when?: null | Components["schemas"]["ConditionRefSchema"];
         };
         /**
          * @description Mirror of `handlers::notifications::DeliveryView` — the public
@@ -2228,7 +2228,7 @@ export interface components {
          */
         DeliveryListResponse: {
             count: number;
-            items: components["schemas"]["DeliveryListItemSchema"][];
+            items: Components["schemas"]["DeliveryListItemSchema"][];
             next_cursor?: string | null;
         };
         /** @description `domain::command::DetachPlacementPayload`. */
@@ -2252,7 +2252,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["DetachPlacementPayloadSchema"];
+            payload: Components["schemas"]["DetachPlacementPayloadSchema"];
         };
         /** @description Mirror of `domain::schedule_draft::DraftOperation`. */
         DraftOperationSchema: {
@@ -2269,7 +2269,7 @@ export interface components {
              * @description Numeric `DraftOrigin` registry value (0 = Direct / 1 = Assisted).
              */
             origin: number;
-            set_base?: null | components["schemas"]["SetBaseDraftSchema"];
+            set_base?: null | Components["schemas"]["SetBaseDraftSchema"];
             /**
              * Format: int32
              * @description Numeric `DraftOperationState` registry value
@@ -2286,7 +2286,7 @@ export interface components {
         /** @description Mirror of `handlers::paging::ListResponse<EndpointView>`. */
         EndpointListResponse: {
             count: number;
-            items: components["schemas"]["EndpointViewSchema"][];
+            items: Components["schemas"]["EndpointViewSchema"][];
             next_cursor?: string | null;
         };
         /**
@@ -2295,7 +2295,7 @@ export interface components {
          *     1 WEB_PUSH / 2 EMAIL); the token is never retrievable (v1/14 §9-10).
          */
         EndpointViewSchema: {
-            capability: components["schemas"]["EndpointCapabilitySchema"];
+            capability: Components["schemas"]["EndpointCapabilitySchema"];
             /** Format: int32 */
             channel: number;
             /** Format: date-time */
@@ -2343,7 +2343,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["EnqueueDeliveryPayloadSchema"];
+            payload: Components["schemas"]["EnqueueDeliveryPayloadSchema"];
         };
         /**
          * @description `GET /v1/executions/{id}/basis` body — the captured resolution basis
@@ -2392,7 +2392,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload?: null | components["schemas"]["EmptyPayloadSchema"];
+            payload?: null | Components["schemas"]["EmptyPayloadSchema"];
         };
         /** @description `domain::read::ExecutionView` — `GET /v1/executions/{id}` body. */
         ExecutionViewSchema: {
@@ -2461,30 +2461,30 @@ export interface components {
             /** Format: int64 */
             LessThan: number;
         } | {
-            InRange: components["schemas"]["RangeI64Schema"];
+            InRange: Components["schemas"]["RangeI64Schema"];
         } | "Exists" | "Missing";
         FactTermSchema: {
-            comparison: components["schemas"]["FactComparisonSchema"];
+            comparison: Components["schemas"]["FactComparisonSchema"];
             key: string;
         };
         FeedbackMappingSchema: {
             /** Format: uuid */
             id: string;
-            key: components["schemas"]["ChangeKeySchema"];
+            key: Components["schemas"]["ChangeKeySchema"];
             /**
              * Format: int32
              * @description Numeric `ChangeKind` registry value.
              */
             kind: number;
-            target: components["schemas"]["TargetRefSchema"];
-            value?: null | components["schemas"]["ChangeValueSchema"];
+            target: Components["schemas"]["TargetRefSchema"];
+            value?: null | Components["schemas"]["ChangeValueSchema"];
         };
         FeedbackReuseRuleSchema: {
-            apply: components["schemas"]["FeedbackMappingSchema"][];
+            apply: Components["schemas"]["FeedbackMappingSchema"][];
             /** Format: uuid */
             id: string;
-            source: components["schemas"]["FeedbackSelectorSchema"];
-            when: components["schemas"]["ConditionRefSchema"];
+            source: Components["schemas"]["FeedbackSelectorSchema"];
+            when: Components["schemas"]["ConditionRefSchema"];
         };
         FeedbackSelectorSchema: "All" | {
             /** Format: uuid */
@@ -2524,23 +2524,23 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["FinishExecutionPayloadSchema"];
+            payload: Components["schemas"]["FinishExecutionPayloadSchema"];
         };
         FlowDefinitionSchema: {
-            candidates: components["schemas"]["ScheduleFlowCandidateDefinitionSchema"][];
-            observes: components["schemas"]["ScheduleFlowSignalSchema"][];
-            when?: null | components["schemas"]["ConditionRefSchema"];
+            candidates: Components["schemas"]["ScheduleFlowCandidateDefinitionSchema"][];
+            observes: Components["schemas"]["ScheduleFlowSignalSchema"][];
+            when?: null | Components["schemas"]["ConditionRefSchema"];
         };
         GapAnchorsSchema: {
-            left: components["schemas"]["AnchorSelectorSchema"];
-            right: components["schemas"]["AnchorSelectorSchema"];
-            size?: null | components["schemas"]["RangeI64Schema"];
+            left: Components["schemas"]["AnchorSelectorSchema"];
+            right: Components["schemas"]["AnchorSelectorSchema"];
+            size?: null | Components["schemas"]["RangeI64Schema"];
         };
         GapTermSchema: {
-            left_anchor: components["schemas"]["AnchorSelectorSchema"];
-            right_anchor: components["schemas"]["AnchorSelectorSchema"];
-            scope: components["schemas"]["ScopeSchema"];
-            size?: null | components["schemas"]["RangeI64Schema"];
+            left_anchor: Components["schemas"]["AnchorSelectorSchema"];
+            right_anchor: Components["schemas"]["AnchorSelectorSchema"];
+            scope: Components["schemas"]["ScopeSchema"];
+            size?: null | Components["schemas"]["RangeI64Schema"];
         };
         /**
          * @description `domain::read::GeneratorView` — internally tagged on `kind`
@@ -2572,27 +2572,27 @@ export interface components {
              * @description Numeric `InputAcceptance` registry value.
              */
             acceptance: number;
-            current: components["schemas"]["ChangeValueSchema"][];
-            enabled?: null | components["schemas"]["ConditionRefSchema"];
+            current: Components["schemas"]["ChangeValueSchema"][];
+            enabled?: null | Components["schemas"]["ConditionRefSchema"];
             /** Format: uuid */
             id: string;
-            options: components["schemas"]["InteractionOptionSchema"][];
-            visible?: null | components["schemas"]["ConditionRefSchema"];
+            options: Components["schemas"]["InteractionOptionSchema"][];
+            visible?: null | Components["schemas"]["ConditionRefSchema"];
         };
-        InteractionNodeRefSchema: components["schemas"]["InteractionNodeSchema"];
+        InteractionNodeRefSchema: Components["schemas"]["InteractionNodeSchema"];
         InteractionNodeSchema: {
-            children: components["schemas"]["InteractionNodeRefSchema"][];
+            children: Components["schemas"]["InteractionNodeRefSchema"][];
             /** Format: uuid */
             id: string;
-            inputs: components["schemas"]["InteractionInputSchema"][];
-            view: components["schemas"]["InteractionViewSchema"];
-            visible?: null | components["schemas"]["ConditionRefSchema"];
+            inputs: Components["schemas"]["InteractionInputSchema"][];
+            view: Components["schemas"]["InteractionViewSchema"];
+            visible?: null | Components["schemas"]["ConditionRefSchema"];
         };
         InteractionOptionSchema: {
             /** Format: uuid */
             id: string;
             label: string;
-            value: components["schemas"]["ChangeValueSchema"];
+            value: Components["schemas"]["ChangeValueSchema"];
         };
         InteractionViewSchema: {
             body?: string | null;
@@ -2620,8 +2620,8 @@ export interface components {
             Recurring: string;
         };
         LifeTermSchema: {
-            state: components["schemas"]["LifeStateSchema"];
-            target: components["schemas"]["LifeTargetSchema"];
+            state: Components["schemas"]["LifeStateSchema"];
+            target: Components["schemas"]["LifeTargetSchema"];
         };
         MetricComparisonSchema: {
             /** Format: int64 */
@@ -2636,13 +2636,13 @@ export interface components {
             /** Format: int64 */
             LessThan: number;
         } | {
-            InRange: components["schemas"]["RangeI64Schema"];
+            InRange: Components["schemas"]["RangeI64Schema"];
         } | "Exists" | "Missing";
         MetricDefSchema: {
-            expression: components["schemas"]["ScalarExpressionSchema"];
+            expression: Components["schemas"]["ScalarExpressionSchema"];
             /** Format: uuid */
             id: string;
-            limit?: null | components["schemas"]["RangeI64Schema"];
+            limit?: null | Components["schemas"]["RangeI64Schema"];
             /**
              * Format: int32
              * @description Numeric `MetricOutput` registry value.
@@ -2650,7 +2650,7 @@ export interface components {
             output: number;
         };
         MetricTermSchema: {
-            comparison: components["schemas"]["MetricComparisonSchema"];
+            comparison: Components["schemas"]["MetricComparisonSchema"];
             /** Format: uuid */
             metric_id: string;
         };
@@ -2658,14 +2658,14 @@ export interface components {
             /** Format: date-time */
             At: string;
         } | {
-            Before: components["schemas"]["MomentTargetSchema"];
+            Before: Components["schemas"]["MomentTargetSchema"];
         } | {
-            After: components["schemas"]["MomentTargetSchema"];
+            After: Components["schemas"]["MomentTargetSchema"];
         } | {
             /** @description Exactly two targets on the serde wire. */
-            Between: components["schemas"]["MomentTargetSchema"][];
+            Between: Components["schemas"]["MomentTargetSchema"][];
         } | {
-            Within: components["schemas"]["RangeI64Schema"];
+            Within: Components["schemas"]["RangeI64Schema"];
         };
         MomentSchema: {
             /** Format: date-time */
@@ -2690,7 +2690,7 @@ export interface components {
             Frame: string;
         };
         MomentTermSchema: {
-            comparison: components["schemas"]["MomentComparisonSchema"];
+            comparison: Components["schemas"]["MomentComparisonSchema"];
             /** Format: int64 */
             offset: number;
             /**
@@ -2698,7 +2698,7 @@ export interface components {
              * @description Numeric `PointReference` registry value.
              */
             point: number;
-            target: components["schemas"]["MomentTargetSchema"];
+            target: Components["schemas"]["MomentTargetSchema"];
         };
         MonthlyRuleSchema: {
             /**
@@ -2732,12 +2732,12 @@ export interface components {
             id: string;
             /** Format: int32 */
             rank: number;
-            scope: components["schemas"]["ScopeSchema"];
-            target: components["schemas"]["ReferenceSchema"];
-            when?: null | components["schemas"]["ConditionRefSchema"];
+            scope: Components["schemas"]["ScopeSchema"];
+            target: Components["schemas"]["ReferenceSchema"];
+            when?: null | Components["schemas"]["ConditionRefSchema"];
         };
         NewPlanProposalDefinitionSchema: {
-            span: components["schemas"]["SpanSchema"];
+            span: Components["schemas"]["SpanSchema"];
         };
         OperateExprSchema: {
             /**
@@ -2745,7 +2745,7 @@ export interface components {
              * @description Numeric `OperateKind` registry value.
              */
             op: number;
-            operands: components["schemas"]["ScalarExpressionRefSchema"][];
+            operands: Components["schemas"]["ScalarExpressionRefSchema"][];
         };
         OutputSequenceStepSchema: {
             /** Format: int64 */
@@ -2842,7 +2842,7 @@ export interface components {
             work_item_id: string;
         };
         PickSchema: {
-            at?: null | components["schemas"]["MomentSchema"];
+            at?: null | Components["schemas"]["MomentSchema"];
             /**
              * Format: int32
              * @description Numeric `PickKind` registry value.
@@ -2850,8 +2850,8 @@ export interface components {
             kind: number;
         };
         PlacementBaselineSchema: {
-            inside?: null | components["schemas"]["InsideSchema"];
-            span: components["schemas"]["SpanSchema"];
+            inside?: null | Components["schemas"]["InsideSchema"];
+            span: Components["schemas"]["SpanSchema"];
         };
         /** @description Mirror of `handlers::read::PlacementListItem`. */
         PlacementListItem: {
@@ -2884,17 +2884,17 @@ export interface components {
         /** @description Mirror of `handlers::paging::ListResponse<PlacementListItem>`. */
         PlacementListResponse: {
             count: number;
-            items: components["schemas"]["PlacementListItem"][];
+            items: Components["schemas"]["PlacementListItem"][];
             next_cursor?: string | null;
         };
         PlacementProposalDraftSchema: {
-            baseline: components["schemas"]["PlacementBaselineSchema"];
+            baseline: Components["schemas"]["PlacementBaselineSchema"];
             /** Format: uuid */
             id: string;
-            inside?: null | components["schemas"]["InsideSchema"];
+            inside?: null | Components["schemas"]["InsideSchema"];
             /** Format: uuid */
             plan_id: string;
-            proposal_key?: null | components["schemas"]["ProposalKeySchema"];
+            proposal_key?: null | Components["schemas"]["ProposalKeySchema"];
             /** Format: uuid */
             tile_id: string;
         };
@@ -2969,28 +2969,28 @@ export interface components {
              * @description Numeric `RecordRequirement` registry value.
              */
             record?: number | null;
-            scope?: null | components["schemas"]["ScopeSchema"];
+            scope?: null | Components["schemas"]["ScopeSchema"];
             /** Format: int32 */
             score?: number | null;
-            span?: null | components["schemas"]["RangeI64Schema"];
+            span?: null | Components["schemas"]["RangeI64Schema"];
         };
         PlacementRuleSchema: {
-            effect: components["schemas"]["PlacementRuleEffectSchema"];
+            effect: Components["schemas"]["PlacementRuleEffectSchema"];
             /** Format: uuid */
             id: string;
             /** Format: int32 */
             rank: number;
-            when?: null | components["schemas"]["ConditionRefSchema"];
+            when?: null | Components["schemas"]["ConditionRefSchema"];
         };
         /** @description `domain::aggregate::PlacementSourceRef` — provenance of a Placement. */
         PlacementSourceRefSchema: {
-            created?: null | components["schemas"]["StampSchema"];
+            created?: null | Components["schemas"]["StampSchema"];
             external_id?: string | null;
             /** Format: uuid */
             flow?: string | null;
             /** Format: uuid */
             frame?: string | null;
-            proposal?: null | components["schemas"]["ProposalKeySchema"];
+            proposal?: null | Components["schemas"]["ProposalKeySchema"];
             /**
              * Format: uuid
              * @description `VersionRef` of the owning recurring / flow / frame.
@@ -3001,7 +3001,7 @@ export interface components {
         /** @description Mirror of `handlers::paging::ListResponse<PlacementTileRead>`. */
         PlacementTileListResponse: {
             count: number;
-            items: components["schemas"]["PlacementTileRead"][];
+            items: Components["schemas"]["PlacementTileRead"][];
             next_cursor?: string | null;
         };
         PlacementTileRead: {
@@ -3033,7 +3033,7 @@ export interface components {
          */
         PromptListResponse: {
             count: number;
-            items: components["schemas"]["PromptView"][];
+            items: Components["schemas"]["PromptView"][];
             next_cursor?: string | null;
         };
         PromptSubjectSchema: {
@@ -3058,7 +3058,7 @@ export interface components {
              */
             kind: number;
             note?: string | null;
-            subject?: null | components["schemas"]["PromptSubjectSchema"];
+            subject?: null | Components["schemas"]["PromptSubjectSchema"];
         };
         ProposalKeySchema: {
             /** Format: uuid */
@@ -3067,17 +3067,17 @@ export interface components {
             producer_id: string;
         };
         PublishScheduleDefinitionPayloadSchema: {
-            flows: components["schemas"]["FlowDefinitionSchema"][];
-            plan: components["schemas"]["SchedulePlanDefinitionSchema"];
+            flows: Components["schemas"]["FlowDefinitionSchema"][];
+            plan: Components["schemas"]["SchedulePlanDefinitionSchema"];
             recurrence?: unknown;
             reference_targets: unknown[];
             /** @description `null` or omitted means "no relations"; an array is the authored set. */
-            relations?: components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
+            relations?: Components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
             /** Format: uuid */
             source_client_local_id?: string | null;
-            source_horizon?: null | components["schemas"]["SpanSchema"];
-            source_schedule?: null | components["schemas"]["SourceScheduleDefinitionSchema"];
-            tile: components["schemas"]["ScheduleTileDefinitionSchema"];
+            source_horizon?: null | Components["schemas"]["SpanSchema"];
+            source_schedule?: null | Components["schemas"]["SourceScheduleDefinitionSchema"];
+            tile: Components["schemas"]["ScheduleTileDefinitionSchema"];
             windows: unknown[];
         };
         PublishScheduleDefinitionRequest: {
@@ -3095,7 +3095,7 @@ export interface components {
             occurred_at?: string | null;
             /** Format: uuid */
             owner_id?: string | null;
-            payload: components["schemas"]["PublishScheduleDefinitionPayloadSchema"];
+            payload: Components["schemas"]["PublishScheduleDefinitionPayloadSchema"];
         };
         RangeI64Schema: {
             /** Format: int64 */
@@ -3155,7 +3155,7 @@ export interface components {
          */
         RecurringInstanceListResponse: {
             count: number;
-            items: components["schemas"]["RecurringInstanceSchema"][];
+            items: Components["schemas"]["RecurringInstanceSchema"][];
             next_cursor?: string | null;
         };
         /**
@@ -3176,10 +3176,10 @@ export interface components {
         };
         /** @description `domain::read::RecurringModelView`. */
         RecurringModelViewSchema: {
-            exclusions: components["schemas"]["RecurringExclusionViewSchema"][];
-            generator: components["schemas"]["GeneratorViewSchema"];
-            selector?: null | components["schemas"]["RecurringSelectorViewSchema"];
-            window: components["schemas"]["RecurringWindowViewSchema"];
+            exclusions: Components["schemas"]["RecurringExclusionViewSchema"][];
+            generator: Components["schemas"]["GeneratorViewSchema"];
+            selector?: null | Components["schemas"]["RecurringSelectorViewSchema"];
+            window: Components["schemas"]["RecurringWindowViewSchema"];
         };
         /** @description `domain::read::SelectorView`. */
         RecurringSelectorViewSchema: {
@@ -3202,18 +3202,18 @@ export interface components {
         ReferenceDefSchema: {
             /** Format: uuid */
             id: string;
-            pick: components["schemas"]["PickSchema"];
+            pick: Components["schemas"]["PickSchema"];
             /**
              * Format: int32
              * @description Numeric `TargetSelector` registry value.
              */
             target: number;
-            when?: null | components["schemas"]["ConditionRefSchema"];
+            when?: null | Components["schemas"]["ConditionRefSchema"];
         };
         ReferenceSchema: {
             /** Format: uuid */
             id: string;
-            pick: components["schemas"]["PickSchema"];
+            pick: Components["schemas"]["PickSchema"];
             /**
              * Format: int32
              * @description Numeric `TargetSelector` registry value.
@@ -3221,7 +3221,7 @@ export interface components {
             target: number;
         };
         ReflowSourceTilePayloadSchema: {
-            range: components["schemas"]["SpanSchema"];
+            range: Components["schemas"]["SpanSchema"];
         };
         ReflowSourceTileRequest: {
             /**
@@ -3240,7 +3240,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["ReflowSourceTilePayloadSchema"];
+            payload: Components["schemas"]["ReflowSourceTilePayloadSchema"];
         };
         RelationDefinitionRead: {
             /** Format: date-time */
@@ -3249,7 +3249,7 @@ export interface components {
             client_local_id: string;
             /** Format: int32 */
             correlation_scope: number;
-            duration: components["schemas"]["RelationDurationExpressionRead"];
+            duration: Components["schemas"]["RelationDurationExpressionRead"];
             /** Format: int64 */
             eligible_through_revision: number;
             /** Format: uuid */
@@ -3258,15 +3258,15 @@ export interface components {
             kind: number;
             /** Format: int32 */
             lifecycle_filter: number;
-            ordering: components["schemas"]["SelectionOrderingSchema"];
+            ordering: Components["schemas"]["SelectionOrderingSchema"];
             /** Format: uuid */
             owner_id: string;
-            reference: components["schemas"]["RelationPointReferenceRead"];
+            reference: Components["schemas"]["RelationPointReferenceRead"];
             /** Format: int64 */
             revision: number;
             /** Format: uuid */
             source_id: string;
-            split_policy: components["schemas"]["RelationSplitPolicySchema"];
+            split_policy: Components["schemas"]["RelationSplitPolicySchema"];
             /** Format: int32 */
             summary_priority: number;
         };
@@ -3311,7 +3311,7 @@ export interface components {
              */
             relation: number;
             /** @description Serde textual `RelationWindowKind` variant. */
-            window_kind: components["schemas"]["RelationWindowKindSchema"];
+            window_kind: Components["schemas"]["RelationWindowKindSchema"];
         };
         /** @enum {string} */
         RelationWindowKindSchema: "Root" | "LabelSpan" | "ParentSpan" | "Gap";
@@ -3320,8 +3320,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             idempotency_key: string;
-            kind: components["schemas"]["RequestKindSchema"];
-            payload?: null | components["schemas"]["ChangeValueSchema"];
+            kind: Components["schemas"]["RequestKindSchema"];
+            payload?: null | Components["schemas"]["ChangeValueSchema"];
         };
         RequestKindSchema: {
             /** Format: uuid */
@@ -3351,7 +3351,7 @@ export interface components {
              */
             kind: number;
             note?: string | null;
-            subject?: null | components["schemas"]["PromptSubjectSchema"];
+            subject?: null | Components["schemas"]["PromptSubjectSchema"];
         };
         RequestPromptRequest: {
             /** Format: int64 */
@@ -3368,12 +3368,12 @@ export interface components {
             occurred_at?: string | null;
             /** Format: uuid */
             owner_id?: string | null;
-            payload: components["schemas"]["RequestPromptPayloadSchema"];
+            payload: Components["schemas"]["RequestPromptPayloadSchema"];
         };
         /** @enum {string} */
         RequirementStateSchema: "Met" | "Unmet" | "Any";
         RequirementTermSchema: {
-            state: components["schemas"]["RequirementStateSchema"];
+            state: Components["schemas"]["RequirementStateSchema"];
             /** Format: uuid */
             time_requirement: string;
         };
@@ -3400,7 +3400,7 @@ export interface components {
             occurred_at?: string | null;
             /** Format: uuid */
             owner_id?: string | null;
-            payload: components["schemas"]["ResolvePromptPayloadSchema"];
+            payload: Components["schemas"]["ResolvePromptPayloadSchema"];
         };
         /** @description One row of `GET /v1/runtime/paths`. */
         RuntimePathRowSchema: {
@@ -3414,62 +3414,62 @@ export interface components {
             id: string;
             path: string;
         };
-        ScalarExpressionRefSchema: components["schemas"]["ScalarExpressionSchema"];
+        ScalarExpressionRefSchema: Components["schemas"]["ScalarExpressionSchema"];
         ScalarExpressionSchema: {
             /** Format: int64 */
             Literal: number;
         } | {
-            Read: components["schemas"]["ReadTargetSchema"];
+            Read: Components["schemas"]["ReadTargetSchema"];
         } | {
-            Aggregate: components["schemas"]["AggregateExprSchema"];
+            Aggregate: Components["schemas"]["AggregateExprSchema"];
         } | {
-            Operate: components["schemas"]["OperateExprSchema"];
+            Operate: Components["schemas"]["OperateExprSchema"];
         } | {
-            Choose: components["schemas"]["ChooseExprSchema"];
+            Choose: Components["schemas"]["ChooseExprSchema"];
         };
         /** @description Mirror of `domain::schedule_draft::ScheduleDefinitionDraft`. */
         ScheduleDefinitionDraftSchema: {
-            base?: null | components["schemas"]["SetBaseDraftSchema"];
+            base?: null | Components["schemas"]["SetBaseDraftSchema"];
             /** Format: uuid */
             id: string;
-            operations: components["schemas"]["DraftOperationSchema"][];
+            operations: Components["schemas"]["DraftOperationSchema"][];
             /** Format: uuid */
             owner_id: string;
             /** Format: int64 */
             revision: number;
         };
         ScheduleFlowCandidateDefinitionSchema: {
-            outputs: components["schemas"]["ScheduleFlowOutputDefinitionSchema"][];
+            outputs: Components["schemas"]["ScheduleFlowOutputDefinitionSchema"][];
             /** Format: int32 */
             rank: number;
-            when: components["schemas"]["ConditionRefSchema"];
+            when: Components["schemas"]["ConditionRefSchema"];
         };
         ScheduleFlowOutputDefinitionSchema: {
-            ProposeNewPlanPlacement: components["schemas"]["NewPlanProposalDefinitionSchema"];
+            ProposeNewPlanPlacement: Components["schemas"]["NewPlanProposalDefinitionSchema"];
         } | {
             ProposeNewPlanPlacementSequence: {
-                proposal: components["schemas"]["NewPlanProposalDefinitionSchema"];
-                sequence_steps: components["schemas"]["OutputSequenceStepSchema"][];
+                proposal: Components["schemas"]["NewPlanProposalDefinitionSchema"];
+                sequence_steps: Components["schemas"]["OutputSequenceStepSchema"][];
             };
         } | {
             ProposeChangeWithCompanions: {
-                change: components["schemas"]["ChangeRuleSchema"];
+                change: Components["schemas"]["ChangeRuleSchema"];
                 /**
                  * Format: int32
                  * @description Optional for legacy clients; omitted values default to Placement (1).
                  */
                 change_layer?: number | null;
-                companions: components["schemas"]["CompanionProposalDefinitionSchema"][];
+                companions: Components["schemas"]["CompanionProposalDefinitionSchema"][];
             };
         };
         /** @enum {string} */
         ScheduleFlowSignalSchema: "PlacementCreated" | "PlacementUpdated" | "PlacementClosed" | "ExecutionStarted" | "ExecutionFinished" | "FactChanged" | "MetricChanged";
         SchedulePlanDefinitionSchema: {
-            completion: components["schemas"]["CompletionSchema"];
-            decisions: components["schemas"]["DecisionDefSchema"][];
-            metrics: components["schemas"]["MetricDefSchema"][];
-            planning: components["schemas"]["SchedulePlanningDefinitionSchema"];
-            references: components["schemas"]["ReferenceDefSchema"][];
+            completion: Components["schemas"]["CompletionSchema"];
+            decisions: Components["schemas"]["DecisionDefSchema"][];
+            metrics: Components["schemas"]["MetricDefSchema"][];
+            planning: Components["schemas"]["SchedulePlanningDefinitionSchema"];
+            references: Components["schemas"]["ReferenceDefSchema"][];
             /**
              * Format: int32
              * @description Numeric `PlanRole` registry value.
@@ -3477,8 +3477,8 @@ export interface components {
             role: number;
         };
         SchedulePlanningDefinitionSchema: {
-            nesting_rules: components["schemas"]["NestingRuleSchema"][];
-            placement_rules: components["schemas"]["PlacementRuleSchema"][];
+            nesting_rules: Components["schemas"]["NestingRuleSchema"][];
+            placement_rules: Components["schemas"]["PlacementRuleSchema"][];
         };
         /**
          * @description Mirror of `domain::read::ScheduleReferenceCatalogItemView` for
@@ -3503,7 +3503,7 @@ export interface components {
         /** @description Mirror of `handlers::paging::ListResponse<ScheduleReferenceCatalogItemView>`. */
         ScheduleReferenceCatalogListResponse: {
             count: number;
-            items: components["schemas"]["ScheduleReferenceCatalogItemSchema"][];
+            items: Components["schemas"]["ScheduleReferenceCatalogItemSchema"][];
             next_cursor?: string | null;
         };
         ScheduleTileDefinitionSchema: {
@@ -3514,7 +3514,7 @@ export interface components {
             title: string;
         };
         ScopeSchema: {
-            gap?: null | components["schemas"]["GapAnchorsSchema"];
+            gap?: null | Components["schemas"]["GapAnchorsSchema"];
             /**
              * Format: int32
              * @description Numeric `ScopeKind` registry value.
@@ -3555,7 +3555,7 @@ export interface components {
          */
         SessionListResponse: {
             count: number;
-            items: components["schemas"]["SessionListItemSchema"][];
+            items: Components["schemas"]["SessionListItemSchema"][];
             next_cursor?: string | null;
         };
         /** @description Mirror of `domain::schedule_draft::SetBaseDraft`. */
@@ -3606,7 +3606,7 @@ export interface components {
              * @description Optional WORKSPACE owner override; must be owned by the actor.
              */
             owner_id?: string | null;
-            payload: components["schemas"]["SetPlanPayloadSchema"];
+            payload: Components["schemas"]["SetPlanPayloadSchema"];
         };
         /**
          * @description `domain::command::SetTileLifecyclePayload`.  The same payload serves
@@ -3645,7 +3645,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["SetTileLifecyclePayloadSchema"];
+            payload: Components["schemas"]["SetTileLifecyclePayloadSchema"];
         };
         SourceGenerationSchema: {
             /** Format: date-time */
@@ -3668,7 +3668,7 @@ export interface components {
              * @description 0 = one-time, 1 = recurring, 2 = demand-driven, 3 = monthly.
              */
             kind: number;
-            monthly_rule?: null | components["schemas"]["MonthlyRuleSchema"];
+            monthly_rule?: null | Components["schemas"]["MonthlyRuleSchema"];
             /**
              * Format: int32
              * @description Explicit local calendar offset in minutes east of UTC (e.g. 540
@@ -3704,11 +3704,11 @@ export interface components {
         /** @description Mirror of `handlers::paging::ListResponse<SourceOccurrenceRead>`. */
         SourceOccurrenceListResponse: {
             count: number;
-            items: components["schemas"]["SourceOccurrenceRead"][];
+            items: Components["schemas"]["SourceOccurrenceRead"][];
             next_cursor?: string | null;
         };
         SourceOccurrenceRead: {
-            blocked?: null | components["schemas"]["SourceOccurrenceBlockedRead"];
+            blocked?: null | Components["schemas"]["SourceOccurrenceBlockedRead"];
             /** Format: date-time */
             nominal_at: string;
             /** Format: uuid */
@@ -3733,7 +3733,7 @@ export interface components {
             client_local_id: string;
             /** Format: int32 */
             correlation_scope: number;
-            duration_expression: components["schemas"]["SourceRelationDurationExpressionSchema"];
+            duration_expression: Components["schemas"]["SourceRelationDurationExpressionSchema"];
             /** Format: int64 */
             eligible_through_revision: number;
             /** Format: int32 */
@@ -3742,19 +3742,19 @@ export interface components {
             lifecycle_filter: number;
             /** Format: int64 */
             offset_ms: number;
-            ordering: components["schemas"]["SelectionOrderingSchema"];
+            ordering: Components["schemas"]["SelectionOrderingSchema"];
             /** Format: int32 */
             point: number;
             /** @description May reference the operation-local source or a same-owner existing source. */
-            referenced_source_ref: components["schemas"]["SourceRelationEndpointRefSchema"];
-            split_policy: components["schemas"]["RelationSplitPolicySchema"];
+            referenced_source_ref: Components["schemas"]["SourceRelationEndpointRefSchema"];
+            split_policy: Components["schemas"]["RelationSplitPolicySchema"];
             /**
              * @description Must be a local endpoint matching the source alias in this operation.
              *     Read-back (`definition.relations[]`, v1/14 §17-2) always emits
              *     `Existing`; clients rebuilding a PUT payload must rewrite the
              *     subject ref to `Local` bound to a fresh `source_client_local_id`.
              */
-            subject_source_ref: components["schemas"]["SourceRelationEndpointRefSchema"];
+            subject_source_ref: Components["schemas"]["SourceRelationEndpointRefSchema"];
             /** Format: int32 */
             summary_priority: number;
         };
@@ -3766,7 +3766,7 @@ export interface components {
         } | {
             /** @enum {string} */
             kind: "reference_span";
-            referenced_source_ref: components["schemas"]["SourceRelationEndpointRefSchema"];
+            referenced_source_ref: Components["schemas"]["SourceRelationEndpointRefSchema"];
         };
         SourceRelationEndpointRefSchema: {
             /** Format: uuid */
@@ -3780,8 +3780,8 @@ export interface components {
             source_tile_id: string;
         };
         SourceScheduleDefinitionSchema: {
-            active_condition?: null | components["schemas"]["ActiveConditionRefSchema"];
-            generation: components["schemas"]["SourceGenerationSchema"];
+            active_condition?: null | Components["schemas"]["ActiveConditionRefSchema"];
+            generation: Components["schemas"]["SourceGenerationSchema"];
             /** Format: int32 */
             priority: number;
             /** Format: int64 */
@@ -3792,8 +3792,8 @@ export interface components {
              *     persisted LABEL_SPAN / PARENT_SPAN window.
              */
             scope_window?: string | null;
-            split_policy: components["schemas"]["SplitPolicySchema"];
-            window: components["schemas"]["SourceWindowSchema"];
+            split_policy: Components["schemas"]["SplitPolicySchema"];
+            window: Components["schemas"]["SourceWindowSchema"];
         };
         /**
          * @description Mirror of `domain::SourceTileDefinition` (v1/14 §17): the
@@ -3803,19 +3803,19 @@ export interface components {
          *     `source_client_local_id` is always null on read-back.
          */
         SourceTileDefinitionSchema: {
-            flows: components["schemas"]["FlowDefinitionSchema"][];
-            plan: components["schemas"]["SchedulePlanDefinitionSchema"];
-            relations: components["schemas"]["SourceRelationDefinitionPayloadSchema"][];
+            flows: Components["schemas"]["FlowDefinitionSchema"][];
+            plan: Components["schemas"]["SchedulePlanDefinitionSchema"];
+            relations: Components["schemas"]["SourceRelationDefinitionPayloadSchema"][];
             /** Format: uuid */
             source_client_local_id?: string | null;
-            tile: components["schemas"]["ScheduleTileDefinitionSchema"];
+            tile: Components["schemas"]["ScheduleTileDefinitionSchema"];
         };
         SourceTileDetailRead: {
-            definition: components["schemas"]["SourceTileDefinitionSchema"];
-            occurrences: components["schemas"]["SourceOccurrenceListResponse"];
-            placements: components["schemas"]["PlacementTileListResponse"];
-            relations: components["schemas"]["RelationDefinitionRead"][];
-            source: components["schemas"]["SourceTileRead"];
+            definition: Components["schemas"]["SourceTileDefinitionSchema"];
+            occurrences: Components["schemas"]["SourceOccurrenceListResponse"];
+            placements: Components["schemas"]["PlacementTileListResponse"];
+            relations: Components["schemas"]["RelationDefinitionRead"][];
+            source: Components["schemas"]["SourceTileRead"];
         };
         /**
          * @description Mirror of `handlers::paging::ListResponse<SourceTileRead>`
@@ -3824,7 +3824,7 @@ export interface components {
          */
         SourceTileListResponse: {
             count: number;
-            items: components["schemas"]["SourceTileRead"][];
+            items: Components["schemas"]["SourceTileRead"][];
             next_cursor?: string | null;
         };
         SourceTileRead: {
@@ -3842,7 +3842,7 @@ export interface components {
             plan_role: number;
             /** Format: int64 */
             revision: number;
-            schedule: components["schemas"]["SourceScheduleDefinitionSchema"];
+            schedule: Components["schemas"]["SourceScheduleDefinitionSchema"];
             /**
              * Format: int32
              * @description Numeric SourceTile lifecycle state (0 ACTIVE .. 3 CANCELLED).
@@ -3942,11 +3942,11 @@ export interface components {
              * @description Optional WORKSPACE owner override; must be owned by the actor.
              */
             owner_id?: string | null;
-            payload: components["schemas"]["StartExecutionPayloadSchema"];
+            payload: Components["schemas"]["StartExecutionPayloadSchema"];
         };
         /** @description `domain::command::StartTilePayload`. */
         StartTilePayloadSchema: {
-            baseline: components["schemas"]["PlacementBaselineSchema"];
+            baseline: Components["schemas"]["PlacementBaselineSchema"];
             /**
              * Format: uuid
              * @description Plan to attach on start.  Required.
@@ -3957,7 +3957,7 @@ export interface components {
              * @description Numeric `PlacementSource` registry value.
              */
             source: number;
-            source_ref: components["schemas"]["PlacementSourceRefSchema"];
+            source_ref: Components["schemas"]["PlacementSourceRefSchema"];
             /**
              * Format: uuid
              * @description Must equal the `{id}` path parameter.
@@ -3977,7 +3977,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["StartTilePayloadSchema"];
+            payload: Components["schemas"]["StartTilePayloadSchema"];
         };
         /**
          * @description `POST /v1/prompts/startup-recovery` names the prompt in the body
@@ -4008,7 +4008,7 @@ export interface components {
             occurred_at?: string | null;
             /** Format: uuid */
             owner_id?: string | null;
-            payload: components["schemas"]["StartupRecoveryPayloadSchema"];
+            payload: Components["schemas"]["StartupRecoveryPayloadSchema"];
         };
         /**
          * @description Mirror of `domain::read::SyncChange` for `GET /v1/sync` (v1/14 §6-2
@@ -4046,7 +4046,7 @@ export interface components {
          *     when every event resolved to no sync entity.
          */
         SyncResponseSchema: {
-            changes: components["schemas"]["SyncChangeSchema"][];
+            changes: Components["schemas"]["SyncChangeSchema"][];
             next_cursor: string;
         };
         /**
@@ -4056,7 +4056,7 @@ export interface components {
          *     point; `next_cursor` is `null` on the last page.
          */
         SyncSnapshotResponseSchema: {
-            entities: components["schemas"]["SyncEntitySchema"][];
+            entities: Components["schemas"]["SyncEntitySchema"][];
             next_cursor?: string | null;
             snapshot_cursor: string;
         };
@@ -4075,12 +4075,12 @@ export interface components {
             title: string;
         };
         TaskDefinitionSchema: {
-            complete: components["schemas"]["ConditionRefSchema"];
-            content: components["schemas"]["TaskContentSchema"];
+            complete: Components["schemas"]["ConditionRefSchema"];
+            content: Components["schemas"]["TaskContentSchema"];
             /** Format: uuid */
             id: string;
-            order: components["schemas"]["TaskOrderRuleSchema"][];
-            show?: null | components["schemas"]["ConditionRefSchema"];
+            order: Components["schemas"]["TaskOrderRuleSchema"][];
+            show?: null | Components["schemas"]["ConditionRefSchema"];
         };
         TaskOrderRuleSchema: {
             /** Format: uuid */
@@ -4092,12 +4092,12 @@ export interface components {
             relation: number;
             /** Format: uuid */
             target_task_id: string;
-            when?: null | components["schemas"]["ConditionRefSchema"];
+            when?: null | Components["schemas"]["ConditionRefSchema"];
         };
         /** @enum {string} */
         TaskStateKindSchema: "Visible" | "Marked" | "Completed" | "NotCompleted";
         TaskTermSchema: {
-            state: components["schemas"]["TaskStateKindSchema"];
+            state: Components["schemas"]["TaskStateKindSchema"];
             /** Format: uuid */
             task_id: string;
         };
@@ -4117,31 +4117,31 @@ export interface components {
             release_at?: string | null;
         };
         TermSchema: {
-            Calendar: components["schemas"]["CalendarTermSchema"];
+            Calendar: Components["schemas"]["CalendarTermSchema"];
         } | {
-            Moment: components["schemas"]["MomentTermSchema"];
+            Moment: Components["schemas"]["MomentTermSchema"];
         } | {
-            Relation: components["schemas"]["RelationTermSchema"];
+            Relation: Components["schemas"]["RelationTermSchema"];
         } | {
-            Gap: components["schemas"]["GapTermSchema"];
+            Gap: Components["schemas"]["GapTermSchema"];
         } | {
-            Requirement: components["schemas"]["RequirementTermSchema"];
+            Requirement: Components["schemas"]["RequirementTermSchema"];
         } | {
-            Task: components["schemas"]["TaskTermSchema"];
+            Task: Components["schemas"]["TaskTermSchema"];
         } | {
-            Fact: components["schemas"]["FactTermSchema"];
+            Fact: Components["schemas"]["FactTermSchema"];
         } | {
-            Metric: components["schemas"]["MetricTermSchema"];
+            Metric: Components["schemas"]["MetricTermSchema"];
         } | {
-            Feedback: components["schemas"]["FeedbackTermSchema"];
+            Feedback: Components["schemas"]["FeedbackTermSchema"];
         } | {
-            Life: components["schemas"]["LifeTermSchema"];
+            Life: Components["schemas"]["LifeTermSchema"];
         };
         /** @description `domain::read::TileDetailView` — `GET /v1/tiles/{id}/detail` body. */
         TileDetailViewSchema: {
-            base: components["schemas"]["TileViewSchema"];
-            labels: components["schemas"]["AnnotationLabelViewSchema"][];
-            recurring?: null | components["schemas"]["RecurringModelViewSchema"];
+            base: Components["schemas"]["TileViewSchema"];
+            labels: Components["schemas"]["AnnotationLabelViewSchema"][];
+            recurring?: null | Components["schemas"]["RecurringModelViewSchema"];
             /** Format: date-time */
             resolved_at: string;
         };
@@ -4152,7 +4152,7 @@ export interface components {
          */
         TileListResponse: {
             count: number;
-            items: components["schemas"]["TileListView"][];
+            items: Components["schemas"]["TileListView"][];
             next_cursor?: string | null;
         };
         /** @description Rich tile-list view-model (mirror of `domain::read::TileListView`). */
@@ -4174,14 +4174,14 @@ export interface components {
             plan_id?: string | null;
             /** Format: date-time */
             projected_next_start_at?: string | null;
-            recurrence?: null | components["schemas"]["RecurrenceView"];
+            recurrence?: null | Components["schemas"]["RecurrenceView"];
             resume_note?: string | null;
-            source?: null | components["schemas"]["SourceTileSummary"];
+            source?: null | Components["schemas"]["SourceTileSummary"];
             /** Format: int32 */
             target_rest_min?: number | null;
             /** Format: int32 */
             target_work_min?: number | null;
-            temporal?: null | components["schemas"]["TemporalView"];
+            temporal?: null | Components["schemas"]["TemporalView"];
             title: string;
             /** Format: int64 */
             worked_minutes: number;
@@ -4249,9 +4249,9 @@ export interface components {
         TimeRequirementSchema: {
             /** Format: uuid */
             id: string;
-            observation: components["schemas"]["TimeObservationSchema"];
-            preferred?: null | components["schemas"]["RangeI64Schema"];
-            required: components["schemas"]["RangeI64Schema"];
+            observation: Components["schemas"]["TimeObservationSchema"];
+            preferred?: null | Components["schemas"]["RangeI64Schema"];
+            required: Components["schemas"]["RangeI64Schema"];
         };
         /**
          * @description Mirror of `domain::change_set::ChangeKey` inside a resolution
@@ -4291,14 +4291,14 @@ export interface components {
          *     conflict purposes.
          */
         TimelineItemSchema: {
-            content: components["schemas"]["TimelineContentSchema"];
-            inside?: null | components["schemas"]["TimelineInsideSchema"];
+            content: Components["schemas"]["TimelineContentSchema"];
+            inside?: null | Components["schemas"]["TimelineInsideSchema"];
             /** Format: uuid */
             occurrence_id?: string | null;
-            owner?: null | components["schemas"]["TimelineOwnerEmbedSchema"];
+            owner?: null | Components["schemas"]["TimelineOwnerEmbedSchema"];
             /** Format: uuid */
             placement_id: string;
-            resolution: components["schemas"]["TimelineResolutionSchema"];
+            resolution: Components["schemas"]["TimelineResolutionSchema"];
             /** Format: int64 */
             revision: number;
             /**
@@ -4306,10 +4306,10 @@ export interface components {
              * @description Numeric `PlanRole` constant (0 EXECUTABLE / 1 LABEL).
              */
             role: number;
-            source: components["schemas"]["TimelineSourceSchema"];
+            source: Components["schemas"]["TimelineSourceSchema"];
             /** Format: uuid */
             source_tile_id?: string | null;
-            span: components["schemas"]["TimelineSpanSchema"];
+            span: Components["schemas"]["TimelineSpanSchema"];
             /** Format: int32 */
             split_count?: number | null;
             /** Format: uuid */
@@ -4318,7 +4318,7 @@ export interface components {
             split_index?: number | null;
             /** Format: uuid */
             tile_id: string;
-            visual: components["schemas"]["TimelineVisualSchema"];
+            visual: Components["schemas"]["TimelineVisualSchema"];
         };
         /**
          * @description Mirror of `domain::read::TimelineOwnerEmbed` (v1/15 §4).  The wire
@@ -4326,8 +4326,8 @@ export interface components {
          *     identifier; clients must read `ref_`, not `ref`.
          */
         TimelineOwnerEmbedSchema: {
-            profile: components["schemas"]["TimelineOwnerProfileSchema"];
-            ref_: components["schemas"]["TimelineOwnerRefSchema"];
+            profile: Components["schemas"]["TimelineOwnerProfileSchema"];
+            ref_: Components["schemas"]["TimelineOwnerRefSchema"];
         };
         /** @description Mirror of `domain::read::OwnerProfileView`. */
         TimelineOwnerProfileSchema: {
@@ -4352,7 +4352,7 @@ export interface components {
             resolved_at: string;
             /** Format: int32 */
             state: number;
-            violations: components["schemas"]["TimelineViolationSchema"][];
+            violations: Components["schemas"]["TimelineViolationSchema"][];
         };
         /**
          * @description Mirror of `domain::read::PlacementSourceView`.  `kind` is the numeric
@@ -4375,7 +4375,7 @@ export interface components {
         TimelineViolationSchema: {
             /** Format: uuid */
             id: string;
-            key?: null | components["schemas"]["TimelineChangeKeySchema"];
+            key?: null | Components["schemas"]["TimelineChangeKeySchema"];
             /**
              * Format: int32
              * @description Numeric `ViolationKind` constant.
@@ -4413,19 +4413,19 @@ export interface components {
             required_duration_ms: number;
         };
         UpdateSourceTilePayloadSchema: {
-            flows: components["schemas"]["FlowDefinitionSchema"][];
-            horizon: components["schemas"]["SpanSchema"];
-            plan: components["schemas"]["SchedulePlanDefinitionSchema"];
+            flows: Components["schemas"]["FlowDefinitionSchema"][];
+            horizon: Components["schemas"]["SpanSchema"];
+            plan: Components["schemas"]["SchedulePlanDefinitionSchema"];
             /**
              * @description Absent or `null` keeps the relation set authored at the current
              *     revision; `[]` clears it explicitly; a non-empty array replaces it
              *     (v1/14 §17-7).
              */
-            relations?: components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
-            schedule: components["schemas"]["SourceScheduleDefinitionSchema"];
+            relations?: Components["schemas"]["SourceRelationDefinitionPayloadSchema"][] | null;
+            schedule: Components["schemas"]["SourceScheduleDefinitionSchema"];
             /** Format: uuid */
             source_client_local_id?: string | null;
-            tile: components["schemas"]["ScheduleTileDefinitionSchema"];
+            tile: Components["schemas"]["ScheduleTileDefinitionSchema"];
         };
         UpdateSourceTileRequest: {
             /** Format: int64 */
@@ -4440,7 +4440,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["UpdateSourceTilePayloadSchema"];
+            payload: Components["schemas"]["UpdateSourceTilePayloadSchema"];
         };
         /**
          * @description `domain::command::UpdateTilePayload` — three-state optional fields:
@@ -4471,7 +4471,7 @@ export interface components {
             observed_at?: string | null;
             /** Format: date-time */
             occurred_at?: string | null;
-            payload: components["schemas"]["UpdateTilePayloadSchema"];
+            payload: Components["schemas"]["UpdateTilePayloadSchema"];
         };
         /** @description `GET /v1/windows/{id}` and `GET /v1/windows` element shape. */
         WindowReadSchema: {
@@ -4491,7 +4491,7 @@ export interface components {
             kind: number;
             /** Format: uuid */
             owner_id: string;
-            rules: components["schemas"]["WindowRuleReadSchema"][];
+            rules: Components["schemas"]["WindowRuleReadSchema"][];
         };
         /** @description One `v1_window_rule` row as emitted by the Window read handlers. */
         WindowRuleReadSchema: {
@@ -4532,12 +4532,12 @@ export interface components {
          *     values per v1/10 §2.
          */
         WindowRuleSchema: {
-            date_range?: null | components["schemas"]["DateRangeSchema"];
+            date_range?: null | Components["schemas"]["DateRangeSchema"];
             /** Format: uuid */
             gap_left_condition_id?: string | null;
             /** Format: uuid */
             gap_right_condition_id?: string | null;
-            gap_size?: null | components["schemas"]["RangeI64Schema"];
+            gap_size?: null | Components["schemas"]["RangeI64Schema"];
             /**
              * Format: int32
              * @description Numeric `HolidayKind` registry value.
@@ -4566,7 +4566,7 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export interface operations {
+export interface Operations {
     list_access_grants: {
         parameters: {
             query?: {
@@ -4589,7 +4589,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccessGrantListResponse"];
+                    "application/json": Components["schemas"]["AccessGrantListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4630,7 +4630,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccessGrantListResponse"];
+                    "application/json": Components["schemas"]["AccessGrantListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4674,7 +4674,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccessAuditListResponse"];
+                    "application/json": Components["schemas"]["AccessAuditListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4724,7 +4724,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AccessNotificationListResponse"];
+                    "application/json": Components["schemas"]["AccessNotificationListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4765,7 +4765,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiTokenListResponse"];
+                    "application/json": Components["schemas"]["ApiTokenListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4801,7 +4801,7 @@ export interface operations {
         /** @description CreateApiTokenRequest */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ApiTokenCreateRequestSchema"];
+                "application/json": Components["schemas"]["ApiTokenCreateRequestSchema"];
             };
         };
         responses: {
@@ -4811,7 +4811,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiTokenCreatedSchema"];
+                    "application/json": Components["schemas"]["ApiTokenCreatedSchema"];
                 };
             };
             /** @description Validation error (missing expires_at, invalid scopes) */
@@ -4877,7 +4877,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CandidateListResponse"];
+                    "application/json": Components["schemas"]["CandidateListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4914,7 +4914,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChangeSetViewSchema"];
+                    "application/json": Components["schemas"]["ChangeSetViewSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -4992,7 +4992,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EndpointListResponse"];
+                    "application/json": Components["schemas"]["EndpointListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5028,7 +5028,7 @@ export interface operations {
         /** @description EndpointInput */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateEndpointRequest"];
+                "application/json": Components["schemas"]["CreateEndpointRequest"];
             };
         };
         responses: {
@@ -5038,7 +5038,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["EndpointViewSchema"];
+                    "application/json": Components["schemas"]["EndpointViewSchema"];
                 };
             };
             /** @description Validation error */
@@ -5091,7 +5091,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeliveryListResponse"];
+                    "application/json": Components["schemas"]["DeliveryListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5135,7 +5135,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExecutionViewSchema"];
+                    "application/json": Components["schemas"]["ExecutionViewSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5172,7 +5172,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ExecutionBasisSchema"];
+                    "application/json": Components["schemas"]["ExecutionBasisSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5203,7 +5203,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["FinishExecutionRequest"];
+                "application/json": Components["schemas"]["FinishExecutionRequest"];
             };
         };
         responses: {
@@ -5213,7 +5213,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5244,7 +5244,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ExecutionLifecycleRequest"];
+                "application/json": Components["schemas"]["ExecutionLifecycleRequest"];
             };
         };
         responses: {
@@ -5254,7 +5254,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5292,7 +5292,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ExecutionLifecycleRequest"];
+                "application/json": Components["schemas"]["ExecutionLifecycleRequest"];
             };
         };
         responses: {
@@ -5302,7 +5302,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5352,7 +5352,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LabelListResponse"];
+                    "application/json": Components["schemas"]["LabelListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5391,7 +5391,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OwnerDeleteResponseSchema"];
+                    "application/json": Components["schemas"]["OwnerDeleteResponseSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5469,7 +5469,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OwnerProfileReadResponse"];
+                    "application/json": Components["schemas"]["OwnerProfileReadResponse"];
                 };
             };
             /** @description Owner not found */
@@ -5506,7 +5506,7 @@ export interface operations {
         /** @description Partial profile update */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PatchOwnerProfileRequest"];
+                "application/json": Components["schemas"]["PatchOwnerProfileRequest"];
             };
         };
         responses: {
@@ -5516,7 +5516,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["OwnerProfileWriteResponse"];
+                    "application/json": Components["schemas"]["OwnerProfileWriteResponse"];
                 };
             };
             /** @description Missing or malformed Idempotency-Key */
@@ -5576,7 +5576,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlacementListResponse"];
+                    "application/json": Components["schemas"]["PlacementListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5605,7 +5605,7 @@ export interface operations {
         /** @description OwnerCommandRequest<CreatePlacementPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreatePlacementRequest"];
+                "application/json": Components["schemas"]["CreatePlacementRequest"];
             };
         };
         responses: {
@@ -5615,7 +5615,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -5666,7 +5666,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlacementReadSchema"];
+                    "application/json": Components["schemas"]["PlacementReadSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5698,7 +5698,7 @@ export interface operations {
         /** @description OwnerCommandRequest<AppendChangesPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AppendChangesRequest"];
+                "application/json": Components["schemas"]["AppendChangesRequest"];
             };
         };
         responses: {
@@ -5708,7 +5708,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -5754,7 +5754,7 @@ export interface operations {
         /** @description CommandRequest<ClosePlacementPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ClosePlacementRequest"];
+                "application/json": Components["schemas"]["ClosePlacementRequest"];
             };
         };
         responses: {
@@ -5764,7 +5764,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -5810,7 +5810,7 @@ export interface operations {
         /** @description CommandRequest<DetachPlacementPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DetachPlacementRequest"];
+                "application/json": Components["schemas"]["DetachPlacementRequest"];
             };
         };
         responses: {
@@ -5820,7 +5820,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -5865,7 +5865,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartExecutionRequest"];
+                "application/json": Components["schemas"]["StartExecutionRequest"];
             };
         };
         responses: {
@@ -5875,7 +5875,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Path id and payload id do not match */
@@ -5910,7 +5910,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RequestPromptRequest"];
+                "application/json": Components["schemas"]["RequestPromptRequest"];
             };
         };
         responses: {
@@ -5920,7 +5920,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (unknown kind, subject mismatch) */
@@ -5961,7 +5961,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PromptListResponse"];
+                    "application/json": Components["schemas"]["PromptListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -5989,7 +5989,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartupRecoveryRequest"];
+                "application/json": Components["schemas"]["StartupRecoveryRequest"];
             };
         };
         responses: {
@@ -5999,7 +5999,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6037,7 +6037,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ResolvePromptRequest"];
+                "application/json": Components["schemas"]["ResolvePromptRequest"];
             };
         };
         responses: {
@@ -6047,7 +6047,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6098,7 +6098,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RecurringInstanceListResponse"];
+                    "application/json": Components["schemas"]["RecurringInstanceListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6139,7 +6139,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RuntimePathRowSchema"][];
+                    "application/json": Components["schemas"]["RuntimePathRowSchema"][];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6161,7 +6161,7 @@ export interface operations {
         /** @description Path entry to upsert */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RuntimePathUpsertSchema"];
+                "application/json": Components["schemas"]["RuntimePathUpsertSchema"];
             };
         };
         responses: {
@@ -6190,7 +6190,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PublishScheduleDefinitionRequest"];
+                "application/json": Components["schemas"]["PublishScheduleDefinitionRequest"];
             };
         };
         responses: {
@@ -6200,7 +6200,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -6234,7 +6234,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleDefinitionDraftSchema"];
+                    "application/json": Components["schemas"]["ScheduleDefinitionDraftSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6264,7 +6264,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleDefinitionDraftSchema"];
+                    "application/json": Components["schemas"]["ScheduleDefinitionDraftSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6296,7 +6296,7 @@ export interface operations {
         /** @description AppendDraftOperationRequest */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AppendDraftOperationRequestSchema"];
+                "application/json": Components["schemas"]["AppendDraftOperationRequestSchema"];
             };
         };
         responses: {
@@ -6306,7 +6306,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleDefinitionDraftSchema"];
+                    "application/json": Components["schemas"]["ScheduleDefinitionDraftSchema"];
                 };
             };
             /** @description Validation error */
@@ -6363,7 +6363,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ScheduleReferenceCatalogListResponse"];
+                    "application/json": Components["schemas"]["ScheduleReferenceCatalogListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6411,7 +6411,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessionListResponse"];
+                    "application/json": Components["schemas"]["SessionListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6440,7 +6440,7 @@ export interface operations {
         /** @description CommandRequest<CreateSessionPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateSessionRequest"];
+                "application/json": Components["schemas"]["CreateSessionRequest"];
             };
         };
         responses: {
@@ -6450,7 +6450,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -6503,7 +6503,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeliveryListResponse"];
+                    "application/json": Components["schemas"]["DeliveryListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6542,7 +6542,7 @@ export interface operations {
         /** @description CommandRequest<EnqueueDeliveryPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["EnqueueDeliveryRequest"];
+                "application/json": Components["schemas"]["EnqueueDeliveryRequest"];
             };
         };
         responses: {
@@ -6552,7 +6552,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -6607,7 +6607,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceTileListResponse"];
+                    "application/json": Components["schemas"]["SourceTileListResponse"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -6636,7 +6636,7 @@ export interface operations {
         /** @description SourceTile command envelope */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateSourceTileRequest"];
+                "application/json": Components["schemas"]["CreateSourceTileRequest"];
             };
         };
         responses: {
@@ -6646,7 +6646,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -6694,7 +6694,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SourceTileDetailRead"];
+                    "application/json": Components["schemas"]["SourceTileDetailRead"];
                 };
             };
             /** @description Not found or not accessible */
@@ -6726,7 +6726,7 @@ export interface operations {
         /** @description SourceTile update command envelope */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateSourceTileRequest"];
+                "application/json": Components["schemas"]["UpdateSourceTileRequest"];
             };
         };
         responses: {
@@ -6736,7 +6736,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -6768,7 +6768,7 @@ export interface operations {
         /** @description SourceTile cancel command envelope */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CancelSourceTileRequest"];
+                "application/json": Components["schemas"]["CancelSourceTileRequest"];
             };
         };
         responses: {
@@ -6778,7 +6778,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (e.g. invalid reason) */
@@ -6876,7 +6876,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PlacementTileListResponse"];
+                    "application/json": Components["schemas"]["PlacementTileListResponse"];
                 };
             };
             /** @description Not found or not accessible */
@@ -6908,7 +6908,7 @@ export interface operations {
         /** @description SourceTile reflow command envelope */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReflowSourceTileRequest"];
+                "application/json": Components["schemas"]["ReflowSourceTileRequest"];
             };
         };
         responses: {
@@ -6918,7 +6918,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Not found or not accessible */
@@ -6950,7 +6950,7 @@ export interface operations {
         /** @description SourceTile reflow command envelope */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReflowSourceTileRequest"];
+                "application/json": Components["schemas"]["ReflowSourceTileRequest"];
             };
         };
         responses: {
@@ -6960,7 +6960,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Not found or not accessible */
@@ -7006,7 +7006,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SyncResponseSchema"];
+                    "application/json": Components["schemas"]["SyncResponseSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -7029,7 +7029,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiErrorSchema"];
+                    "application/json": Components["schemas"]["ApiErrorSchema"];
                 };
             };
             /** @description Invalid cursor or limit */
@@ -7067,7 +7067,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SyncSnapshotResponseSchema"];
+                    "application/json": Components["schemas"]["SyncSnapshotResponseSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -7139,7 +7139,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiErrorSchema"];
+                    "application/json": Components["schemas"]["ApiErrorSchema"];
                 };
             };
         };
@@ -7206,7 +7206,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TileListResponse"];
+                    "application/json": Components["schemas"]["TileListResponse"];
                 };
             };
             /** @description Unauthenticated */
@@ -7242,7 +7242,7 @@ export interface operations {
         /** @description OwnerCommandRequest<CreateTilePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateTileRequest"];
+                "application/json": Components["schemas"]["CreateTileRequest"];
             };
         };
         responses: {
@@ -7252,7 +7252,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -7276,7 +7276,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description kind=RECURRING rejected; use /v1/source-tiles */
+            /** @description kind=RECURRING rejected; use /v1/sources */
             410: {
                 headers: {
                     [name: string]: unknown;
@@ -7303,7 +7303,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TileViewSchema"];
+                    "application/json": Components["schemas"]["TileViewSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -7335,7 +7335,7 @@ export interface operations {
         /** @description CommandRequest<ArchiveTilePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ArchiveTileRequest"];
+                "application/json": Components["schemas"]["ArchiveTileRequest"];
             };
         };
         responses: {
@@ -7345,7 +7345,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -7401,7 +7401,7 @@ export interface operations {
         /** @description PatchTileBody */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["PatchTileRequest"];
+                "application/json": Components["schemas"]["PatchTileRequest"];
             };
         };
         responses: {
@@ -7411,7 +7411,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PatchTileResponseSchema"];
+                    "application/json": Components["schemas"]["PatchTileResponseSchema"];
                 };
             };
             /** @description Validation error */
@@ -7464,7 +7464,7 @@ export interface operations {
         /** @description CommandRequest<SetTileLifecyclePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetTileLifecycleRequest"];
+                "application/json": Components["schemas"]["SetTileLifecycleRequest"];
             };
         };
         responses: {
@@ -7474,7 +7474,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -7520,7 +7520,7 @@ export interface operations {
         /** @description CommandRequest<SetTileLifecyclePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetTileLifecycleRequest"];
+                "application/json": Components["schemas"]["SetTileLifecycleRequest"];
             };
         };
         responses: {
@@ -7530,7 +7530,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -7581,7 +7581,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TileDetailViewSchema"];
+                    "application/json": Components["schemas"]["TileDetailViewSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -7613,7 +7613,7 @@ export interface operations {
         /** @description CommandRequest<SetTileLifecyclePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetTileLifecycleRequest"];
+                "application/json": Components["schemas"]["SetTileLifecycleRequest"];
             };
         };
         responses: {
@@ -7623,7 +7623,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -7669,7 +7669,7 @@ export interface operations {
         /** @description CommandRequest<AttachMemoPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AttachMemoRequest"];
+                "application/json": Components["schemas"]["AttachMemoRequest"];
             };
         };
         responses: {
@@ -7679,7 +7679,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -7725,7 +7725,7 @@ export interface operations {
         /** @description OwnerCommandRequest<SetPlanPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SetPlanRequest"];
+                "application/json": Components["schemas"]["SetPlanRequest"];
             };
         };
         responses: {
@@ -7735,7 +7735,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -7781,7 +7781,7 @@ export interface operations {
         /** @description CommandRequest<StartTilePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["StartTileRequest"];
+                "application/json": Components["schemas"]["StartTileRequest"];
             };
         };
         responses: {
@@ -7791,7 +7791,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -7837,7 +7837,7 @@ export interface operations {
         /** @description CommandRequest<UpdateTilePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateTileRequest"];
+                "application/json": Components["schemas"]["UpdateTileRequest"];
             };
         };
         responses: {
@@ -7847,7 +7847,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error (incl. path/payload id mismatch) */
@@ -7924,7 +7924,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TimelineItemSchema"][];
+                    "application/json": Components["schemas"]["TimelineItemSchema"][];
                 };
             };
             /** @description Malformed or missing query parameter, `start` not before `end`, or window over 31 days */
@@ -7968,7 +7968,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WindowReadSchema"][];
+                    "application/json": Components["schemas"]["WindowReadSchema"][];
                 };
             };
             /** @description kind filter matched no values */
@@ -7997,7 +7997,7 @@ export interface operations {
         /** @description CommandRequest<CreateWindowPayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateWindowRequest"];
+                "application/json": Components["schemas"]["CreateWindowRequest"];
             };
         };
         responses: {
@@ -8007,7 +8007,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error */
@@ -8051,7 +8051,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WindowReadSchema"];
+                    "application/json": Components["schemas"]["WindowReadSchema"];
                 };
             };
             /** @description Missing or invalid auth */
@@ -8083,7 +8083,7 @@ export interface operations {
         /** @description CommandRequest<AddWindowRulePayload> */
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AddWindowRuleRequest"];
+                "application/json": Components["schemas"]["AddWindowRuleRequest"];
             };
         };
         responses: {
@@ -8093,7 +8093,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CommandResponse"];
+                    "application/json": Components["schemas"]["CommandResponse"];
                 };
             };
             /** @description Validation error or path/payload id mismatch */

@@ -15,7 +15,7 @@ import {
   getRead,
   sendCommand,
 } from "./endpoints";
-import type { components } from "./openapi-generated";
+import type { Components } from "./openapi-generated";
 
 export interface UtcSpan {
   start: string;
@@ -508,7 +508,7 @@ export type SourceTileUpdatePayload = Schemas["UpdateSourceTilePayloadSchema"];
 // traverse every page before resolving.
 // ---------------------------------------------------------------
 
-type Schemas = components["schemas"];
+type Schemas = Components["schemas"];
 
 /** Wire shape of `SourceTileRead` (GET /v1/source-tiles items). */
 export type SourceTileRead = Schemas["SourceTileRead"];

@@ -127,7 +127,7 @@ describe("buildSourceTileUpdatePayload", () => {
   const sourceTileId = "019f7655-35b5-7a98-9480-003855af3100";
   const peerSourceId = "019f7655-35b5-7a98-9480-003855af3200";
 
-  const editDefinition: import("./openapi-generated").components["schemas"]["SourceTileDefinitionSchema"] = {
+  const editDefinition: import("./openapi-generated").Components["schemas"]["SourceTileDefinitionSchema"] = {
     source_client_local_id: null,
     tile: {
       title: "Breakfast",
