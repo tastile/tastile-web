@@ -1,0 +1,22 @@
+{
+  "maxImageBytes": 524288,
+  "maxVideoBytes": 5242880,
+  "exceptions": [
+    {
+      "path": "public/icon-192.png",
+      "reason": "PWA manifest icon contract: web app manifest requires a 192x192 PNG icon at a stable public URL (src/app/manifest or public/manifest linkage)."
+    },
+    {
+      "path": "public/icon-512.png",
+      "reason": "PWA manifest icon contract: web app manifest requires a 512x512 PNG icon at a stable public URL."
+    },
+    {
+      "path": "src/app/apple-icon.png",
+      "reason": "Next.js App Router file convention: src/app/apple-icon.png is the framework-mandated name/location for the Apple touch icon; renaming breaks metadata generation."
+    },
+    {
+      "prefix": "public/assets/product/",
+      "reason": "Web-public assets served verbatim at fixed URLs; tastile-og.png is the OGP image contract referenced from src/app/layout.tsx and tastile-explanation-readme.png is generated from the SVG source by scripts/renderPublicAssets (docs/design/backend-concept-2026-12/src/renderPublicAssets.mjs). Format conversion would break published URL contracts."
+    }
+  ]
+}
