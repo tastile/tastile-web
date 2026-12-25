@@ -142,7 +142,7 @@ CoreだけがEffectiveを導出し、clientは画面用に再計算しない。r
 ## 6. 再現方法
 
 ```bash
-bun docs/design/backend-concept-2026-12/src/render-backend-visuals.mjs
+bun docs/design/backend-concept-2026-12/src/renderBackendVisuals.mjs
 ```
 
-SVGとPNGを `out/` へ生成する。編集可能な正本は `src/render-backend-visuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。ローカルのPlaywright Chromiumパスがある場合はそれを使い、ない場合はPlaywrightが解決するbrowserを使う。
+SVGとPNGを `out/` へ生成する。編集可能な正本は `src/renderBackendVisuals.mjs` であり、生成SVG/PNGはレビュー用の描画結果としてgit管理する。ローカルのPlaywright Chromiumパスがある場合はそれを使い、ない場合はPlaywrightが解決するbrowserを使う。

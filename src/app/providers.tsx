@@ -1,7 +1,7 @@
 "use client";
 
-import { cssVariablesResolver } from "@/lib/theme/css-variables-resolver";
-import { mantineTheme } from "@/lib/theme/mantine-theme";
+import { cssVariablesResolver } from "@/lib/theme/cssVariablesResolver";
+import { mantineTheme } from "@/lib/theme/mantine";
 import { ThemeClassSyncer } from "@/shared/ui/ThemeClassSyncer";
 import { MantineProvider } from "@mantine/core";
 import { DatesProvider } from "@mantine/dates";

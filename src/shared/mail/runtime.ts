@@ -1,9 +1,9 @@
 import { Pool } from "pg";
 
-import { resolveAuthDatabaseUrl } from "@/shared/auth/better-auth/database-url";
+import { resolveAuthDatabaseUrl } from "@/shared/auth/provider/database-url";
 import { resolveMailConfig } from "./config";
 import { FailingMailProvider, NoopMailProvider } from "./providers";
-import { PgMailQuotaStore } from "./pg-quota-store";
+import { PgMailQuotaStore } from "./pgQuotaStore";
 import type { MailQuotaStore } from "./quota";
 import { ResendProvider } from "./resend";
 import { MailService } from "./service";

@@ -13,7 +13,19 @@ run = "bunx skills add rebuildup/aude-skills --list"
 description = "Restore project-local Agent Skills from skills-lock.json (all upstream sources)"
 # skills-lock.json spans multiple upstream sources (aude-skills,
 # writing-skills); a single-source `skills add` cannot restore them all.
-run = "bunx skills experimental_install --agent claude-code --agent codex -y"
+run = "bunx skills install --frozen-lockfile -a claude-code -a codex"
+
+[tasks."validate:fast"]
+description = "Fast quality gate (bun run check)"
+run = "bun run check"
+
+[tasks."validate:integration"]
+description = "Ticket integration gate (bun run check plus ticket-applicable targeted tests)"
+run = "bun run check"
+
+[tasks."validate:release"]
+description = "Release gate (bun run check:release)"
+run = "bun run check:release"
 
 [tasks.skills-update]
 description = "Update tracked project-local Agent Skills non-interactively"

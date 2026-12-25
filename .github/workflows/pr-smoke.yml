@@ -24,8 +24,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: pr-smoke=${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   pr-smoke:
+    timeout-minutes: 30
     runs-on: [self-hosted, linux, x64]
     steps:
       - name: Checkout
@@ -49,9 +54,10 @@ jobs:
           TZ: Asia/Tokyo
 
   # Real-Postgres concurrency test for the /api/cli/token grant store
-  # (Issue #153, plan D10).  Only the grant-store.integration.test.ts
+  # (Issue #153, plan D10).  Only the grantStore.db.test.ts
   # suite runs here so the per-PR feedback stays fast.
   cli-auth-postgres:
+    timeout-minutes: 15
     runs-on: [self-hosted, linux, x64]
     services:
       postgres:
@@ -86,4 +92,4 @@ jobs:
           port="${{ job.services.postgres.ports['5432'] }}"
           echo "TASTILE_AUTH_DATABASE_URL=postgres://test:test@localhost:${port}/cli_auth_test" >> "$GITHUB_ENV"
       - name: Run grant-store concurrency integration test
-        run: bun test src/shared/auth/cli/grant-store.integration.test.ts
+        run: bun test src/shared/auth/cli/grantStore.db.test.ts

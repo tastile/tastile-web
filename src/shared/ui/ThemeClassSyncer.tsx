@@ -5,7 +5,7 @@ import {
   THEME_MODE_STORAGE_KEY,
   applyThemeMode,
   readPersistedThemeMode,
-} from "@/lib/theme-mode";
+} from "@/lib/theme/mode";
 import { useIsomorphicEffect } from "@mantine/hooks";
 
 // Re-applies the `.dark` / `.theme-dark-*` classes on `<html>` after React 19

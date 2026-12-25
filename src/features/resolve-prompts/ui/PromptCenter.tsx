@@ -4,9 +4,9 @@ import {
   type PromptView,
   describePromptSubject,
   listPendingPrompts,
-} from "@/shared/api/v1/prompts";
+} from "@/shared/api/v1/schedules/prompts";
 import { makeClient } from "@/shared/api/v1/submit";
-import { useIsClient } from "@/shared/hooks/use-is-client";
+import { useIsClient } from "@/shared/hooks/viewport/useIsClient";
 import { useTranslation } from "@/shared/i18n/use-translation";
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

@@ -834,6 +834,6 @@ export function Button({ variant = 'primary', children }: ButtonProps) {
 
 ## References
 
-- [Notion Design System](./DESIGN-MD/NOTION.md)
+- [Notion Design System](./NOTION.md)
 - [Tailwind CSS v4](https://tailwindcss.com/)
 - [WCAG 2.1](https://www.w3.org/TR/WCAG21/)

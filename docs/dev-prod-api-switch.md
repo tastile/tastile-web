@@ -20,7 +20,7 @@ client-side fix against real prod data.
 | --- | --- | --- |
 | `NEXT_PUBLIC_TASTILE_CORE_URL` | `http://localhost:31400` | Browser-side canonical API base URL. First preference in `src/shared/api/endpoints.ts → resolveCoreBaseUrl()`. |
 | `NEXT_PUBLIC_DAEMON_BASE_URL` | `http://localhost:31400` | Legacy alias. Kept for backward compatibility; the canonical var above takes priority. |
-| `CLOUD_API_BASE` | `<required>` | Server-side target for `/api/proxy` (`src/app/api/proxy/[...path]/route.ts` and `src/lib/upstream/cloud-api-base.ts`). Required at runtime. |
+| `CLOUD_API_BASE` | `<required>` | Server-side target for `/api/proxy` (`src/app/api/proxy/[...path]/route.ts` and `src/lib/upstream/cloudApiBase.ts`). Required at runtime. |
 | `NEXT_PUBLIC_CORE_DIRECT_MODE` | `0` | When `1`, the browser calls `CLOUD_API_BASE` directly and skips the proxy. Requires CORS + a valid bearer token. |
 | `NEXT_PUBLIC_E2E_BYPASS_AUTH` | unset | When `1`, the browser uses the E2E default `http://127.0.0.1:31400` regardless of the vars above. Leave `0` for prod smoke tests. |
 
@@ -44,7 +44,7 @@ Infisical's production project:
 NEXT_PUBLIC_TASTILE_CORE_URL=https://api.tastile.app \
 CLOUD_API_BASE=https://api.tastile.app \
 NEXT_PUBLIC_E2E_BYPASS_AUTH=0 \
-bun scripts/run-with-infisical.mts prod -- bun run next dev
+bun scripts/dev/runWithInfisical.mts prod -- bun run next dev
 ```
 
 The override only lives for that one process. No dotenv file is created or read.

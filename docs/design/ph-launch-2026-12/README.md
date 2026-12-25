@@ -6,13 +6,13 @@
 
 ## 最終制作物
 
-![代表画像](final/representative-main.png)
+![代表画像](final/representative-main.webp)
 
-![生活上の条件が時間構造になる様子](final/gallery-01-time-structure.png)
+![生活上の条件が時間構造になる様子](final/gallery01TimeStructure.webp)
 
-![現在の活動と実行事実](final/gallery-02-execution-facts.png)
+![現在の活動と実行事実](final/gallery02ExecutionFacts.webp)
 
-![未来の調整と人の判断](final/gallery-03-adjustment-decision.png)
+![未来の調整と人の判断](final/gallery03AdjustmentDecision.webp)
 
 ## 指定参照と用途
 
@@ -37,9 +37,9 @@
 
 ギャラリーは次の3枚である。
 
-1. `gallery-01-time-structure.png`: recurring作成フォームの daily / window + duration / 07:00–08:00 / 30 min と、週へ配置された `Language review` の関係を示す。
-2. `gallery-02-execution-facts.png`: 週内の現在時刻線、`Report`、上部実行バー、未着手prompt、モバイルの実行対象と期限を示す。現在のクライアント公開面には、pause/finish後の実行履歴を週表示へ残す一覧表現がないため、この画像は「実行中の事実と次の判断」を示し、完了後の履歴を実績として主張しない。
-3. `gallery-03-adjustment-decision.png`: 同じ入力から出た14件のv2候補、各候補時刻、採用/破棄の明示操作、採用後に07:10–07:40へ変わったフォームを示す。
+1. `gallery01TimeStructure.webp`: recurring作成フォームの daily / window + duration / 07:00–08:00 / 30 min と、週へ配置された `Language review` の関係を示す。
+2. `gallery02ExecutionFacts.webp`: 週内の現在時刻線、`Report`、上部実行バー、未着手prompt、モバイルの実行対象と期限を示す。現在のクライアント公開面には、pause/finish後の実行履歴を週表示へ残す一覧表現がないため、この画像は「実行中の事実と次の判断」を示し、完了後の履歴を実績として主張しない。
+3. `gallery03AdjustmentDecision.webp`: 同じ入力から出た14件のv2候補、各候補時刻、採用/破棄の明示操作、採用後に07:10–07:40へ変わったフォームを示す。
 
 休息や自由時間を作り物の予定で埋めていない。fixtureには仕事、通勤、昼食、語学レビュー、レポート、買い物、銀行用事、睡眠を含める。
 
@@ -48,7 +48,7 @@
 次を実行すると、指定参照を `.tmp/ph-launch-comparisons/` へ一時取得し、Tastile側最終画像と50%の同じ倍率で並べた `index.html` と先頭部スクリーンショット `top.png` を作る。
 
 ```sh
-PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/compare-ph-launch-images.mjs
+PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/comparePhLaunchImages.mjs
 ```
 
 参照画像とTastile画像で元寸法が違う場合でも、倍率はどちらも50%で固定する。比較HTMLと参照複製は `.tmp` に限定し、gitへ入れない。
@@ -79,9 +79,9 @@ PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/compare-ph-lau
 素材取得から最終画像まで次で再現できる。開発サーバー、認証bypass、Playwright Chromium、ImageMagickが必要であり、captureは実バックエンド計測ではない。
 
 ```sh
-PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/capture-tastile-materials.mjs
+PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/captureTastileMaterials.mjs
 docs/design/ph-launch-2026-12/src/prepare-materials.sh
-PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/render-ph-launch-images.mjs
+PATH="$HOME/.bun/bin:$PATH" bun docs/design/ph-launch-2026-12/src/renderPhLaunchImages.mjs
 ```
 
 編集可能な制作ソースは `src/`、素材切り出しは `materials/`、最終画像は `final/` にある。

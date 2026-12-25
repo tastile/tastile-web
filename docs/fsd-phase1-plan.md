@@ -72,13 +72,13 @@ barrel 更新: `src/shared/api/index.ts`
 #### 3c: `lib/utils/` → `shared/lib/`
 
 移動対象:
-- `cn.ts`, `tile-formatters.ts`, `map-list-view-to-tile.ts`
+- `cn.ts`, `tile-formatters.ts`, `mapListViewToTile.ts`
 
 新規 barrel 作成: `src/shared/lib/index.ts`
 ```typescript
 export { cn } from './cn'
 export { formatDuration, formatFriendlyDateTime } from './tile-formatters'
-export { mapListViewToTile } from './map-list-view-to-tile'
+export { mapListViewToTile } from './mapListViewToTile'
 ```
 
 #### 3d: `lib/i18n/` → `shared/i18n/`
@@ -91,8 +91,8 @@ export { mapListViewToTile } from './map-list-view-to-tile'
 export { useTranslation } from './use-translation'
 export { translations } from './translations'
 export { getHeaderTranslations, getFooterTranslations } from './server-translations'
-export { getMarketingDict } from './marketing-dict'
-export type { Lang, Dict, Locale } from './marketing-dict'
+export { getMarketingDict } from './dict'
+export type { Lang, Dict, Locale } from './dict'
 ```
 
 #### 3e: `lib/domain/ids.ts` → `shared/model/ids.ts`

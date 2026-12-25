@@ -11,24 +11,24 @@ const logoSvg = (color = 'currentColor') => `
 
 const candidates = [
   {
-    slug: 'concept-a-continuity',
-    image: 'continuity-art.png',
+    slug: 'conceptAContinuity',
+    image: 'continuity-art.webp',
     theme: 'dark',
     title: 'Life changes.<br>Execution continues.',
     sub: 'Tastile keeps the next action coherent when real life diverges.',
     layout: 'upper-left',
   },
   {
-    slug: 'concept-b-instrument',
-    image: 'instrument-art.png',
+    slug: 'conceptBInstrument',
+    image: 'instrument-art.webp',
     theme: 'light',
     title: 'The next move,<br>resolved.',
     sub: 'One precise instrument for acting inside real life.',
     layout: 'left-center',
   },
   {
-    slug: 'concept-c-structure',
-    image: 'structure-art.png',
+    slug: 'conceptCStructure',
+    image: 'structure-art.webp',
     theme: 'center-light',
     title: 'Everything life asks.<br>One workable structure.',
     sub: 'Requirements, constraints, and reality—held in motion.',
@@ -67,11 +67,11 @@ function html(c) {
   </body></html>`;
 }
 
-const browser = await chromium.launch({ headless: true, executablePath: '/home/ubuntu/.cache/ms-playwright/chromium-1243/chrome-linux64/chrome' });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
 for (const c of candidates) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await page.setContent(html(c), { waitUntil: 'load' });
-  await page.screenshot({ path: path.join(outDir, `${c.slug}.png`) });
+  await page.screenshot({ path: path.join(outDir, `${c.slug}.webp`) });
   fs.writeFileSync(path.join(outDir, `${c.slug}.html`), html(c));
   await page.close();
   console.log(c.slug);

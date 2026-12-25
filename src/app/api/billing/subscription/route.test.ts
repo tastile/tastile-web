@@ -1,6 +1,5 @@
 /** @vitest-environment node */
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import { NextResponse } from "next/server"
 
 // Create mock implementations
 const mockResolveAuthenticatedUserSub = vi.fn()

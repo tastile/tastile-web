@@ -2,11 +2,11 @@ import type {
   PlacementTileRead,
   SourceOccurrenceRead,
   SourceTileDetail,
-} from "@/shared/api/v1/source-tiles";
+} from "@/shared/api/v1/tiles/sources";
 import type {
   CommandResponse,
   UnplacedOccurrenceInfo,
-} from "@/shared/model/v1/envelope";
+} from "@/shared/model/v1/core/envelope";
 
 /**
  * `SourceBlockedReason` numeric registry (v1/09 §配置競合の決定規則と未配置理由,
@@ -46,7 +46,7 @@ export function blockedOccurrences(detail: SourceTileDetail): BlockedOccurrence[
   return detail.occurrences
     .filter(
       (o): o is SourceOccurrenceRead & { blocked: NonNullable<typeof o.blocked> } =>
-        o.blocked != null,
+        o.blocked !== null && o.blocked !== undefined,
     )
     .sort((a, b) => a.nominal_at.localeCompare(b.nominal_at))
     .map((occurrence) => ({ occurrence, blocked: occurrence.blocked }));

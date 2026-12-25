@@ -5,7 +5,7 @@ import { ExecutionVisual } from "@/features/public-explanation/ExecutionVisual";
 import { ResolutionVisual } from "@/features/public-explanation/ResolutionVisual";
 import type { FeatureDefinition, FeatureId, ProductDocsLocale } from "./model";
 import { FEATURES, FEATURE_BY_ID } from "./model";
-import type { FeatureCopy, ProductDocsCopy } from "./copy";
+import type { FeatureCopy, ProductDocsCopy } from "./textContent";
 
 function hrefFor(locale: ProductDocsLocale, path: string): string {
   const localizedPath = path.startsWith("/") ? path : `/${path}`;
@@ -309,7 +309,7 @@ export function FeaturePage({
         <div className="rounded-2xl bg-surface-0 p-5">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill tone="boundary">{copy.common.boundary}</StatusPill>
-            <StatusPill>{copy.common.specificationModel}</StatusPill>
+            <StatusPill>{copy.common.specModel}</StatusPill>
           </div>
           <h2 className="mt-4 text-xl font-semibold tracking-[-0.02em] text-foreground">{t.limitsTitle}</h2>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground-muted">
@@ -564,7 +564,7 @@ export function DocsAvailabilityPage({ copy, locale }: { copy: ProductDocsCopy; 
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.maintenanceTitle}</h2>
           <p className="mt-3 text-sm leading-relaxed text-foreground-muted">{t.maintenanceBody}</p>
           <a
-            href="https://github.com/tastile/tastile-web/blob/release-1-1-0/docs/product-docs-maintenance.md"
+            href="https://github.com/tastile/tastile-web/blob/release-1-1-0/docs/product-maintenance.md"
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground hover:text-primary"
           >
             {t.maintenanceLink}

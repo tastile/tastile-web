@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/RuntimePage";
+export { default } from "@/views/RuntimePage";

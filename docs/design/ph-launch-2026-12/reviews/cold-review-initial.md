@@ -16,17 +16,17 @@
 
 ## 4. 最も強い画像と最も弱い画像
 
-- **最も強い — gallery-03-adjustment-decision.png。** 候補が日付と開始・終了時刻で並び、採用と破棄の操作も見える。「時間を調整できる」という見出しに、具体的な裏づけがある。ただし、候補欄は利用者向けの提案画面よりも開発中のログに見える。
-- **最も弱い — representative-main.png。** 代表画像なのに、製品の違いが最も見つけにくい。大きく見えるのは既視感のある週表示で、実行と再調整の手がかりは画面の端に追いやられている。
+- **最も強い — gallery03AdjustmentDecision.webp。** 候補が日付と開始・終了時刻で並び、採用と破棄の操作も見える。「時間を調整できる」という見出しに、具体的な裏づけがある。ただし、候補欄は利用者向けの提案画面よりも開発中のログに見える。
+- **最も弱い — representative-main.webp。** 代表画像なのに、製品の違いが最も見つけにくい。大きく見えるのは既視感のある週表示で、実行と再調整の手がかりは画面の端に追いやられている。
 
 ## 5. 判断の根拠になった画面上の表示
 
 | 画像 | 位置と表示 |
 | --- | --- |
-| representative-main.png | 中央の大きな色面は平日に繰り返す `Work` と `Lunch`。デスクトップ上端に細く `EXECUTING · Report · 29:49 left` と `Pause`／`Finish` が並ぶ。着手できなかった予定への対処は、右のスマホ下端にある小さなカードの中。 |
-| gallery-01-time-structure.png | 左の `Language review` で `Recurring`、`Daily`、`Window + duration`、`07:00`、`08:00`、`30 min` が見える。矢印の先の週表示では、紫の `Language review` が月曜から土曜まで朝7時台のほぼ同じ位置に並ぶ。平日の `Commute`／`Work` より上に配置されている。この例だけでは、既存の予定と重なったときにどう配置が変わるかまでは分からない。 |
-| gallery-02-execution-facts.png | 左の週表示で金曜のオレンジ色の `Report` に赤い `18:59` の線がかかり、その下に同名の `EXECUTING · Report · 29:49 left` バーが抜き出されている。右のスマホ下部には `Not started at the planned time` と `Language review`、`Start now`／`Reschedule`／`Dismiss` が同じカードに入っている。 |
-| gallery-03-adjustment-decision.png | 右の `14 candidates` の下に `12/12 07:10 → 07:40`、`12/13 07:20 → 07:50` などが並ぶ。直下に `Adopt first candidate's time window` と `Discard`。表示上、採用対象として明示されているのは先頭候補。上の `V2 ENGINE EVALUATION` と一覧内の `status: ok` が検証画面らしく見え、左の週表示にも採用による変化は示されていない。 |
+| representative-main.webp | 中央の大きな色面は平日に繰り返す `Work` と `Lunch`。デスクトップ上端に細く `EXECUTING · Report · 29:49 left` と `Pause`／`Finish` が並ぶ。着手できなかった予定への対処は、右のスマホ下端にある小さなカードの中。 |
+| gallery01TimeStructure.webp | 左の `Language review` で `Recurring`、`Daily`、`Window + duration`、`07:00`、`08:00`、`30 min` が見える。矢印の先の週表示では、紫の `Language review` が月曜から土曜まで朝7時台のほぼ同じ位置に並ぶ。平日の `Commute`／`Work` より上に配置されている。この例だけでは、既存の予定と重なったときにどう配置が変わるかまでは分からない。 |
+| gallery02ExecutionFacts.webp | 左の週表示で金曜のオレンジ色の `Report` に赤い `18:59` の線がかかり、その下に同名の `EXECUTING · Report · 29:49 left` バーが抜き出されている。右のスマホ下部には `Not started at the planned time` と `Language review`、`Start now`／`Reschedule`／`Dismiss` が同じカードに入っている。 |
+| gallery03AdjustmentDecision.webp | 右の `14 candidates` の下に `12/12 07:10 → 07:40`、`12/13 07:20 → 07:50` などが並ぶ。直下に `Adopt first candidate's time window` と `Discard`。表示上、採用対象として明示されているのは先頭候補。上の `V2 ENGINE EVALUATION` と一覧内の `status: ok` が検証画面らしく見え、左の週表示にも採用による変化は示されていない。 |
 
 ## 6. 総合判定
 

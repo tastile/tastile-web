@@ -6,7 +6,7 @@ const coreUrl = process.env.PLAYWRIGHT_CORE_URL ?? "http://localhost:31400";
 const e2eAuthBypass = process.env.PLAYWRIGHT_E2E_BYPASS_AUTH === "1" ? "1" : "0";
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   fullyParallel: false,
   workers: 1,
   retries: 1,

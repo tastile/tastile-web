@@ -2,21 +2,21 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { isE2EBypassEnabled, isProtectedWebRuntime } from "./runtime-env";
 
-const originalEnvironment = process.env.TASTILE_ENV;
+const originalEnv = process.env.TASTILE_ENV;
 const originalBypass = process.env.E2E_BYPASS_AUTH;
 
 afterEach(() => {
-  if (originalEnvironment === undefined) delete process.env.TASTILE_ENV;
-  else process.env.TASTILE_ENV = originalEnvironment;
+  if (originalEnv === undefined) delete process.env.TASTILE_ENV;
+  else process.env.TASTILE_ENV = originalEnv;
   if (originalBypass === undefined) delete process.env.E2E_BYPASS_AUTH;
   else process.env.E2E_BYPASS_AUTH = originalBypass;
 });
 
-describe("runtime environment guards", () => {
+describe("runtime env guards", () => {
   it.each(["preview", "staging", "production", "prod"])(
     "protects the %s runtime from E2E auth bypass",
-    (environment) => {
-      process.env.TASTILE_ENV = environment;
+    (env) => {
+      process.env.TASTILE_ENV = env;
       process.env.E2E_BYPASS_AUTH = "1";
 
       expect(isProtectedWebRuntime()).toBe(true);
@@ -32,7 +32,7 @@ describe("runtime environment guards", () => {
     expect(isE2EBypassEnabled()).toBe(true);
   });
 
-  it("fails closed for an unknown runtime environment", () => {
+  it("fails closed for an unknown runtime env", () => {
     process.env.TASTILE_ENV = "staginng";
     process.env.E2E_BYPASS_AUTH = "1";
 
@@ -40,7 +40,7 @@ describe("runtime environment guards", () => {
     expect(isE2EBypassEnabled()).toBe(false);
   });
 
-  it("fails closed when the runtime environment is unset", () => {
+  it("fails closed when the runtime env is unset", () => {
     delete process.env.TASTILE_ENV;
     process.env.E2E_BYPASS_AUTH = "1";
 

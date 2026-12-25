@@ -20,17 +20,17 @@ import {
 import { useState } from "react";
 
 import { useTranslation } from "@/shared/i18n/use-translation";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
 import {
   FloatingMenu,
   FloatingMenuContent,
   FloatingMenuItem,
   FloatingMenuSeparator,
   FloatingMenuTrigger,
-} from "@/shared/ui/floating-menu";
+} from "@/shared/ui/overlay/FloatingMenu";
 import { FormRow } from "@/shared/ui/form";
 
-import { TaskDefinitionEditorModal } from "../TaskDefinitionEditorModal";
+import { TaskDefinitionEditorModal } from "../taskDetails/DefinitionModal";
 
 interface SubtasksSectionProps {
   testId?: string;
@@ -86,8 +86,8 @@ interface SubtasksSectionProps {
 export function SubtasksSection({
   testId = "subtasks-section",
   headingKey = "quickCreate.subtasksLabel",
-  emptyHintKey = "quickCreate.subtasksEmptyHint",
-  addFirstKey = "quickCreate.subtasksAddFirst",
+  emptyHintKey: _emptyHintKey = "quickCreate.subtasksEmptyHint",
+  addFirstKey: _addFirstKey = "quickCreate.subtasksAddFirst",
   addPlaceholderKey = "quickCreate.subtaskAddPlaceholder",
   titleAriaKey = "quickCreate.subtaskTitleAria",
   menuAriaKey = "quickCreate.subtaskMenuAria",

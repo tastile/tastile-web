@@ -1,7 +1,7 @@
 "use client";
 
-import type { CalendarEvent, CalendarEventInput } from "@/calendar/model/calendar";
-import { queryKeys } from "@/shared/query/query-keys";
+import type { CalendarEvent, CalendarEventInput } from "@/calendar";
+import { queryKeys } from "@/shared/query/keys";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -24,8 +24,6 @@ const OCC_BASE = "/api/events/occurrences";
  *  the hook's local state (the upstream module returns the
  *  placement_id as `event.id`).
  */
-const _TILE_BASE = "/api/events/tiles";
-const _PLACEMENT_BASE = "/api/events/placements";
 
 export interface UseEventsRange {
   start: string;

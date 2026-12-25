@@ -6,12 +6,12 @@ const setApiTokenCookie = vi.fn();
 const resolveAuthenticatedUserSub = vi.fn();
 const originalFetch = globalThis.fetch;
 
-vi.mock("@/shared/api/v1/path-map", () => ({
+vi.mock("@/shared/api/v1/core/path-map", () => ({
 	injectTimelineTodayDefaults: vi.fn(),
 	toV1Path: (path: string) => path,
 }));
 
-vi.mock("@/lib/upstream/cloud-api-base", () => ({
+vi.mock("@/lib/upstream/cloudApiBase", () => ({
 	getCloudApiBase: () => "http://core.test",
 }));
 
@@ -19,7 +19,7 @@ vi.mock("@/shared/config/runtime-env", () => ({
 	isE2EBypassEnabled: () => false,
 }));
 
-vi.mock("@/lib/account/api-token-session", () => ({
+vi.mock("@/lib/account/apiTokenSession", () => ({
 	ensureDefaultApiTokenForUser,
 	setApiTokenCookie,
 }));

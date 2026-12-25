@@ -10,7 +10,7 @@ const billingPortalSessionsCreate = vi.fn();
 
 vi.mock("@/shared/auth/authenticated-session", () => ({ resolveAuthenticatedUserSub }));
 vi.mock("@/lib/billing/server", () => ({ getSubscriptionForUser }));
-vi.mock("@/lib/stripe", () => ({
+vi.mock("@/lib/billing/stripe", () => ({
   getStripe: () => ({ billingPortal: { sessions: { create: billingPortalSessionsCreate } } }),
 }));
 

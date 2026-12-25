@@ -1,10 +1,10 @@
 import tsParser from "@typescript-eslint/parser";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
-import noUnknownCSSVarInTokens from "./eslint-local-rules/no-unknown-css-var-in-tokens.mjs";
-import noInlineCSSVarOverride from "./eslint-local-rules/no-inline-css-var-override.mjs";
-import noMantineShadow from "./eslint-local-rules/no-mantine-shadow.mjs";
-import noMantineBorder from "./eslint-local-rules/no-mantine-border.mjs";
-import noTokenViolations from "./eslint-local-rules/no-token-violations.mjs";
+import noUnknownCSSVarInTokens from "./eslint-local-rules/noUnknownCssVarInTokens.mjs";
+import noInlineCSSVarOverride from "./eslint-local-rules/noInlineCssVarOverride.mjs";
+import noMantineShadow from "./eslint-local-rules/noMantineShadow.mjs";
+import noMantineBorder from "./eslint-local-rules/noMantineBorder.mjs";
+import noTokenViolations from "./eslint-local-rules/noTokenViolations.mjs";
 
 export default [
   {
@@ -18,7 +18,10 @@ export default [
       "**/knip.json",
       "**/package.json",
       "**/tsconfig.json",
-      "**/e2e/**",
+      "**/tests/e2e/**",
+      // Vendored upstream copy (producer-owned paths/names); consumer lint
+      // rules do not apply. Mirrors knip.json ignore for external/**.
+      "external/**",
       "**/.reference/**",
       "**/.yarn/**",
       "**/scripts/**",
@@ -33,11 +36,11 @@ export default [
     plugins: {
       localRules: {
         rules: {
-          "no-unknown-css-var-in-tokens": noUnknownCSSVarInTokens,
-          "no-inline-css-var-override": noInlineCSSVarOverride,
-          "no-mantine-shadow": noMantineShadow,
-          "no-mantine-border": noMantineBorder,
-          "no-token-violations": noTokenViolations,
+          "noUnknownCssVarInTokens": noUnknownCSSVarInTokens,
+          "noInlineCssVarOverride": noInlineCSSVarOverride,
+          "noMantineShadow": noMantineShadow,
+          "noMantineBorder": noMantineBorder,
+          "noTokenViolations": noTokenViolations,
         },
       },
     },
@@ -72,7 +75,7 @@ export default [
     },
   },
   {
-    // Local rule 1 — `tokens.ts` and `css-variables-resolver.ts` are the two
+    // Local rule 1 — `tokens.ts` and `cssVariablesResolver.ts` are the two
     // TS sources that legitimately write `var(--xxx)` literals; lint only
     // there. Every var reference must resolve to a `--xxx` declared in
     // src/app/globals.css :root. `mantine-theme.ts` is intentionally excluded
@@ -80,10 +83,10 @@ export default [
     // outside the P1 scope; flagging them belongs to a follow-up cleanup.
     files: [
       "src/lib/theme/tokens.ts",
-      "src/lib/theme/css-variables-resolver.ts",
+      "src/lib/theme/cssVariablesResolver.ts",
     ],
     rules: {
-      "localRules/no-unknown-css-var-in-tokens": "error",
+      "localRules/noUnknownCssVarInTokens": "error",
     },
   },
   {
@@ -92,7 +95,7 @@ export default [
     // tokens.ts → Mantine theme) is the only sanctioned path to CSS
     // custom properties from components.
     rules: {
-      "localRules/no-inline-css-var-override": "error",
+      "localRules/noInlineCssVarOverride": "error",
     },
   },
   {
@@ -108,7 +111,7 @@ export default [
       "src/features/manage-schedule/ui/WeekPanel.tsx",
     ],
     rules: {
-      "localRules/no-inline-css-var-override": "off",
+      "localRules/noInlineCssVarOverride": "off",
     },
   },
   {
@@ -118,23 +121,9 @@ export default [
     // are clean by construction (theme.ts uses Object.extend which is never
     // visited by the JSX visitor — see Ruling 2 / Ruling 7).
     rules: {
-      "localRules/no-mantine-shadow": "error",
-      "localRules/no-mantine-border": "error",
-      "localRules/no-token-violations": "error",
-    },
-  },
-  {
-    // Per-file exemption for vendored Mantine schedule code. `shadow="md"`
-    // on the Popover in MonthYearSelect renders a Mantine-elevation token
-    // from the upstream component API; rewriting it requires an upstream
-    // patch (src/lib/vendored/** is frozen). Track as a vendored-upstream
-    // fix candidate; for now the exemption preserves the lint-clean state
-    // without re-touching the vendored file.
-    files: [
-      "src/lib/vendored/mantine-schedule/components/ScheduleHeader/MonthYearSelect/MonthYearSelect.tsx",
-    ],
-    rules: {
-      "localRules/no-mantine-shadow": "off",
+      "localRules/noMantineShadow": "error",
+      "localRules/noMantineBorder": "error",
+      "localRules/noTokenViolations": "error",
     },
   },
 ];
