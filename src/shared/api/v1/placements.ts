@@ -1,11 +1,11 @@
 import { type ApiClient, type Result, getAllPages } from "./endpoints";
-import type { components } from "./openapi-generated";
+import type { Components } from "./openapi-generated";
 
 /**
  * Wire shape of `GET /v1/placements` items (snake_case), aliased from the
  * pinned OpenAPI spec (contract v2.0.0).
  */
-export type PlacementListItem = components["schemas"]["PlacementListItem"];
+export type PlacementListItem = Components["schemas"]["PlacementListItem"];
 
 /**
  * All placements of the caller. The endpoint is keyset-paginated

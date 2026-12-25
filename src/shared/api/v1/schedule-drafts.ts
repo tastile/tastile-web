@@ -13,12 +13,12 @@
  * Proposed/Accepted/Rejected/Blocked).
  */
 
-import type { components } from "./openapi-generated";
+import type { Components } from "./openapi-generated";
 import type { ApiClient, Result } from "./endpoints";
 import { getRead, sendJson } from "./endpoints";
 import { uuidv7 } from "@/shared/model/v1/envelope";
 
-type Schemas = components["schemas"];
+type Schemas = Components["schemas"];
 
 export type ScheduleDefinitionDraftWire = Schemas["ScheduleDefinitionDraftSchema"];
 export type DraftOperationWire = Schemas["DraftOperationSchema"];

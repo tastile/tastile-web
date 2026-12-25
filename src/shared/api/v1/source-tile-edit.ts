@@ -10,10 +10,10 @@ import {
   buildSourceScheduleDefinition,
   type QuickCreateScheduleState,
 } from "./quick-create-schedule-wire";
-import type { components } from "./openapi-generated";
+import type { Components } from "./openapi-generated";
 import type { PlacementTileRead, SourceOccurrenceRead } from "./source-tiles";
 
-type Schemas = components["schemas"];
+type Schemas = Components["schemas"];
 
 /**
  * Write-shaped schedule on `SourceTileRead.schedule`

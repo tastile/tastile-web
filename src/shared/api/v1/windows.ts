@@ -1,8 +1,8 @@
-import type { components } from "./openapi-generated";
+import type { Components } from "./openapi-generated";
 import type { Result } from "./endpoints";
 import { type ApiClient, getRead } from "./endpoints";
 
-type Schemas = components["schemas"];
+type Schemas = Components["schemas"];
 
 /**
  * `GET /v1/windows` element shape (core#645, v1/14 §18-3). The endpoint is
