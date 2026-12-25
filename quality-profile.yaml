@@ -141,13 +141,6 @@ waivers:
     reason: "Owner-approved v1.1.0 guard-refactor change for .github/workflows/verifyInfisicalOidc.yml recorded on the release base before the candidate applies it (tastile-web#336)."
     issue: "tastile/tastile-web#336"
     expires: "2027-03-31"
-  - rule_id: "AG-GATE-002"
-    paths:
-      - "quality-profile.yaml"
-    approved_change_sha256: "5d0a8ffe87f98c6ab27ed39a44627e94b1b28cdedc74e92269eaf3bba453df37"
-    reason: "Owner-approved v1.1.0 guard-refactor change for quality-profile.yaml recorded on the release base before the candidate applies it (tastile-web#336)."
-    issue: "tastile/tastile-web#336"
-    expires: "2027-03-31"
 
 ci:
   workflow: .github/workflows/pr-smoke.yml
