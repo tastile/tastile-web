@@ -1,1 +1,1 @@
-export { default } from "@/views/dashboard/GeneralPreferencesPage";
+export { default } from "@/views/GeneralPreferencesPage";

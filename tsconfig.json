@@ -20,7 +20,8 @@
 			}
 		],
 		"paths": {
-			"@/*": ["./src/*"]
+			"@/*": ["./src/*"],
+			"@external/*": ["./external/*"]
 		}
 	},
 	"include": [
@@ -38,9 +39,9 @@
 		".next",
 		"dist",
 		"test-results",
-		"scripts/generate-openapi-types.ts",
-		"scripts/sync-openapi.ts",
-		"e2e/**/*.ts",
-		"e2e/**/*.tsx"
+		"scripts/openapi/generateTypes.ts",
+		"scripts/openapi/sync.ts",
+		"tests/e2e/**/*.ts",
+		"tests/e2e/**/*.tsx"
 	]
 }

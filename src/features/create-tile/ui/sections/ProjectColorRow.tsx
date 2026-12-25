@@ -4,9 +4,9 @@ import { ColorInput } from "@mantine/core";
 import { Folder } from "lucide-react";
 
 import { useTranslation } from "@/shared/i18n/use-translation";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
 import { FormRow } from "@/shared/ui/form";
-import { ProjectPicker } from "../ProjectPicker";
+import { ProjectPicker } from "../project/Picker";
 
 interface ProjectColorRowProps {
   pickerTestId: string;

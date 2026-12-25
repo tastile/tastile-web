@@ -1,7 +1,7 @@
 # AGENTS.md
 
 > **薄い dispatcher**。Repository-local contract。正本は `../AGENTS.md`（workspace 全体）、
-> `../docs/HARNESS.md`（方針）、`../tastile-core/v1/`（domain & API）。この file は web
+> `../architecture/README.md`（システム構造・infra・運用の正本）、`../tastile-core/v1/`（domain & API）。この file は web
 > layer 固有の command / directory / 進行中事実にだけ責任を持つ。
 >
 > `CLAUDE.md` は同等の thin adapter（Claude Code 用）。Codex / Cursor 等はここを読む。
@@ -11,11 +11,11 @@
 | 内容 | 場所 |
 | --- | --- |
 | workspace 全体契約（cross-repo / 並列化 / commit / Python 禁止 / Bun 固定） | `../AGENTS.md` |
-| 全体方針・認証・インフラ | `../docs/HARNESS.md`、`../docs/decisions.md` |
-| domain・schema・不変条件・API | `../tastile-core/v1/02-core-entities.md`、`.../v1/10-invariants.md`、`.../v1/14-read-model-and-endpoint.md` |
-| v1 仕様正本（旧 pomodoroom/CORE_POLICY.md、tastile_docs_bundle/ は廃止） | `../tastile-core/v1/` 配下 15 ファイル |
+| 全体方針・認証・インフラ | `../architecture/README.md`、`../architecture/model/sot-registry.yaml` |
+| domain・schema・不変条件・API | `../tastile-core/v1/` (00 = 語彙, 02 = entities, 10 = invariants, 14 = endpoints) |
+| v1 仕様正本 | `../tastile-core/v1/` 配下 16 章 (00..15) |
 | Claude Code 設定・skills 関係 | `CLAUDE.md`（Claude Code 用 thin adapter — 重複解消済み、ADR pointer 経由で参照） |
-| **architectural decisions（ADR catalog）** | `../docs/adr/` 配下 11 件（Accepted）。実装判断で迷う場合は必ず catalog を確認し、なければ新 ADR を起こす |
+| **architectural decisions（ADR catalog）** | `../architecture/generated/adrs.md` (生成索引) と `../docs/adr/`。実装判断で迷う場合は必ず catalog を確認し、なければ新 ADR を起こす |
 
 これら 6 系列を読み終えるまで実装判断しない。
 
@@ -25,15 +25,16 @@
 
 | ADR | 適用範囲（web 側） |
 | --- | --- |
-| [ADR-0001](../docs/adr/0001-agent-toolchain.md) | Bun / ripgrep / Biome off / Knip 6 / Vitest 4 など toolchain 固定 |
-| [ADR-0003](../docs/adr/0003-i18n-inline-literal-remediation.md) | policy §11 — `i18n-literal-guard` Skill の判定基準 |
-| [ADR-0005](../docs/adr/0005-skills-and-mcp-extensions.md) | Skills catalog、Codex role canonical。`.claude/skills/` / `.agents/skills/` の境界 |
-| [ADR-0007](../docs/adr/0007-release-branch-and-ticket-workflow.md) | weekly sprint の `release-x-y-z` branch + Issue 番号 ticket branch |
-| [ADR-0008](../docs/adr/0008-structured-recovery-checkpoint.md) | soft / hard checkpoint、execution generation、fencing token |
-| [ADR-0009](../docs/adr/0009-github-projects-work-state.md) | GitHub Projects Kanban を durable work state に pin |
-| [ADR-0011](../docs/adr/0011-tastile-precommit-review-canonical-precedence.md) | 同名 Skill (web vs workspace) の cwd-based precedence rule |
+| [ADR-0001](https://github.com/tastile/tastile-root/blob/main/docs/adr/0001-agent-toolchain.md) | Bun / ripgrep / Biome off / Knip 6 / Vitest 4 など toolchain 固定 |
+| [ADR-0003](https://github.com/tastile/tastile-root/blob/main/docs/adr/0003-i18n-inline-literal-remediation.md) | policy §11 — `i18n-literal-guard` Skill の判定基準 |
+| [ADR-0005](https://github.com/tastile/tastile-root/blob/main/docs/adr/0005-skills-and-mcp-extensions.md) | Skills catalog、Codex role canonical。`.claude/skills/` / `.agents/skills/` の境界 |
+| [ADR-0007](https://github.com/tastile/tastile-root/blob/main/docs/adr/0007-release-branch-and-ticket-workflow.md) | weekly sprint の `release-x-y-z` branch + Issue 番号 ticket branch |
+| ADR-0008 | soft / hard checkpoint、execution generation、fencing token |
+| ADR-0009 | GitHub Projects Kanban を durable work state に pin |
+| ADR-0012 / ADR-0015 | current / target secret SoT は Infisical。GitHub OIDC / GCP-native workload identity を使う |
+| ADR-0021 | 旧 per-commit reviewer loop 廃止。commit / merge 前は `verify-tastile-change` による binding verification |
 
-ADR を 1 件も読まずに実装判断した場合、pre-commit reviewer から差し戻し。
+ADR を 1 件も読まずに実装判断した場合、`verify-tastile-change` から差し戻し。
 
 ## Repository facts（repo-local のみ）
 
@@ -41,9 +42,12 @@ ADR を 1 件も読まずに実装判断した場合、pre-commit reviewer か�
 - **Stack**: Bun 1.3.x / Next.js 16 (App Router) / React 19 / TypeScript 5 / Tailwind v4 /
   Mantine v9 / Zod / Zustand / TanStack Query / Vitest 4 / Playwright 1.62 / Knip 6 /
   Biome 1.9（biome linter/formatter off、ESLint 9 が lint） / ripgrep。
-- **Backend**: AWS 上の `tastile-core`（Rust/axum）。PostgreSQL 直接接続禁止。
-- **Auth**: AWS Cognito Hosted UI（Google OAuth + Sign in with Apple）。Bridge secret は
-  `TASTILE_WEB_BRIDGE_SECRET`。開発・CI・runtime は Infisical の `/tastile/web` path から取得する。
+- **Backend**: `tastile-core`（Rust/axum）。PostgreSQL への直接接続は auth schema のみ許可 (root ADR-0016 / 2026-08-22 決定)。
+  runtime の platform は root ADR が正本 (正式リリース構成は ADR-0025 の self-hosted Ubuntu VM + Docker Compose + Caddy/Cloudflare Tunnel。旧 Cloud Run 案 ADR-0014 は stale line のみ)。
+- **Auth**: Better Auth（email+password / Google / Apple / email OTP / TOTP）を本 app の route handler で運用する
+  (`src/shared/auth/provider/`)。BFF → core の credential は現在 `TASTILE_WEB_BRIDGE_SECRET` (shared secret) で、
+  root ADR-0016 で Better Auth JWT (JWKS 検証) に置き換わる予定。secret は Infisical の `/tastile/web` path から取得する
+  (current / target とも ADR-0012 / ADR-0015 の Infisical)。
 - **Sync**: poll + SSE。`active_tile` / `phase` 等の browser-local execution state は cloud に保存しない。
 - **Route structure**: `/` (landing)、`/dashboard/*` (main UI)、`/app/*` → `/dashboard` へ permanent redirect
   (`next.config.ts`)、`/api/*` (Stripe, OpenAPI, proxy 等)。dashboard 機能追加は `/dashboard` へ。
@@ -52,8 +56,8 @@ ADR を 1 件も読まずに実装判断した場合、pre-commit reviewer か�
   `src/widgets/`（app-shell, activity-bar, floating-header, side-tool-panel）、
   `src/views/`（dashboard）、`src/{tile,execution,calendar}/`（domain slice）、
   `src/lib/`（legacy 非 FSD: account / api / billing / notifications / projection / scheduler / security /
-  styles / theme / upstream / vendored）。旧 `src/lib/{domain,core,storage,hooks}` 形は FSD 化により deprecated。
-- **`src/lib/vendored/mantine-schedule`**: vendor copy（npm 取得なし）。Knip ガード対象。
+  styles / theme / upstream）。旧 `src/lib/{domain,core,storage,hooks}` 形は FSD 化により deprecated。
+- **`external/mantine-schedule`**: vendor copy（npm 取得なし）。Knip ガード対象。
   触らない（編集時は upstream PR or ADR 必須）。
 - **Container**: `Containerfile`（Dockerfile ではない）、`oven/bun:1.3.14` build →
   `node:20-bookworm-slim` run、`output: "standalone"`。
@@ -91,9 +95,9 @@ ADR を 1 件も読まずに実装判断した場合、pre-commit reviewer か�
 | react-doctor | `bun run doctor` |
 | **fast PR smoke** (per-PR, no build:prod) | `bun run check` (also runs in `.github/workflows/pr-smoke.yml`) |
 | **standard gate** | `bun run check:release` = check + bun audit + `build:prod` |
-| **release checkpoint journal** (ADR-0008) | `scripts/release/release-checkpoint.sh` → `docs/journal/<env>/<date>.jsonl` |
-| **release tag cut** (ADR-0007 D-4) | `scripts/release/tag-release.sh <X.Y.Z> [--push]` |
-| **journal init** | `scripts/release/init-journal.sh <env>` |
+| **release checkpoint journal** (ADR-0008) | `scripts/publishing/release-checkpoint.sh` → `docs/journal/<env>/<date>.jsonl` |
+| **release tag cut** (ADR-0007 D-4) | `scripts/publishing/tag-release.sh <X.Y.Z> [--push]` |
+| **journal init** | `scripts/publishing/init-journal.sh <env>` |
 
 完成基準は `bun run check` を **0 error / 0 actionable warning / 0 unjustified suppression** で通すこと。
 `bun audit` の 4 ignore（`GHSA-qx2v-qp2m-jg93`、`GHSA-6g55-p6wh-862q`、`GHSA-r28c-9q8g-f849`、
@@ -104,19 +108,19 @@ CI 側の gating:
 
 - per-PR は `.github/workflows/pr-smoke.yml`（`pr-smoke / pr-smoke`）で `bun run check` のみ
 - release branch + main は `.github/workflows/quality.yml`（`quality / verify`）で `bun run check:release`
-- 公開 main への PR は `.github/workflows/release-source-check.yml`（`Release-source check / release-source`）
+- 公開 main への PR は `.github/workflows/releaseSourceCheck.yml`（`Release-source check / release-source`）
   で head が `release-X-Y-Z` pattern であることを必須化する
-- weekly cron は `.github/workflows/recovery-drill.yml` で `scripts/release/` + `bun run check` を round-trip
+- weekly cron は `.github/workflows/recovery-drill.yml` で `scripts/publishing/` + `bun run check` を round-trip
 
 ## Repository configuration hotspots（要 attention）
 
 - **`eslint.config.mts` ignores**: `**/src/test/**`, `**/src/shared/**`, `**/src/views/**`,
-  `**/src/widgets/**`, `**/src/features/**`, `**/e2e/**`, `**/scripts/**`, `**/src/components/**`（dead、
+  `**/src/widgets/**`, `**/src/features/**`, `**/tests/e2e/**`, `**/scripts/**`, `**/src/components/**`（dead、
   FSD 移行完了につき削除候補）。これらは production source directory を丸ごと ignore。**新規 ESLint
   error を握りつぶす口にはしない。** もし ignore を増やしたい場合は別 ADR で扱う。
 - **`biome.json`**: `formatter.enabled: false` / `linter.enabled: false`。`bun run lint:biome` は
   `biome check .`（構文 & JSON 検証のみ）。実 lint は ESLint。
-- **`knip.json`**: `project: ["src/**"]`、`ignore: ["src/lib/vendored/**"]`、
+- **`knip.json`**: `project: ["src/**"]`、`ignore: ["external/**"]`、
   `ignoreBinaries: ["wslc"]`。
 - **`vitest.config.ts`**: `envDir: false`、`E2E_BYPASS_AUTH=""` を **意図的に空上書き** で `.env.local`
   の auth bypass を無効化（コメント内説明あり）。`--localstorage-file=…` で Node の experimental
@@ -124,14 +128,14 @@ CI 側の gating:
 - **`playwright.config.ts`**: `webServer.env` ブロックがインデント崩れている既存形（commit
   `ecb4afc3` で audit issue #96 由来の `TASTILE_WEB_BRIDGE_SECRET` 追加）。`env` 内に収めるのが本来形。
 - **`.gitignore`**: `.tmp/`、`.reference/`、`evidence/*.{log,network-response}`、
-  `openapi.json`、`.openapi-cache.json`、`dev-server.{log,pid}`、`docs/plans/evidence/**/screenshots/`
+  `openapi.json`、`.openapi-cache.json`、`dev-server.{log,pid}`、`docs/evidence/**/screenshots/`
   等が ignore 対象（policy §30/§31 準拠）。
 
 ## Environment & secrets
 
 - Secret の唯一の正本は Infisical。development / staging / production project の
   `/tastile/web` path から取得し、別の永続コピーを作らない。
-- `bun dev`、`bun run dev:staging`、`bun run dev:prod` は `scripts/run-with-infisical.mts` を通す。
+- `bun dev`、`bun run dev:staging`、`bun run dev:prod` は `scripts/dev/runWithInfisical.mts` を通す。
   Infisical 認証・取得に失敗した場合は fail closed とし、dotenv fallback を使わない。
 - `.env.example` は Infisical の key name だけを空値で列挙した生成 schema。値を追記しない。
   `../scripts/restore-infisical-env.ps1 -Repository web -Environment <development|staging|production>`
@@ -140,16 +144,36 @@ CI 側の gating:
 - `.env.local` に書くつもりだった値は component test の auth short-circuit 境界を維持し、
   Vitest の envDir は無効のままにする。必要なテスト値も Infisical から取得する。
 
-## Skill list（`.agents/skills/`、`../AGENTS.md` 経由で activate）
+## Working agreements（house rules）
 
-- `react-doctor` — UI 規約違反検出。
-- `tastile-precommit-review` — agent-initiated commit 直前の独立 review（self-approve 禁止、
-  Codex ↔ Claude 別 agent で実行）。
-- `i18n-literal-guard` — policy §11 の hardcoded literal 検出、JSX / doc-comment / identifier の
-  監査と i18n bundle への移送手順を提供。
-- workspace 共通: `cross-repo-contract-check`（複数 child に跨る contract 変更）、
-  `verify-tastile-change`（commit / merge / ship の直前に実行）、
-  `plugin-version-audit`（pinned 依存 drift の監査）。
+- source code（identifier / comment / log）と commit message は英語。Issue / PR / review /
+  内部文書は日本語。localization resource は例外。
+- commit message は `<type>: <short title>`（例: `fix(create-tile): ...`）。
+- package manager は Bun。text search は `rg` / `rg --files`。新規 script を `.py` で作らない
+  （shell か TypeScript）。新規 container definition は `Containerfile`。
+- project 固有 rule は repository に残す。global 設定や agent の私的 memory だけに置かない。
+
+## 実行経路の契約
+
+- **non-interference-execution**（`.agents/skills/non-interference-execution/`）:
+  agent-managed execution が operator の対話環境へ干渉し得る全実行経路（shell / harness /
+  descendant / hook / delegate / remote / retry / cleanup）へ条件なしで適用する。
+  実行経路の認定状態は環境側の evidence として別管理し、未認定経路は fail closed。
+- **debug-execution**（`.agents/skills/debug-execution/`）: GUI・入力・実行経路の選択が
+  結果を左右する debug / 検証時のみ発火。実機確認必須でも前面デバッグへの fallback は禁止。
+  既定外 GUI 手段・実入力は現 interaction の個別明示承認が必要。認定済み既定経路が
+  なければ BLOCKED / NOT_RUN とし、必要な検証を省略・PASS 扱いしない。macOS native GUI
+  では導入済み公式 `cua-driver` を唯一の既定 GUI 経路とする。起動前の hard timeout
+  保証を必須とする。既存 project・委譲先にも適用する。
+
+## 復旧の入口
+
+会話履歴ではなく Issue / PR / branch / checkpoint から再開する。詳細は
+`agent-recovery` Skill（`.agents/skills/agent-recovery/`）。
+
+## Agent Skills（能力ごとの担当）
+
+能力ごとの担当表は [docs/agents-skills.md](./docs/agents-skills.md) にある（trigger と使い分けは各 Skill の frontmatter が正本）。
 
 ## Pitfalls（実測ベースの罠）
 
@@ -161,10 +185,10 @@ CI 側の gating:
 - **`src/lib/components/` 名の罠**: `eslint.config.mts` ignores に `**/src/components/**` があるが
   `src/components/` ディレクトリは実在しない（FSD 移行完了）。dead entry として整理対象。
 - **policy §11 violations（i18n hardcoded literal）**: `src/features/create-tile/ui/**` および
-  `src/execution/model/**`、`src/shared/stores/quick-create-store.ts` の doc-comment に日本語 hardcoded
+  `src/execution/**`、`src/shared/stores/quickCreateStore.ts` の doc-comment に日本語 hardcoded
   literal が点在。i18n bundle（`src/shared/i18n/sections/**/*.ts`）は正しくできているので、JSX literal は
   i18n 経由に統一すべき。`.agents/skills/i18n-literal-guard/SKILL.md` の workflow と
-  `scripts/audit-i18n-literals.mts` を gate として使う。次のスコープ大きい refactor 候補として ADR 記録予定。
+  `scripts/checks/auditI18nLiterals.mts` を gate として使う。次のスコープ大きい refactor 候補として ADR 記録予定。
 - **`bun run test <path>` の罠**: 旧 AGENTS.md で `bun test src/lib/storage/event-store.test.ts` と
   書かれていたが、`src/lib/storage/` ディレクトリは FSD 移行で消滅。実体は `src/shared/...` 配下。
   `bun test path` または `bun run test:unit` 経由が安全。
@@ -187,7 +211,7 @@ CI 側の gating:
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 

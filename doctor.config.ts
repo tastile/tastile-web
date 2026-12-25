@@ -11,7 +11,7 @@ import type { DoctorConfig } from "react-doctor";
 const config: DoctorConfig = {
   $schema: "https://react.doctor/schema/config.json",
   ignore: {
-    files: ["src/lib/vendored/**"],
+    files: ["external/**"],
   },
   rules: {
     // ── React Compiler opt-in ──────────────────────────────────────────────

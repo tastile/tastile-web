@@ -255,7 +255,7 @@ export function getWeekViewDates(
  * dates centered on anchor (today in practice). Mode "future" →
  * today + 31 days.
  */
-function getMonthViewDates(mode: DisplayMode, anchor: string, tzOffsetMinutes: number): string[] {
+function _getMonthViewDates(mode: DisplayMode, anchor: string, tzOffsetMinutes: number): string[] {
   const [y, m, d] = anchor.split("-").map(Number);
   const localMidnightMs = Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1) - tzOffsetMinutes * 60_000;
 

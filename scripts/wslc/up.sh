@@ -7,7 +7,7 @@ set -euo pipefail
 
 if [[ "${TASTILE_INFISICAL_INJECTED:-}" != "1" ]]; then
   REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-  exec bun "$REPO_ROOT/scripts/run-with-infisical.mts" dev -- bash "$REPO_ROOT/scripts/wslc/up.sh" "$@"
+  exec bun "$REPO_ROOT/scripts/dev/runWithInfisical.mts" dev -- bash "$REPO_ROOT/scripts/wslc/up.sh" "$@"
 fi
 
 command -v wslc >/dev/null 2>&1 || { echo "ERROR: wslc CLI not found in PATH. Install Microsoft June 2026 preview."; exit 1; }
@@ -38,8 +38,10 @@ fi
 # Pre-clean: remove any existing container with the same name to avoid collision.
 if wslc list -a -q 2>/dev/null | grep -q "^$CONTAINER\$"; then
   echo "Removing existing $CONTAINER container..."
-  wslc stop "$CONTAINER" >/dev/null 2>&1 || true
-  wslc rm "$CONTAINER" >/dev/null 2>&1 || true
+  if wslc list -q 2>/dev/null | grep -q "^$CONTAINER\$"; then
+    wslc stop "$CONTAINER"
+  fi
+  wslc rm "$CONTAINER"
 fi
 
 # Env injection. CLOUD_API_BASE points at the api by container name inside
@@ -69,6 +71,6 @@ wslc run -d --name "$CONTAINER" --network "$NETWORK" \
   "$IMAGE"
 
 sleep 2
-wslc logs --tail 20 "$CONTAINER" || true
+wslc logs --tail 20 "$CONTAINER"
 
 echo "tastile-web running at http://localhost:$HOST_PORT"

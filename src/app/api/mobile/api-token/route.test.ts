@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 // session (bearer() plugin accepts `Authorization: Bearer <sessionToken>`).
 const mockGetSession = vi.fn()
 
-vi.mock("@/shared/auth/better-auth/server", () => ({
+vi.mock("@/shared/auth/provider/server", () => ({
   getAuth: () => ({
     api: {
       getSession: mockGetSession,
@@ -12,7 +12,7 @@ vi.mock("@/shared/auth/better-auth/server", () => ({
   }),
 }))
 
-vi.mock("@/lib/account/api-token-session", () => ({
+vi.mock("@/lib/account/apiTokenSession", () => ({
   coreUrl: vi.fn().mockReturnValue("https://core.example"),
 }))
 
@@ -22,11 +22,11 @@ beforeEach(() => {
   mockGetSession.mockReset()
 })
 
-const originalEnvironment = process.env.TASTILE_ENV
+const originalEnv = process.env.TASTILE_ENV
 
 afterEach(() => {
-  if (originalEnvironment === undefined) delete process.env.TASTILE_ENV
-  else process.env.TASTILE_ENV = originalEnvironment
+  if (originalEnv === undefined) delete process.env.TASTILE_ENV
+  else process.env.TASTILE_ENV = originalEnv
 })
 
 describe("POST /api/mobile/api-token", () => {
@@ -102,5 +102,30 @@ describe("POST /api/mobile/api-token", () => {
         }),
       }),
     )
+  })
+
+  it("asks Core for a token with an explicit 90-day expiry", async () => {
+    mockGetSession.mockResolvedValueOnce({
+      user: { id: "verified-user-id", email: "a@b.c" },
+      session: { expiresAt: new Date(Date.now() + 60_000) },
+    })
+    const { POST } = await import("./route")
+    const fetchMock = vi.spyOn(globalThis, "fetch")
+    fetchMock.mockResolvedValueOnce(Response.json({ id: "token-id", token: "raw-token" }))
+    const before = Date.now()
+
+    await POST(
+      new Request("https://app.test/api/mobile/api-token", {
+        method: "POST",
+        headers: { authorization: "Bearer verified-session-token" },
+      }),
+    )
+
+    const init = fetchMock.mock.calls[0]?.[1] as RequestInit
+    const body = JSON.parse(String(init.body)) as { label: string; expires_at: string }
+    expect(body.label).toBe("android-client")
+    const ttl = Date.parse(body.expires_at) - before
+    expect(ttl).toBeGreaterThanOrEqual(90 * 24 * 60 * 60 * 1000)
+    expect(ttl).toBeLessThan(90 * 24 * 60 * 60 * 1000 + 60_000)
   })
 })

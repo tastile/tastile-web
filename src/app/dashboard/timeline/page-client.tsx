@@ -1,7 +1,7 @@
 "use client";
 
-import { ScheduleTimeline } from "@/features/manage-schedule/ui/ScheduleTimeline";
-import { useTrackVisit } from "@/shared/hooks/use-track-visit";
+import { ScheduleTimeline } from "@/features/manage-schedule/ui/shell/ScheduleTimeline";
+import { useTrackVisit } from "@/shared/hooks/useTrackVisit";
 
 export function TimelinePageClient() {
   useTrackVisit("/dashboard/timeline");

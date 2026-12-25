@@ -1,7 +1,7 @@
 name: Recovery drill
 
 # Weekly cron verifies the web-local recovery primitives
-# (ADR-0008 soft/hard checkpoint + scripts/release/ helpers + docs/journal/
+# (ADR-0008 soft/hard checkpoint + scripts/publishing/ helpers + docs/journal/
 #  writability) stay green without flapping on contributor pushes.
 # Mirrors tastile-android/.github/workflows/recovery-drill.yml but uses
 # `bun test` / `bun run check` instead of Pester.
@@ -9,8 +9,7 @@ name: Recovery drill
 # canonical references:
 #   - docs/adr/0007-release-branch-and-ticket-workflow.md
 #   - docs/adr/0008-structured-recovery-checkpoint.md
-#   - docs/adr/0011-tastile-precommit-review-canonical-precedence.md
-#   - ../../.agent-loop/checkpoint.schema.json
+#   - docs/adr/0012-deprecate-tastile-precommit-review.md (per-commit reviewer 廃止 2026-09-29、ADR-0012)
 
 on:
   schedule:
@@ -23,8 +22,9 @@ permissions:
 
 jobs:
   drill:
+    timeout-minutes: 30
     name: web recovery primitives round-trip
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -32,28 +32,28 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.0
+          bun-version: 1.4.2
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Verify scripts/release/init-journal.sh idempotency
+      - name: Verify scripts/publishing/init-journal.sh idempotency
         shell: bash
         run: |
           set -euo pipefail
-          ENV=ci-drill ./scripts/release/init-journal.sh
-          ENV=ci-drill ./scripts/release/init-journal.sh  # idempotent
+          ENV=ci-drill ./scripts/publishing/init-journal.sh
+          ENV=ci-drill ./scripts/publishing/init-journal.sh  # idempotent
 
-      - name: Verify scripts/release/release-checkpoint.sh SKIP_GATE path
+      - name: Verify scripts/publishing/release-checkpoint.sh SKIP_GATE path
         shell: bash
         run: |
           set -euo pipefail
           ENV=ci-drill SKIP_GATE=1 ISSUE_NUMBER=9999 EXECUTION_GENERATION=1 \
-            ./scripts/release/release-checkpoint.sh
+            ./scripts/publishing/release-checkpoint.sh
           # journal entry must have been written
           test -s docs/journal/ci-drill/$(TZ=Asia/Tokyo date +%Y-%m-%d).jsonl
 
-      - name: Verify scripts/release/tag-release.sh refuses invalid branch
+      - name: Verify scripts/publishing/tag-release.sh refuses invalid branch
         shell: bash
         run: |
           set -euo pipefail
@@ -62,7 +62,7 @@ jobs:
           # smoke test stays in sync with whatever the repo is releasing.
           PKG_VERSION="$(node -p "require('./package.json').version")"
           # Refuses non-release branch — exit code must be 3
-          ./scripts/release/tag-release.sh "${PKG_VERSION}"
+          ./scripts/publishing/tag-release.sh "${PKG_VERSION}"
           exit_code=$?
           set -e
           if [[ "${exit_code}" -ne 3 ]]; then

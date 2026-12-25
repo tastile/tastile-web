@@ -1,4 +1,4 @@
-import { mintBrowserApiToken } from "@/lib/account/api-token-session";
+import { mintBrowserApiToken } from "@/lib/account/apiTokenSession";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import { COOKIE_CORE_BROWSER_TOKEN } from "@/shared/auth/cookies";
 import { cookies } from "next/headers";

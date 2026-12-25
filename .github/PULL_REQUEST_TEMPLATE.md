@@ -33,7 +33,7 @@ pre-merge に発火する。
 - [ ] `bun test <focal-path>` を focal に実行し pass
 - [ ] `bun run test:e2e` が green (auth / billing / proxy / event 変更時のみ)
 - [ ] UI 変更は `.tmp/<screenshot>.png` を `docs/plans/evidence/` に保存した
-- [ ] `scripts/release/release-checkpoint.sh` の出力 journal を `docs/journal/<env>/<date>.jsonl` に記録した
+- [ ] `scripts/publishing/release-checkpoint.sh` の出力 journal を `docs/journal/<env>/<date>.jsonl` に記録した
 
 ## Project fields (ADR-0009)
 
@@ -42,8 +42,7 @@ pre-merge に発火する。
 
 ## Checks
 
-- [ ] `verify-tastile-change` Skill を発火した
-- [ ] `tastile-precommit-review` Skill (web canonical, ADR-0011) を発火した
+- [ ] `verify-tastile-change` Skill を発火した (PR 直前 binding verification; 旧 `tastile-precommit-review` Skill は 2026-09-29 廃止、ADR-0012)
 - [ ] 関連 ADR / Skill を更新した (この PR が workflow / canonical contract を変える場合)
 - [ ] `docs/HARNESS.md` §n を更新した (この PR が architecture / 手順を変える場合)
 - [ ] `AGENTS.md` の ADR pointer を更新した (この PR が web の binding ADR を変える場合)

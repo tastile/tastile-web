@@ -4,7 +4,7 @@
 # the standalone bundle, .next/static, and public/.
 
 # ----- build stage -----
-FROM oven/bun:1.4.4 AS build
+FROM oven/bun:1.4.5 AS build
 WORKDIR /app
 ARG TASTILE_INFISICAL_INJECTED
 ARG NEXT_PUBLIC_E2E_BYPASS_AUTH=0
@@ -16,34 +16,20 @@ ARG APP_VERSION=0.0.0-dev
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_APEX_HOST
 ARG NEXT_PUBLIC_APP_HOST
-ARG NEXT_PUBLIC_COGNITO_CALLBACK_URL
-ARG NEXT_PUBLIC_COGNITO_CLIENT_ID
-ARG NEXT_PUBLIC_COGNITO_ENABLED_PROVIDERS
-ARG NEXT_PUBLIC_COGNITO_HOSTED_UI_DOMAIN
-ARG NEXT_PUBLIC_COGNITO_ISSUER
-ARG NEXT_PUBLIC_COGNITO_JWKS_URL
-ARG NEXT_PUBLIC_COGNITO_LOGOUT_URL
-ARG NEXT_PUBLIC_COGNITO_REGION
-ARG NEXT_PUBLIC_COGNITO_USER_POOL_ID
 ARG NEXT_PUBLIC_DAEMON_BASE_URL
 ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+ARG NEXT_PUBLIC_TASTILE_ANDROID_URL
+ARG NEXT_PUBLIC_TASTILE_STORE_URL
 ENV NEXT_PUBLIC_E2E_BYPASS_AUTH=$NEXT_PUBLIC_E2E_BYPASS_AUTH \
     NEXT_PUBLIC_APP_VERSION=$APP_VERSION
 ENV TASTILE_INFISICAL_INJECTED=$TASTILE_INFISICAL_INJECTED
 ENV NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
     NEXT_PUBLIC_APEX_HOST=$NEXT_PUBLIC_APEX_HOST \
     NEXT_PUBLIC_APP_HOST=$NEXT_PUBLIC_APP_HOST \
-    NEXT_PUBLIC_COGNITO_CALLBACK_URL=$NEXT_PUBLIC_COGNITO_CALLBACK_URL \
-    NEXT_PUBLIC_COGNITO_CLIENT_ID=$NEXT_PUBLIC_COGNITO_CLIENT_ID \
-    NEXT_PUBLIC_COGNITO_ENABLED_PROVIDERS=$NEXT_PUBLIC_COGNITO_ENABLED_PROVIDERS \
-    NEXT_PUBLIC_COGNITO_HOSTED_UI_DOMAIN=$NEXT_PUBLIC_COGNITO_HOSTED_UI_DOMAIN \
-    NEXT_PUBLIC_COGNITO_ISSUER=$NEXT_PUBLIC_COGNITO_ISSUER \
-    NEXT_PUBLIC_COGNITO_JWKS_URL=$NEXT_PUBLIC_COGNITO_JWKS_URL \
-    NEXT_PUBLIC_COGNITO_LOGOUT_URL=$NEXT_PUBLIC_COGNITO_LOGOUT_URL \
-    NEXT_PUBLIC_COGNITO_REGION=$NEXT_PUBLIC_COGNITO_REGION \
-    NEXT_PUBLIC_COGNITO_USER_POOL_ID=$NEXT_PUBLIC_COGNITO_USER_POOL_ID \
     NEXT_PUBLIC_DAEMON_BASE_URL=$NEXT_PUBLIC_DAEMON_BASE_URL \
-    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=$NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY \
+    NEXT_PUBLIC_TASTILE_ANDROID_URL=$NEXT_PUBLIC_TASTILE_ANDROID_URL \
+    NEXT_PUBLIC_TASTILE_STORE_URL=$NEXT_PUBLIC_TASTILE_STORE_URL
 
 # Install deps first for better layer caching
 COPY package.json bun.lock ./
@@ -51,7 +37,14 @@ RUN bun install --frozen-lockfile
 
 # Build standalone output
 COPY . .
-RUN test "$TASTILE_INFISICAL_INJECTED" = "1" && bun run build:prod
+# The contract-derived artifacts (openapi.json, public/openapi.yaml and the
+# generated TypeScript types) are gitignored, so a clean build context does not
+# carry them, and `prebuild` does not run for `build:prod` — the /api/openapi
+# route then fails with "Failed to collect page data". Regenerate them from the
+# pinned openapi/ submodule before building (web#270).
+RUN test "$TASTILE_INFISICAL_INJECTED" = "1" \
+ && bun run sync:openapi \
+ && bun run build:prod
 
 # ----- run stage -----
 FROM node:26-bookworm-slim AS run
@@ -72,4 +65,11 @@ COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
 
 EXPOSE 3000
+
+# Liveness probe against the standalone server's /api/health endpoint
+# (NF04-W01 / tastile-web#252). Uses plain liveness — not the `?deep=1`
+# Core readiness probe — so a Core API outage never restart-loops web.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
 CMD ["node", "server.js"]

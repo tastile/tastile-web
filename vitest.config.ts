@@ -34,13 +34,14 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    setupFiles: ["./src/testSetup.ts"],
     include: [
       "src/**/*.{test,spec}.{ts,tsx}",
       "scripts/**/*.{test,spec}.{ts,tsx}",
       "eslint-local-rules/__tests__/*.test.mjs",
     ],
     exclude: [
-      "e2e/**",
+      "tests/e2e/**",
       "node_modules/**",
       "dist/**",
       ".next/**",
@@ -55,6 +56,9 @@ export default defineConfig({
     // accept the warning so the gate output is honest about what the
     // runtime emits (see evidence/web-warning-filter.txt).
     pool: "forks",
+    // This host reports 173 CPUs; unbounded file fan-out makes jsdom interaction tests
+    // exceed their 5s timeouts. Keep isolated workers while limiting concurrent forks.
+    maxWorkers: 2,
     // jsdom + Stripe mocks + Next helpers added in 0.1.16 push some
     // workers past the default 4 GB V8 ceiling. The Vitest 4 docs let
     // us pass these to the worker entry without pulling in the legacy
@@ -103,7 +107,7 @@ export default defineConfig({
         "src/**/__mocks__/**",
         "src/**/*.d.ts",
         "src/test/**",
-        "src/lib/api/v1/openapi-generated.{d.ts,ts}",
+        "src/shared/api/v1/openapiGenerated.{d.ts,ts}",
         "src/**/index.ts",
       ],
       thresholds: {
@@ -117,6 +121,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@external": path.resolve(__dirname, "./external"),
     },
   },
 });

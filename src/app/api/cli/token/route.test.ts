@@ -1,26 +1,26 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 
-import { s256 } from "@/shared/auth/cli/pkce";
+import { s256 } from "@/shared/auth/cli/flows/pkce";
 
 // Test-controlled mocks for the grant store + core mint.
 const consumeGrantOnceMock = vi.fn();
 const markCoreTokenIdMock = vi.fn();
 const mintTastileApiTokenForUserMock = vi.fn();
 
-vi.mock("@/shared/auth/cli/grant-store", () => ({
+vi.mock("@/shared/auth/cli/grants/grant-store", () => ({
   consumeGrantOnce: (...args: unknown[]) => consumeGrantOnceMock(...args),
   markCoreTokenId: (...args: unknown[]) => markCoreTokenIdMock(...args),
 }));
 
-vi.mock("@/shared/auth/cli/core-mint", () => ({
+vi.mock("@/shared/auth/cli/clients/core-mint", () => ({
   mintTastileApiTokenForUser: (...args: unknown[]) => mintTastileApiTokenForUserMock(...args),
   cliTokenExpiresAtIso: vi.fn().mockReturnValue("2030-01-01T00:00:00.000Z"),
 }));
 
 // Spy on BetterAuth — the route MUST NOT read the session.
 const getSessionSpy = vi.fn().mockResolvedValue(null);
-vi.mock("@/shared/auth/better-auth/server", () => ({
+vi.mock("@/shared/auth/provider/server", () => ({
   getAuth: () => ({
     api: {
       getSession: (...args: unknown[]) => getSessionSpy(...args),
@@ -30,7 +30,7 @@ vi.mock("@/shared/auth/better-auth/server", () => ({
 
 const ORIGINAL_ENV = process.env;
 
-const CHALLENGE = "challenge-test";
+const _CHALLENGE = "challenge-test";
 const REDIRECT = "http://127.0.0.1:1234/callback";
 const PLAINTEXT_CODE = "plaintext-code-do-not-log";
 const VERIFIER = "verifier-test";
@@ -99,6 +99,18 @@ describe("POST /api/cli/token", () => {
       scopes: "tastile.read tastile.write",
       expiresAtIso: "2030-01-01T00:00:00.000Z",
     });
+  });
+
+  it("labels the minted token with the grant's client_id (tastile-desktop, web#253)", async () => {
+    consumeGrantOnceMock.mockResolvedValueOnce(okConsume({ clientId: "tastile-desktop" }));
+    const { POST } = await import("./route");
+    const response = await POST(
+      postJson({ code: PLAINTEXT_CODE, code_verifier: VERIFIER, redirect_uri: REDIRECT }),
+    );
+    expect(response.status).toBe(200);
+    expect(mintTastileApiTokenForUserMock).toHaveBeenCalledWith(
+      expect.objectContaining({ label: "tastile-desktop" }),
+    );
   });
 
   it("rejects extras (client_id, client_secret, etc.) as 400 invalid_body", async () => {

@@ -4,11 +4,11 @@ import "@testing-library/jest-dom/vitest";
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
+import { renderWithMantine } from "@/renderWithMantine";
 import { ProjectColorRow } from "./ProjectColorRow";
 
-vi.mock("@/shared/hooks/use-workspaces", () => ({
+vi.mock("@/shared/hooks/data/use-workspaces", () => ({
   useWorkspaces: vi.fn(),
   orderWorkspaceTree: (items: unknown[]) =>
     (items as Array<{ id: string; display_name: string }>).map((w, depth) => ({
@@ -17,7 +17,7 @@ vi.mock("@/shared/hooks/use-workspaces", () => ({
     })),
 }));
 
-import { useWorkspaces } from "@/shared/hooks/use-workspaces";
+import { useWorkspaces } from "@/shared/hooks/data/use-workspaces";
 
 const mockUseWorkspaces = vi.mocked(useWorkspaces);
 

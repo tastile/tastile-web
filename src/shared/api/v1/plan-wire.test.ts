@@ -113,8 +113,33 @@ describe("convertTerm (internally-tagged → externally-tagged wire form)", () =
     });
   });
 
-  it("converts a GapTerm with nested AnchorSelectors", () => {
+  it("converts a CalendarTerm with time and date range to core serde shape", () => {
     expect(
+      convertTerm({
+        kind: "calendar",
+        value: {
+          weekdayMask: 0b0011111,
+          timeStart: "09:30",
+          timeEnd: "18:00:15",
+          holidayKind: 1,
+          dateRange: { startDate: "2026-04-01", endDate: "2026-09-30" },
+          offsetMin: 540,
+        },
+      }),
+    ).toEqual({
+      Calendar: {
+        weekday_mask: 0b0011111,
+        time_start: { hour: 9, minute: 30, second: 0, nanos: 0 },
+        time_end: { hour: 18, minute: 0, second: 15, nanos: 0 },
+        holiday_kind: 1,
+        date_range: { start: "2026-04-01", end: "2026-09-30" },
+        offset_min: 540,
+      },
+    });
+  });
+
+  it("rejects a GapTerm: the store model cannot express core Scope/AnchorSelector (web#275)", () => {
+    expect(() =>
       convertTerm({
         kind: "gap",
         value: {
@@ -124,14 +149,13 @@ describe("convertTerm (internally-tagged → externally-tagged wire form)", () =
           size: { minMs: 600_000, maxMs: 3_600_000 },
         },
       }),
-    ).toEqual({
-      Gap: {
-        scope: 0,
-        left_anchor: { reference_id: "ref-a", point: 0 },
-        right_anchor: { reference_id: "ref-b", point: 1 },
-        size: { min_ms: 600_000, max_ms: 3_600_000 },
-      },
-    });
+    ).toThrowError(/cannot be serialized/);
+  });
+
+  it("rejects every store term kind without a faithful wire mapping", () => {
+    for (const kind of ["moment", "gap", "fact", "metric", "feedback", "life"]) {
+      expect(() => convertTerm({ kind, value: {} })).toThrowError(/cannot be serialized/);
+    }
   });
 
   it("passes through a non-Term object via camelToSnakeDeep", () => {
@@ -219,7 +243,16 @@ describe("convertCondition (internally-tagged → externally-tagged wire form)",
     ).toEqual({
       Any: [
         {
-          Term: { Calendar: { weekday_mask: 0 } },
+          Term: {
+            Calendar: {
+              weekday_mask: 0,
+              time_start: null,
+              time_end: null,
+              holiday_kind: 2,
+              date_range: null,
+              offset_min: null,
+            },
+          },
         },
       ],
     });
@@ -707,5 +740,22 @@ describe("toWireSetPlanBody (id normalisation)", () => {
     expect(wire.completion.tasks[0].complete).toEqual({
       Term: { Task: { task_id: taskId, state: "Completed" } },
     });
+  });
+
+  it("rejects non-empty plan.metrics: the store Metric model cannot produce ScalarExpressionSchema (web#275)", () => {
+    const storePlan: StorePlanInput = {
+      role: 0,
+      references: [],
+      completion: {
+        root: { kind: 0, children: [], term: null },
+        timeRequirements: [],
+        tasks: [],
+      },
+      planning: { placementRules: [], nestingRules: [], flows: [] },
+      metrics: [{ id: "m1", output: 0, expression: { kind: "literal", value: 1 }, limit: null }],
+      decisions: [],
+    };
+
+    expect(() => toWireSetPlanBody(storePlan)).toThrowError(/plan\.metrics/);
   });
 });

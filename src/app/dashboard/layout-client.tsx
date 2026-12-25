@@ -1,20 +1,21 @@
 "use client";
 
-import { NotificationsMenu } from "@/features/view-notifications/ui/NotificationsMenu";
-import { AuthProvider, useAuth } from "@/shared/context/auth-context";
+import { PromptCenter } from "@/features/resolve-prompts/ui/PromptCenter";
+import { NotificationsMenu } from "@/features/view-notifications/Menu";
+import { AuthProvider, useAuth } from "@/shared/context/authSession";
 import {
   SidePanelProvider,
   useSidePanelContent,
-} from "@/shared/context/side-panel-context";
-import { ExecutionEngineProvider } from "@/shared/hooks/execution-engine-context";
+} from "@/shared/context/sidePanel";
+import { ExecutionEngineProvider } from "@/shared/hooks/execution/engineContext";
 import { useTranslation } from "@/shared/i18n/use-translation";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
-import { BottomSheet } from "@/shared/ui/BottomSheet";
-import { SearchOverlay } from "@/shared/ui/SearchOverlay";
-import { SecurityLockGate } from "@/shared/ui/SecurityLockGate";
-import { ActivityBar } from "@/widgets/activity-bar/ui/ActivityBar";
-import { FloatingHeader } from "@/widgets/floating-header/ui/FloatingHeader";
-import { SideToolPanel } from "@/widgets/side-tool-panel/ui/SideToolPanel";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
+import { BottomSheet } from "@/shared/ui/overlays/BottomSheet";
+import { SearchOverlay } from "@/shared/ui/overlays/SearchOverlay";
+import { SecurityLockGate } from "@/shared/ui/account/SecurityLockGate";
+import { ActivityBar } from "@/widgets/activity-bar/PresenceIndicator";
+import { FloatingHeader } from "@/widgets/floating-header/TopBar";
+import { SideToolPanel } from "@/widgets/sideToolPanel";
 import { ActionIcon } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { PanelLeftDashed } from "lucide-react";
@@ -28,7 +29,7 @@ import { useEffect, useRef } from "react";
 // the store subscription is wired before open.
 const QuickCreatePanel = dynamic(
   () =>
-    import("@/features/create-tile/ui/QuickCreatePanel").then(
+    import("@/features/create-tile/ui/shell/QuickCreatePanel").then(
       (m) => m.QuickCreatePanel,
     ),
   { ssr: false },
@@ -144,6 +145,9 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       {/* QuickCreatePanel: desktop = right slide, mobile = bottom slide-up. */}
       <QuickCreatePanel />
 
+      {/* Drift prompts awaiting the user's decision (web#192). */}
+      <PromptCenter />
+
       {/* Mobile side-panel floating action button (only when below md and content exists) */}
       <MobileSidePanelFab onClick={openMobileSidePanel} />
 
@@ -170,7 +174,8 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 // ────────────────────────────────────────────────────────────────────
 function MobileSidePanelFab({ onClick }: { onClick: () => void }) {
   const { t } = useTranslation();
-  const hasContent = useSidePanelContent() != null;
+  const sidePanelContent = useSidePanelContent();
+  const hasContent = sidePanelContent !== null && sidePanelContent !== undefined;
   if (!hasContent) return null;
   return (
     <ActionIcon

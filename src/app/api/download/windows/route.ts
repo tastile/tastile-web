@@ -1,4 +1,4 @@
-import { fetchDesktopReleaseInfo } from "@/lib/desktop-release";
+import { fetchDesktopReleaseInfo } from "@/lib/version/desktop-release";
 import { NextResponse } from "next/server";
 
 export async function GET() {

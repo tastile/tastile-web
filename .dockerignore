@@ -1,0 +1,38 @@
+# Build context exclusions (web#270).
+#
+# `COPY . .` copies the whole context over the layer produced by
+# `bun install --frozen-lockfile`. Without these exclusions a developer's
+# host node_modules (possibly a different platform) would replace the
+# container's install, and the build context would carry gigabytes of
+# host-side build output into the image.
+
+# Installed by the build stage itself — never copy a host install over it.
+node_modules
+
+# Local build output.
+.next
+.next-*
+out
+dist
+
+# VCS metadata: the image build does not need it (the web image reports its
+# version through the APP_VERSION build arg / image label, not from git).
+.git
+.gitignore
+
+# Local environment files. The production build refuses to run when any of
+# these exist, and they must never reach an image layer.
+.env
+.env.*
+!.env.example
+
+# Editor / OS noise.
+.vscode
+.idea
+.DS_Store
+
+# Local scratch and evidence output.
+.tmp
+coverage
+playwright-report
+test-results

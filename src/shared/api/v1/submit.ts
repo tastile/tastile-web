@@ -1,14 +1,14 @@
-import { recordTileCreateAttempt } from "@/shared/analytics/tile-create";
+import { recordTileCreateAttempt } from "@/shared/tileCreateAnalytics";
 import { getCoreToken } from "@/shared/api/core-token";
 import { isCloudDirectEnabled } from "@/shared/api/endpoints";
-import { resolvePublicCloudApiBaseUrl } from "@/shared/config/cloud-api-base-url";
-import { ApiErrorKind } from "@/shared/model/v1/constants";
-import type { ApiError } from "@/shared/model/v1/envelope";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
-import type { ApiClient } from "./endpoints";
-import { buildQuickCreateSchedulePayload } from "./quick-create-schedule-wire";
-import { publishScheduleDefinition } from "./schedule-definition";
-import { updatePlacementChanges, updateTileCommand } from "./tile-commands";
+import { resolvePublicCloudApiBaseUrl } from "@/shared/config/cloudApiBaseUrl";
+import { ApiErrorKind } from "@/shared/model/v1/core/constants";
+import type { ApiError } from "@/shared/model/v1/core/envelope";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
+import type { ApiClient } from "./core/endpoints";
+import { buildQuickCreateSchedulePayload } from "./schedules/quickCreateScheduleWire";
+import { publishScheduleDefinition } from "./schedules/schedule-definition";
+import { updatePlacementChanges, updateTileCommand } from "./tiles/tile-commands";
 
 /**
  * Dev / E2E bypass token. Returned by `getIdToken` when
@@ -29,8 +29,8 @@ export interface SubmitOptions {
  * Construct a ApiClient for the web app.
  *
  * Honors `NEXT_PUBLIC_E2E_BYPASS_AUTH=1` for local development: when set,
- * `getIdToken` returns the dev token instead of calling Cognito. The v1
- * daemon must be configured to accept the token (out of scope here).
+ * `getIdToken` returns the dev token instead of the session API token.
+ * The v1 daemon must be configured to accept the token (out of scope here).
  */
 export function makeClient(): ApiClient {
   const e2eBypass = process.env.NEXT_PUBLIC_E2E_BYPASS_AUTH === "1";
@@ -317,6 +317,27 @@ export async function submitUpdateTile(options: SubmitOptions): Promise<SubmitRe
   const state = useQuickCreateStore.getState();
   const tileId = state.editingTileId;
   const placementId = state.editingId;
+
+  // SourceTile edit path (v1/14 §17): the recurring editor hydrates from
+  // `GET /v1/sources/{id}` and submits the full write-shaped
+  // definition via `PUT /v1/sources/{id}` with `expected_revision`.
+  // plan / flows / relations round-trip verbatim from the read so unedited
+  // members are preserved; only tile identity and schedule reflect edits.
+  if (state.sourceEdit) {
+    const edit = state.sourceEdit;
+    const { buildSourceTileUpdatePayload } = await import("./tiles/sourceTileEdit");
+    const { updateSourceTile } = await import("./tiles/sources");
+    const res = await updateSourceTile({
+      client: options.client,
+      sourceTileId: edit.sourceTileId,
+      expectedRevision: edit.revision,
+      payload: buildSourceTileUpdatePayload({ state, edit }),
+    });
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+    return { ok: true, tileId: edit.sourceTileId };
+  }
 
   if (!tileId) {
     return {

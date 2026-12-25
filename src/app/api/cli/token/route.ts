@@ -1,12 +1,12 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getClient } from "@/shared/auth/cli/clients";
+import { getClient } from "@/shared/auth/cli/clients/client";
 import {
   consumeGrantOnce,
   markCoreTokenId,
-} from "@/shared/auth/cli/grant-store";
-import { cliTokenExpiresAtIso, mintTastileApiTokenForUser } from "@/shared/auth/cli/core-mint";
-import { hashGrantCode, s256 } from "@/shared/auth/cli/pkce";
+} from "@/shared/auth/cli/grants/grant-store";
+import { cliTokenExpiresAtIso, mintTastileApiTokenForUser } from "@/shared/auth/cli/clients/core-mint";
+import { hashGrantCode, s256 } from "@/shared/auth/cli/flows/pkce";
 
 // /api/cli/token — POST (Issue #153, plan D7).
 //
@@ -127,7 +127,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   const expiresAtIso = cliTokenExpiresAtIso();
   const minted = await mintTastileApiTokenForUser({
     userSub: consumed.userSub,
-    label: "tastile-cli",
+    // The grant's client_id is the token label so the account token list
+    // can tell `tastile-cli` and `tastile-desktop` credentials apart
+    // (web#253 contract). Both are registered, reviewed values — never
+    // caller-supplied free text.
+    label: consumed.clientId,
     scopes: consumed.scopesEffective,
     expiresAtIso,
   });

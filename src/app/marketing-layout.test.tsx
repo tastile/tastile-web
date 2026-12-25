@@ -9,9 +9,9 @@ import LoginPage from "@/app/login/page";
 import PricingPage from "@/app/pricing/page";
 import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
-import { renderWithMantine } from "@/test/render-with-mantine";
+import { renderWithMantine } from "@/renderWithMantine";
 
-vi.mock("@/lib/desktop-release", () => ({
+vi.mock("@/lib/version/desktop-release", () => ({
 	fetchDesktopReleaseInfo: async () => ({ latestVersion: "test-version" }),
 }));
 vi.mock("@/components/NavControls", () => ({
@@ -27,7 +27,8 @@ vi.mock("@/shared/i18n/use-translation", () => ({
 				"auth.signup.emailLabel": "Email",
 				"auth.signup.passwordLabel": "Password",
 				"auth.signup.backToSignin": "Back to sign in",
-				"auth.signup.success": "Verification email sent. Confirm your address, then sign in.",
+				"auth.signup.success": "Account created. Continue to Tastile below.",
+				"auth.signup.continueToApp": "Open Tastile",
 				"auth.signup.termsLink": "Terms of Service",
 				"auth.signup.privacyLink": "Privacy Policy",
 				"auth.signup.legalNotice":
@@ -77,11 +78,18 @@ describe("marketing page layout consistency", () => {
 			"utf8",
 		);
 
+		const staticBuildScript = readFileSync(
+			join(process.cwd(), "scripts/build/staticSite.mts"),
+			"utf8",
+		);
+
 		expect(globalsCss).not.toContain("var(--font-inter)");
 		expect(globalsCss).not.toContain("var(--font-geist-mono)");
 		expect(globalsCss).toContain(
-			'--font-sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;',
+			'--font-sans: "Noto Sans JP", "Noto Sans CJK JP", "Noto Sans KR", "Noto Sans SC", "Helvetica Neue", Helvetica, Arial, "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;',
 		);
+		expect(staticBuildScript).not.toContain("fonts.googleapis.com");
+		expect(staticBuildScript).not.toContain("fonts.gstatic.com");
 		expect(rootLayout).not.toContain("Mock font variables");
 		expect(rootLayout).toContain('from "next/font/google"');
 		expect(rootLayout).toContain('Zen_Kaku_Gothic_New');

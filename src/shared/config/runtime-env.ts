@@ -1,8 +1,8 @@
-const LOCAL_ENVIRONMENTS = new Set(["development", "dev", "test", "ci", "local"]);
+const LOCAL_ENVS = new Set(["development", "dev", "test", "ci", "local"]);
 
 export function isProtectedWebRuntime(): boolean {
-  const environment = (process.env.TASTILE_ENV ?? "").trim().toLowerCase();
-  return !LOCAL_ENVIRONMENTS.has(environment);
+  const env = (process.env.TASTILE_ENV ?? "").trim().toLowerCase();
+  return !LOCAL_ENVS.has(env);
 }
 
 /** Local-only auth bypass. Staging and production always use real auth. */

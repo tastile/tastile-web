@@ -1,0 +1,1182 @@
+{
+  "lang": "en",
+  "viewport": 390,
+  "positions": [
+    0,
+    20,
+    563,
+    1107,
+    1650,
+    2193,
+    2737,
+    2910
+  ],
+  "stages": [
+    {
+      "scrollLeft": 0,
+      "needleStatus": [
+        {
+          "needle": "30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 95,
+              "right": 133,
+              "inside": true
+            },
+            {
+              "left": 123,
+              "right": 302,
+              "inside": true
+            },
+            {
+              "left": 626,
+              "right": 857,
+              "inside": false
+            },
+            {
+              "left": 1264,
+              "right": 1345,
+              "inside": false
+            },
+            {
+              "left": 1264,
+              "right": 1345,
+              "inside": false
+            },
+            {
+              "left": 1786,
+              "right": 1900,
+              "inside": false
+            }
+          ]
+        },
+        {
+          "needle": "Tue/Thu",
+          "inside": true,
+          "matches": [
+            {
+              "left": 265,
+              "right": 338,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "term",
+          "inside": true,
+          "matches": [
+            {
+              "left": 93,
+              "right": 135,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "priority",
+          "inside": true,
+          "matches": [
+            {
+              "left": 268,
+              "right": 335,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "one declaration",
+          "inside": true,
+          "matches": [
+            {
+              "left": 129,
+              "right": 296,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Tue / Thu 07:10 · 30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 123,
+              "right": 302,
+              "inside": true
+            },
+            {
+              "left": 626,
+              "right": 857,
+              "inside": false
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 36,
+        "right": 120,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 20,
+      "needleStatus": [
+        {
+          "needle": "30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 75,
+              "right": 113,
+              "inside": true
+            },
+            {
+              "left": 103,
+              "right": 282,
+              "inside": true
+            },
+            {
+              "left": 606,
+              "right": 837,
+              "inside": false
+            },
+            {
+              "left": 1244,
+              "right": 1325,
+              "inside": false
+            },
+            {
+              "left": 1244,
+              "right": 1325,
+              "inside": false
+            },
+            {
+              "left": 1766,
+              "right": 1880,
+              "inside": false
+            }
+          ]
+        },
+        {
+          "needle": "Tue/Thu",
+          "inside": true,
+          "matches": [
+            {
+              "left": 245,
+              "right": 318,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "term",
+          "inside": true,
+          "matches": [
+            {
+              "left": 73,
+              "right": 115,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "priority",
+          "inside": true,
+          "matches": [
+            {
+              "left": 248,
+              "right": 315,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "one declaration",
+          "inside": true,
+          "matches": [
+            {
+              "left": 109,
+              "right": 276,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Tue / Thu 07:10 · 30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 103,
+              "right": 282,
+              "inside": true
+            },
+            {
+              "left": 606,
+              "right": 837,
+              "inside": false
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 16,
+        "right": 100,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 563,
+      "needleStatus": [
+        {
+          "needle": "Tue / Thu 07:10 · 30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": -440,
+              "right": -261,
+              "inside": false
+            },
+            {
+              "left": 63,
+              "right": 294,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "occurrences",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 125,
+              "right": 231,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Tue",
+          "inside": true,
+          "matches": [
+            {
+              "left": 211,
+              "right": 277,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -298,
+              "right": -225,
+              "inside": false
+            },
+            {
+              "left": -440,
+              "right": -261,
+              "inside": false
+            },
+            {
+              "left": 63,
+              "right": 294,
+              "inside": true
+            },
+            {
+              "left": 86,
+              "right": 112,
+              "inside": true
+            },
+            {
+              "left": 244,
+              "right": 270,
+              "inside": true
+            },
+            {
+              "left": 595,
+              "right": 622,
+              "inside": false
+            }
+          ]
+        },
+        {
+          "needle": "Thu",
+          "inside": true,
+          "matches": [
+            {
+              "left": 211,
+              "right": 277,
+              "inside": true
+            },
+            {
+              "left": 32,
+              "right": 51,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -298,
+              "right": -225,
+              "inside": false
+            },
+            {
+              "left": -440,
+              "right": -261,
+              "inside": false
+            },
+            {
+              "left": 63,
+              "right": 294,
+              "inside": true
+            },
+            {
+              "left": 164,
+              "right": 192,
+              "inside": true
+            },
+            {
+              "left": 322,
+              "right": 350,
+              "inside": true
+            },
+            {
+              "left": 595,
+              "right": 623,
+              "inside": false
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 16,
+        "right": 101,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 1107,
+      "needleStatus": [
+        {
+          "needle": "fixed / open / 07:10",
+          "inside": true,
+          "matches": [
+            {
+              "left": 19,
+              "right": 185,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "07:10 · 30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": -984,
+              "right": -805,
+              "inside": false
+            },
+            {
+              "left": -481,
+              "right": -250,
+              "inside": false
+            },
+            {
+              "left": 157,
+              "right": 238,
+              "inside": true
+            },
+            {
+              "left": 157,
+              "right": 238,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "open",
+          "inside": true,
+          "matches": [
+            {
+              "left": 304,
+              "right": 335,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 19,
+              "right": 185,
+              "inside": true
+            },
+            {
+              "left": 292,
+              "right": 324,
+              "inside": true
+            },
+            {
+              "left": 292,
+              "right": 324,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "placed",
+          "inside": true,
+          "matches": [
+            {
+              "left": 163,
+              "right": 221,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Tue",
+          "inside": true,
+          "matches": [
+            {
+              "left": 211,
+              "right": 277,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -842,
+              "right": -769,
+              "inside": false
+            },
+            {
+              "left": -984,
+              "right": -805,
+              "inside": false
+            },
+            {
+              "left": -481,
+              "right": -250,
+              "inside": false
+            },
+            {
+              "left": -458,
+              "right": -432,
+              "inside": false
+            },
+            {
+              "left": -300,
+              "right": -274,
+              "inside": false
+            },
+            {
+              "left": 51,
+              "right": 78,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Thu",
+          "inside": true,
+          "matches": [
+            {
+              "left": 211,
+              "right": 277,
+              "inside": true
+            },
+            {
+              "left": 32,
+              "right": 51,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -842,
+              "right": -769,
+              "inside": false
+            },
+            {
+              "left": -984,
+              "right": -805,
+              "inside": false
+            },
+            {
+              "left": -481,
+              "right": -250,
+              "inside": false
+            },
+            {
+              "left": -380,
+              "right": -352,
+              "inside": false
+            },
+            {
+              "left": -222,
+              "right": -194,
+              "inside": false
+            },
+            {
+              "left": 51,
+              "right": 79,
+              "inside": true
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 16,
+        "right": 100,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 1650,
+      "needleStatus": [
+        {
+          "needle": "11m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 83,
+              "right": 115,
+              "inside": true
+            },
+            {
+              "left": 89,
+              "right": 241,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "12m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 197,
+              "right": 228,
+              "inside": true
+            },
+            {
+              "left": 89,
+              "right": 241,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "7m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 295,
+              "right": 317,
+              "inside": true
+            },
+            {
+              "left": 262,
+              "right": 351,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "pause",
+          "inside": true,
+          "matches": [
+            {
+              "left": 138,
+              "right": 156,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 134,
+              "right": 172,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "planned 30m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 136,
+              "right": 250,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "11m + 12m active",
+          "inside": true,
+          "matches": [
+            {
+              "left": 89,
+              "right": 241,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "unmet 7m",
+          "inside": true,
+          "matches": [
+            {
+              "left": 262,
+              "right": 351,
+              "inside": true
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 16,
+        "right": 100,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 2193,
+      "needleStatus": [
+        {
+          "needle": "fact",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 54,
+              "right": 77,
+              "inside": true
+            },
+            {
+              "left": 759,
+              "right": 780,
+              "inside": false
+            }
+          ]
+        },
+        {
+          "needle": "fixed",
+          "inside": true,
+          "matches": [
+            {
+              "left": 145,
+              "right": 181,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -1067,
+              "right": -901,
+              "inside": false
+            },
+            {
+              "left": 140,
+              "right": 167,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "future",
+          "inside": true,
+          "matches": [
+            {
+              "left": 51,
+              "right": 179,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 229,
+              "right": 266,
+              "inside": true
+            },
+            {
+              "left": 27,
+              "right": 280,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "only movable future changes",
+          "inside": true,
+          "matches": [
+            {
+              "left": 27,
+              "right": 280,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "judgment remains",
+          "inside": true,
+          "matches": [
+            {
+              "left": 72,
+              "right": 234,
+              "inside": true
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 16,
+        "right": 101,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 2737,
+      "needleStatus": [
+        {
+          "needle": "declare",
+          "inside": true,
+          "matches": [
+            {
+              "left": 205,
+              "right": 245,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "fact",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -490,
+              "right": -467,
+              "inside": false
+            },
+            {
+              "left": 215,
+              "right": 236,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "change",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -517,
+              "right": -264,
+              "inside": false
+            },
+            {
+              "left": 206,
+              "right": 244,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Core",
+          "inside": true,
+          "matches": [
+            {
+              "left": 170,
+              "right": 209,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 304,
+              "right": 353,
+              "inside": true
+            },
+            {
+              "left": 175,
+              "right": 380,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Effective",
+          "inside": true,
+          "matches": [
+            {
+              "left": 303,
+              "right": 354,
+              "inside": true
+            },
+            {
+              "left": 175,
+              "right": 380,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "clients",
+          "inside": true,
+          "matches": [
+            {
+              "left": 206,
+              "right": 244,
+              "inside": true
+            },
+            {
+              "left": 201,
+              "right": 381,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "read model",
+          "inside": true,
+          "matches": [
+            {
+              "left": 296,
+              "right": 362,
+              "inside": true
+            },
+            {
+              "left": 175,
+              "right": 380,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "command",
+          "inside": true,
+          "matches": [
+            {
+              "left": 196,
+              "right": 254,
+              "inside": true
+            },
+            {
+              "left": 201,
+              "right": 381,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Core derives Effective + read model",
+          "inside": true,
+          "matches": [
+            {
+              "left": 175,
+              "right": 380,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "clients render / command back",
+          "inside": true,
+          "matches": [
+            {
+              "left": 201,
+              "right": 381,
+              "inside": true
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 176,
+        "right": 260,
+        "inside": true
+      }
+    },
+    {
+      "scrollLeft": 2910,
+      "needleStatus": [
+        {
+          "needle": "declare",
+          "inside": true,
+          "matches": [
+            {
+              "left": 32,
+              "right": 72,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "fact",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -663,
+              "right": -640,
+              "inside": false
+            },
+            {
+              "left": 42,
+              "right": 63,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "change",
+          "inside": true,
+          "matches": [
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": -690,
+              "right": -437,
+              "inside": false
+            },
+            {
+              "left": 33,
+              "right": 71,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Core",
+          "inside": true,
+          "matches": [
+            {
+              "left": 170,
+              "right": 209,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 0,
+              "right": 0,
+              "inside": true
+            },
+            {
+              "left": 131,
+              "right": 180,
+              "inside": true
+            },
+            {
+              "left": 2,
+              "right": 207,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Effective",
+          "inside": true,
+          "matches": [
+            {
+              "left": 130,
+              "right": 181,
+              "inside": true
+            },
+            {
+              "left": 2,
+              "right": 207,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "clients",
+          "inside": true,
+          "matches": [
+            {
+              "left": 33,
+              "right": 71,
+              "inside": true
+            },
+            {
+              "left": 28,
+              "right": 208,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "read model",
+          "inside": true,
+          "matches": [
+            {
+              "left": 123,
+              "right": 189,
+              "inside": true
+            },
+            {
+              "left": 2,
+              "right": 207,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "command",
+          "inside": true,
+          "matches": [
+            {
+              "left": 23,
+              "right": 81,
+              "inside": true
+            },
+            {
+              "left": 28,
+              "right": 208,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "Core derives Effective + read model",
+          "inside": true,
+          "matches": [
+            {
+              "left": 2,
+              "right": 207,
+              "inside": true
+            }
+          ]
+        },
+        {
+          "needle": "clients render / command back",
+          "inside": true,
+          "matches": [
+            {
+              "left": 28,
+              "right": 208,
+              "inside": true
+            }
+          ]
+        }
+      ],
+      "detailLink": {
+        "left": 3,
+        "right": 87,
+        "inside": true
+      }
+    }
+  ],
+  "allRequiredTextInside": true,
+  "allDetailLinksInside": true
+}

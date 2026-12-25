@@ -1,18 +1,25 @@
 {
   "$schema": "https://knip.dev/schema.json",
-  "project": ["src/**"],
+  "project": [
+    "src/**"
+  ],
   "ignore": [
-    "src/lib/vendored/**"
+    "external/**"
   ],
   "ignoreIssues": {
-    "src/shared/hooks/use-media-query.ts": ["exports"],
-    "src/features/manage-schedule/ui/useResponsiveBreakpoint.ts": ["exports"]
+    "src/shared/hooks/viewport/useMediaQuery.ts": [
+      "exports"
+    ],
+    "src/features/manage-schedule/ui/hooks/useResponsiveBreakpoint.ts": [
+      "exports"
+    ]
   },
   "ignoreBinaries": [
     "wslc",
     "uvx"
   ],
   "ignoreDependencies": [
-    "pg-cloudflare"
+    "pg-cloudflare",
+    "rrule"
   ]
 }

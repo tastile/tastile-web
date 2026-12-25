@@ -84,6 +84,7 @@ probe*raw*.json
 .agents/worktrees/
 .agents/sessions/
 .agents/cache/
+.mace/
 
 # Dist artifacts / screenshots / zips
 .tmp-screens/
@@ -95,8 +96,9 @@ bun.lockb.bak
 
 # Diagnostic artifacts (react-doctor, debug screenshots, manual walkthroughs)
 # policy §30 / §31: scratch evidence never enters release.
-# Kept tracked: evidence/2026-07-29-*/ (plan evidence bundles),
-# evidence/web-*.txt (point-in-time snapshots).
+# Evidence lifecycle (quality-gate): ephemeral/release-scoped evidence stays
+# untracked under .tmp/runs/ or docs/evidence/ (written by e2e scripts);
+# durable research is promoted under docs/research/.
 .doctor-cache/
 evidence/doctor/
 evidence/*.log
@@ -118,11 +120,29 @@ docs/trace/
 # Local dev-server lifecycle artifacts (never enter release)
 /dev-server.log
 /dev-server.pid
-# Plan evidence: screenshots are scratch, JSON evidence is committed separately
-/docs/plans/evidence/**/screenshots/
-/docs/plans/evidence/**/dev-server.log
-/docs/plans/evidence/**/dev-server.pid
+# E2E run evidence: screenshots are scratch, JSON evidence is committed separately
+/docs/evidence/**/screenshots/
+/docs/evidence/**/dev-server.log
+/docs/evidence/**/dev-server.pid
 # Local-only commit fingerprint journal written by .githooks/pre-commit on every
 # commit. External side-effect journals (development / staging / production)
 # remain tracked under docs/journal/<env>/.
 /docs/journal/local/
+
+# Static site build intermediate (NF04-W05)
+site/.build/
+
+# Machine-local tool caches (absolute paths; never canonical source)
+/.impeccable/
+
+# Archived / scratch trees kept out of the canonical index (history preserves them)
+/.deprecated/
+/docs/archive/
+/evidence/
+/docs/evidence/
+
+# External Agent Skills restored from skills-lock.json on bootstrap
+# (bunx skills install --frozen-lockfile); see organization profile.
+.agents/skills/modern-web-guidance/
+.agents/skills/design-discipline/
+.agents/skills/design-intent/

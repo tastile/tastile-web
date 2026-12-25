@@ -1,13 +1,13 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { getClient, intersectScopes } from "@/shared/auth/cli/clients";
-import { validateLoopbackRedirect } from "@/shared/auth/cli/redirect-uri";
+import { getClient, intersectScopes } from "@/shared/auth/cli/clients/client";
+import { validateLoopbackRedirect } from "@/shared/auth/cli/flows/redirect-uri";
 import {
   insertPendingConsent,
-} from "@/shared/auth/cli/pending-consent-store";
+} from "@/shared/auth/cli/grants/pendingConsentStore";
 import { resolveAuthenticatedUserSub } from "@/shared/auth/authenticated-session";
 import { getPublicOrigin } from "@/shared/auth/public-origin";
-import { safeNextPath } from "@/shared/auth/safe-next-path";
+import { safeNextPath } from "@/shared/auth/safeNextPath";
 
 // /cli/authorize — GET (Issue #153, plan D6).
 //

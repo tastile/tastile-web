@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useQuickCreateStore } from "@/shared/stores/quick-create-store";
+import { useQuickCreateStore } from "@/shared/stores/quickCreateStore";
 import { submitCreateTile } from "./submit";
 
 const ORIGINAL_ENV = { ...process.env };
@@ -103,7 +103,20 @@ describe("submitCreateTile — atomic schedule definition publish", () => {
     expect(mockFetch.mock.calls[0][0]).toBe("https://api.example.com/v1/schedule-definitions");
     const request = JSON.parse(mockFetch.mock.calls[0][1].body as string);
     expect(request.payload.plan.completion.root).toEqual({
-      All: [{ Term: { Calendar: { weekday_mask: 31 } } }],
+      All: [
+        {
+          Term: {
+            Calendar: {
+              weekday_mask: 31,
+              holiday_kind: 2,
+              offset_min: null,
+              time_start: null,
+              time_end: null,
+              date_range: null,
+            },
+          },
+        },
+      ],
     });
     expect(request.payload.recurrence).toBeNull();
   });

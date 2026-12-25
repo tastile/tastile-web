@@ -1,0 +1,96 @@
+schema_version: 1
+profile_version: 0.1.0
+updated_at: "2026-12-24"
+status: active
+
+stack:
+  app_type: web application (Next.js App Router thin client for tastile-core)
+  language: TypeScript
+  framework: Next.js 16 / React 19
+  package_manager: Bun
+  toolchain:
+    bun: "1.4.2"
+    node: "20 (container runtime, see Containerfile)"
+    authority: mise.toml + package.json + bun.lock
+
+guidance_sources:
+  - name: Next.js 16 bundled docs (node_modules/next/dist/docs)
+    source: https://nextjs.org/docs
+    checked_at: "2026-12-24"
+  - name: Repository canonical commands (tastile-web AGENTS.md)
+    source: AGENTS.md
+    checked_at: "2026-12-24"
+
+verification_taxonomy:
+  unit:
+    meaning: isolated logic/component behavior without external boundaries
+    current_examples:
+      - bun run test:unit (Vitest)
+  smoke:
+    meaning: dev server / production bundle starts and serves the dashboard shell
+    current_examples:
+      - bun run build:prod (release lane)
+  integration:
+    meaning: ticket-applicable boundary verification (auth/BFF, DB grant store, contract) on the current candidate
+    current_examples:
+      - bun run check (fast lane, includes unit suite)
+      - targeted Playwright specs under e2e/ for touched flows
+  contract:
+    meaning: OpenAPI generated types match the tastile-core spec staged from the openapi submodule
+    current_examples:
+      - bun run generate-types
+  end_to_end:
+    meaning: user-visible critical flows in a real browser
+    current_examples:
+      - bun run test:e2e (Playwright, targeted specs per ticket)
+
+change_type_mapping:
+  pure_logic_or_component:
+    required: validate:fast
+  api_auth_or_db_boundary:
+    required: validate:integration plus targeted integration tests
+  user_visible_flow:
+    required: validate:integration plus targeted Playwright coverage
+  build_or_packaging:
+    required: validate:release
+  release_candidate:
+    required: validate:release
+
+entrypoints:
+  fast: mise run validate:fast
+  integration: mise run validate:integration
+  release: mise run validate:release
+
+# aude-skills contract (verification-stage-placement.md / guard-rules.md):
+# lane declarations verified by guard AG-CI-002. fast and integration share
+# the canonical `bun run check` entry point today; integration additionally
+# requires the ticket-applicable targeted tests from change_type_mapping.
+lanes:
+  fast: "mise run validate:fast"
+  integration: "mise run validate:integration"
+  release: "mise run validate:release"
+
+waivers: []
+
+ci:
+  workflow: .github/workflows/pr-smoke.yml
+  trigger_semantics:
+    pull_request: fast lane (bun run check) plus targeted specs
+    push_main_or_release: release lane via quality.yml verify job
+    workflow_dispatch: manual deep verification
+  concurrency:
+    cancels_superseded_validation: true
+  permissions:
+    contents: read
+
+failure_policy:
+  fail_closed: true
+  successful_claims_require:
+    - current candidate SHA
+    - the canonical entry point actually executed
+    - no skipped required validation
+    - no ignored failing exit status
+  prohibited:
+    - treating unreadable rule definitions as success
+    - presenting mock-only checks as integration evidence
+    - reusing stale validation after the candidate changes
