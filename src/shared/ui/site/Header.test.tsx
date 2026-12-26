@@ -4,7 +4,7 @@ import "@testing-library/jest-dom/vitest";
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { SiteHeader } from "@/shared/ui/site/Header";
 
 vi.mock("@/components/NavControls", () => ({
@@ -51,6 +51,10 @@ function renderHeader(props: { hideAuth?: boolean; translations?: typeof mockTra
 }
 
 describe("SiteHeader", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
 	it("renders shared marketing navigation links", () => {
 		renderHeader();
 
@@ -89,5 +93,20 @@ describe("SiteHeader", () => {
 
 		expect(screen.queryAllByRole("link", { name: "Sign in" })).toHaveLength(0);
 		expect(screen.queryAllByRole("link", { name: "Get started" })).toHaveLength(0);
+	});
+
+	it("hides unavailable sign-in actions in the public static build", () => {
+		vi.stubEnv("TASTILE_STATIC_SITE", "1");
+		renderHeader();
+
+		expect(screen.queryAllByRole("link", { name: "Sign in" })).toHaveLength(0);
+		expect(screen.getAllByRole("link", { name: "Get started" })[0]).toHaveAttribute(
+			"href",
+			"/docs",
+		);
+		expect(screen.getAllByRole("link", { name: "Pricing" })[0]).toHaveAttribute(
+			"href",
+			"/pricing",
+		);
 	});
 });
