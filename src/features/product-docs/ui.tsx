@@ -564,7 +564,7 @@ export function DocsAvailabilityPage({ copy, locale }: { copy: ProductDocsCopy; 
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-foreground">{t.maintenanceTitle}</h2>
           <p className="mt-3 text-sm leading-relaxed text-foreground-muted">{t.maintenanceBody}</p>
           <a
-            href="https://github.com/tastile/tastile-web/blob/release-1-1-0/docs/product-maintenance.md"
+            href="https://github.com/tastile/tastile-web/blob/v1.1.0/docs/product-maintenance.md"
             className="mt-4 inline-flex items-center gap-1 text-sm font-medium text-foreground hover:text-primary"
           >
             {t.maintenanceLink}

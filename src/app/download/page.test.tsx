@@ -8,6 +8,7 @@ import { renderWithMantine } from "@/renderWithMantine";
 const ENV_KEYS = [
 	"NEXT_PUBLIC_TASTILE_STORE_URL",
 	"NEXT_PUBLIC_TASTILE_ANDROID_URL",
+	"TASTILE_STATIC_SITE",
 ] as const;
 
 const savedEnv = new Map<string, string | undefined>();
@@ -109,5 +110,21 @@ describe("DownloadPage distribution channels (NF04-W06 / web#257)", () => {
 			screen.getByRole("heading", { name: "ダウンロードチャネル" }),
 		).toBeTruthy();
 		expect(screen.getAllByText("近日公開")).toHaveLength(2);
+	});
+
+	it("removes unavailable web-app actions from the public static site", async () => {
+		setEnv("TASTILE_STATIC_SITE", "1");
+		setEnv("NEXT_PUBLIC_TASTILE_STORE_URL", undefined);
+		setEnv("NEXT_PUBLIC_TASTILE_ANDROID_URL", undefined);
+
+		await renderDownload("ja");
+
+		expect(screen.queryByRole("link", { name: "アプリを開く" })).toBeNull();
+		expect(screen.queryByRole("link", { name: "ログイン" })).toBeNull();
+		expect(screen.queryByRole("link", { name: "Web アプリ" })).toBeNull();
+		expect(screen.getByText(/Web アプリは一般提供していません/)).toBeTruthy();
+		expect(
+			screen.getByRole("link", { name: "提供状況を確認" }).getAttribute("href"),
+		).toBe("/docs/availability");
 	});
 });

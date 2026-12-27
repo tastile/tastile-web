@@ -7,6 +7,7 @@ import type { Locale } from "@/shared/stores/locale-store";
 import { SiteFooter } from "@/shared/ui/site/Footer";
 import { SiteHeader } from "@/shared/ui/site/Header";
 import { TastileLogo } from "@/shared/ui/site/TastileLogo";
+import { isPublicSiteBuild } from "@/shared/ui/site/staticBuild";
 import { Badge, Button } from "@mantine/core";
 import { ArrowUpRight } from "lucide-react";
 
@@ -59,7 +60,13 @@ const COPY: Record<
 		comingSoon: string;
 		channels: Record<
 			"web" | "desktop" | "cli" | "android",
-			{ name: string; description: string; action: string }
+			{
+				name: string;
+				description: string;
+				publicDescription?: string;
+				publicAction?: string;
+				action: string;
+			}
 		>;
 	}
 > = {
@@ -77,6 +84,9 @@ const COPY: Record<
 				name: "Web app",
 				description:
 					"The browser surface. Availability depends on current sign-up and access conditions.",
+				publicDescription:
+					"The Web app is not generally available. Access may depend on invitation or capacity conditions.",
+				publicAction: "Check availability",
 				action: "Open app",
 			},
 			desktop: {
@@ -88,7 +98,7 @@ const COPY: Record<
 			cli: {
 				name: "CLI",
 				description:
-					"Command-line client for scripts and CI, distributed via GitHub Releases.",
+					"Command-line client and release information for scripts and CI. See GitHub Releases for current publication status.",
 				action: "GitHub Releases",
 			},
 			android: {
@@ -112,6 +122,9 @@ const COPY: Record<
 				name: "Web アプリ",
 				description:
 					"ブラウザで利用する surface です。利用可否は現在の登録・アクセス条件に従います。",
+				publicDescription:
+					"Web アプリは一般提供していません。利用には招待または人数上限の条件がある場合があります。",
+				publicAction: "提供状況を確認",
 				action: "アプリを開く",
 			},
 			desktop: {
@@ -123,7 +136,7 @@ const COPY: Record<
 			cli: {
 				name: "CLI",
 				description:
-					"スクリプトや CI から使えるコマンドラインクライアント。GitHub Releases で配布します。",
+					"スクリプトや CI 向けのコマンドラインクライアントとリリース情報です。現在の公開状況は GitHub Releases で確認してください。",
 				action: "GitHub Releases",
 			},
 			android: {
@@ -146,6 +159,8 @@ const COPY: Record<
 			web: {
 				name: "网页应用",
 				description: "浏览器界面。是否可用取决于当前注册与访问条件。",
+				publicDescription: "网页应用尚未面向公众普遍提供。访问可能受邀请或容量条件限制。",
+				publicAction: "查看可用性",
 				action: "打开应用",
 			},
 			desktop: {
@@ -156,7 +171,7 @@ const COPY: Record<
 			},
 			cli: {
 				name: "CLI",
-				description: "适用于脚本与 CI 的命令行客户端，通过 GitHub Releases 分发。",
+				description: "适用于脚本与 CI 的命令行客户端和发布信息。请在 GitHub Releases 查看当前发布状态。",
 				action: "GitHub Releases",
 			},
 			android: {
@@ -178,6 +193,8 @@ const COPY: Record<
 			web: {
 				name: "웹 앱",
 				description: "브라우저 surface입니다. 이용 가능 여부는 현재 가입 및 접근 조건을 따릅니다.",
+				publicDescription: "웹 앱은 현재 일반 공개되지 않았습니다. 초대 또는 인원 조건이 적용될 수 있습니다.",
+				publicAction: "이용 가능 여부 확인",
 				action: "앱 열기",
 			},
 			desktop: {
@@ -188,7 +205,7 @@ const COPY: Record<
 			},
 			cli: {
 				name: "CLI",
-				description: "스크립트와 CI에서 사용할 수 있는 커맨드라인 클라이언트입니다. GitHub Releases로 배포됩니다.",
+				description: "스크립트와 CI용 커맨드라인 클라이언트 및 릴리스 정보입니다. 현재 공개 상태는 GitHub Releases에서 확인하세요.",
 				action: "GitHub Releases",
 			},
 			android: {
@@ -212,6 +229,9 @@ const COPY: Record<
 				name: "Aplicación web",
 				description:
 					"La superficie de navegador. La disponibilidad depende de las condiciones actuales de registro y acceso.",
+				publicDescription:
+					"La aplicación web no está disponible de forma general. El acceso puede depender de invitación o capacidad.",
+				publicAction: "Ver disponibilidad",
 				action: "Abrir app",
 			},
 			desktop: {
@@ -223,7 +243,7 @@ const COPY: Record<
 			cli: {
 				name: "CLI",
 				description:
-					"Cliente de línea de comandos para scripts y CI, distribuido vía GitHub Releases.",
+					"Cliente de línea de comandos e información de lanzamientos para scripts y CI. Consulta GitHub Releases para conocer el estado de publicación.",
 				action: "GitHub Releases",
 			},
 			android: {
@@ -238,10 +258,10 @@ const COPY: Record<
 
 type ChannelKey = keyof (typeof COPY)["en"]["channels"];
 
-function channelHref(key: ChannelKey): string | null {
+function channelHref(key: ChannelKey, publicSite: boolean): string | null {
 	switch (key) {
 		case "web":
-			return "/login";
+			return publicSite ? "/docs/availability" : "/login";
 		case "desktop": {
 			const url = storeUrl();
 			return url || null;
@@ -256,6 +276,73 @@ function channelHref(key: ChannelKey): string | null {
 }
 
 const CHANNEL_ORDER: readonly ChannelKey[] = ["web", "desktop", "cli", "android"];
+
+function DistributionChannels({
+	copy,
+}: {
+	copy: (typeof COPY)[Lang];
+}) {
+	const publicSite = isPublicSiteBuild();
+
+	return (
+		<section className="mt-16" aria-labelledby="download-channels">
+			<h2
+				id="download-channels"
+				className="text-2xl font-[510] tracking-[-0.02em] text-foreground"
+			>
+				{copy.channelsHeading}
+			</h2>
+			<ul className="mt-6 grid gap-4 sm:grid-cols-2">
+				{CHANNEL_ORDER.map((key) => {
+					const channel = copy.channels[key];
+					const href = channelHref(key, publicSite);
+					return (
+						<li
+							key={key}
+							className="rounded-2xl border border-border bg-surface-1 p-5"
+						>
+							<div className="flex items-start justify-between gap-3">
+								<h3 className="text-base font-[590] text-foreground">
+									{channel.name}
+								</h3>
+								{href ? null : (
+									<Badge variant="light" color="gray" radius="xl">
+										{copy.comingSoon}
+									</Badge>
+								)}
+							</div>
+							<p className="mt-2 text-sm text-foreground-muted">
+								{publicSite && channel.publicDescription
+									? channel.publicDescription
+									: channel.description}
+							</p>
+							{href ? (
+								<Button
+									variant="subtle"
+									radius="xl"
+									rightSection={<ArrowUpRight size={14} />}
+									component="a"
+									href={href}
+									target={href.startsWith("http") ? "_blank" : undefined}
+									rel={
+										href.startsWith("http")
+											? "noopener noreferrer"
+											: undefined
+									}
+									className="mt-4 px-0 text-sm font-medium text-foreground"
+								>
+									{publicSite && channel.publicAction
+										? channel.publicAction
+										: channel.action}
+								</Button>
+							) : null}
+						</li>
+					);
+				})}
+			</ul>
+		</section>
+	);
+}
 
 export default async function DownloadPage({
 	searchParams,
@@ -299,58 +386,7 @@ export default async function DownloadPage({
 						</Button>
 					</div>
 
-					<section className="mt-16" aria-labelledby="download-channels">
-						<h2
-							id="download-channels"
-							className="text-2xl font-[510] tracking-[-0.02em] text-foreground"
-						>
-							{copy.channelsHeading}
-						</h2>
-						<ul className="mt-6 grid gap-4 sm:grid-cols-2">
-							{CHANNEL_ORDER.map((key) => {
-								const channel = copy.channels[key];
-								const href = channelHref(key);
-								return (
-									<li
-										key={key}
-										className="rounded-2xl border border-border bg-surface-1 p-5"
-									>
-										<div className="flex items-start justify-between gap-3">
-											<h3 className="text-base font-[590] text-foreground">
-												{channel.name}
-											</h3>
-											{href ? null : (
-												<Badge variant="light" color="gray" radius="xl">
-													{copy.comingSoon}
-												</Badge>
-											)}
-										</div>
-										<p className="mt-2 text-sm text-foreground-muted">
-											{channel.description}
-										</p>
-										{href ? (
-											<Button
-												variant="subtle"
-												radius="xl"
-												rightSection={<ArrowUpRight size={14} />}
-												component="a"
-												href={href}
-												target={href.startsWith("http") ? "_blank" : undefined}
-												rel={
-													href.startsWith("http")
-														? "noopener noreferrer"
-														: undefined
-												}
-												className="mt-4 px-0 text-sm font-medium text-foreground"
-											>
-												{channel.action}
-											</Button>
-										) : null}
-									</li>
-								);
-							})}
-						</ul>
-					</section>
+					<DistributionChannels copy={copy} />
 
 					<p className="mt-12 text-sm text-foreground-muted">
 						{copy.privacyNote}{" "}
