@@ -35,6 +35,11 @@ import { MantineProvider } from "@mantine/core";
 import { themeScript } from "../../src/lib/theme/script";
 import { translations } from "../../src/shared/i18n/translations";
 
+// Static Pages output has a narrower public boundary than the authenticated
+// Next.js app. Components read this build-only flag to remove unavailable
+// sign-in actions without changing the app runtime or its access controls.
+process.env.TASTILE_STATIC_SITE = "1";
+
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const SITE_DIR = join(REPO_ROOT, "site");
 const DIST_DIR = join(SITE_DIR, "dist");
@@ -299,47 +304,6 @@ function escapeHtml(value: string): string {
 // HTML post-processing
 // ---------------------------------------------------------------------------
 
-const MENU_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu size-5" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg>`;
-
-/**
- * The SSR pass renders SiteHeaderMobileNav's trigger <button>, but the Mantine
- * Drawer never opens without JS. Replace the dead button with a <details>
- * disclosure that works without any script. Injected links use canonical
- * hrefs and are rewritten by rewriteHrefs like every other link.
- */
-function replaceMobileNav(html: string, spec: PageSpec, locale: SiteLocale): string {
-	const openAria = t(locale, "nav.openMenuAria") || "Menu";
-	const links: Array<{ href: string; label: string; primary?: boolean }> = [
-		{ href: "/docs", label: t(locale, "marketing.nav.docs") },
-		{ href: "/pricing", label: t(locale, "marketing.nav.pricing") },
-		{ href: "/download", label: t(locale, "marketing.nav.download") },
-		{ href: "/login", label: t(locale, "marketing.nav.login") },
-		{
-			href: "/login",
-			label: t(locale, "marketing.nav.getStarted"),
-			primary: true,
-		},
-	];
-	const items = links
-		.map(
-			(link) =>
-				`<a href="${link.href}" class="${
-					link.primary
-						? "mt-2 rounded-full bg-foreground px-4 py-2 text-center text-sm font-medium text-background hover:bg-interactive-hover"
-						: "rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
-				}">${escapeHtml(link.label)}</a>`,
-		)
-		.join("");
-	const disclosure =
-		`<details class="mkt-mobile-nav sm:hidden">` +
-		`<summary aria-label="${escapeHtml(openAria)}" class="mkt-mobile-nav-summary inline-flex items-center justify-center rounded-md p-1.5 text-foreground-muted hover:bg-surface-2 hover:text-foreground">${MENU_SVG}</summary>` +
-		`<nav class="mkt-mobile-nav-panel flex flex-col gap-1">${items}</nav>` +
-		`</details>`;
-	// The trigger is the only <button> carrying the `sm:hidden` utility inside
-	// the header; match it non-greedily up to its own </button>.
-	return html.replace(/<button[^>]*sm:hidden[^>]*>[\s\S]*?<\/button>/, disclosure);
-}
-
 /**
  * Rewrite internal hrefs for the static site:
  *   - `?lang=` links (LocaleSwitcher output) -> locale path of the same page,
@@ -499,8 +463,7 @@ async function renderPage(
 		})
 		.trim();
 
-	const withNav = replaceMobileNav(bodyHtml, spec, locale);
-	const rewritten = rewriteHrefs(withNav, spec, locale);
+	const rewritten = rewriteHrefs(bodyHtml, spec, locale);
 
 	const title =
 		typeof mod.metadata?.title === "string" && mod.metadata.title
@@ -537,40 +500,9 @@ function outputPath(spec: PageSpec, locale: SiteLocale): string {
 
 // ---------------------------------------------------------------------------
 // CSS build: reuse the app's real token/base stylesheet (globals.css minus
-// its tailwind import) + styles.css + small static-site additions, then
+// its tailwind import) + styles.css, then
 // compile utilities with Tailwind v4 scanning src/ and the emitted HTML.
 // ---------------------------------------------------------------------------
-
-const SITE_EXTRA_CSS = `
-/* Static site additions (NF04-W05). */
-.mkt-mobile-nav {
-  position: relative;
-}
-.mkt-mobile-nav > summary {
-  list-style: none;
-  cursor: pointer;
-  user-select: none;
-}
-.mkt-mobile-nav > summary::-webkit-details-marker {
-  display: none;
-}
-.mkt-mobile-nav[open] > summary {
-  background-color: var(--surface-2);
-  color: var(--foreground);
-}
-.mkt-mobile-nav-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 0.5rem);
-  z-index: 50;
-  min-width: 13rem;
-  padding: 0.5rem;
-  border: 1px solid var(--border);
-  border-radius: 0.75rem;
-  background: var(--surface-elevated);
-  box-shadow: var(--shadow-lg);
-}
-`;
 
 async function buildCss(): Promise<void> {
 	const globals = readFileSync(join(REPO_ROOT, "src/app/globals.css"), "utf8").replace(
@@ -585,7 +517,7 @@ async function buildCss(): Promise<void> {
 		`@import "tailwindcss";\n` +
 		`@source "../../src";\n` +
 		`@source "../dist";\n` +
-		`${globals}\n${marketing}\n${SITE_EXTRA_CSS}\n`;
+		`${globals}\n${marketing}\n`;
 
 	mkdirSync(BUILD_DIR, { recursive: true });
 	const inputPath = join(BUILD_DIR, "input.css");

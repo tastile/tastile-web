@@ -23,7 +23,7 @@ export type FeatureDefinition = {
   evidence: FeatureEvidence[];
 };
 
-const repo = (path: string) => `https://github.com/tastile/tastile-web/blob/release-1-1-0/${path}`;
+const repo = (path: string) => `https://github.com/tastile/tastile-web/blob/v1.1.0/${path}`;
 const openapi = (anchor?: string) =>
   `https://github.com/tastile/tastile-openapi/blob/main/openapi.yaml${anchor ? `#${anchor}` : ""}`;
 
@@ -34,8 +34,8 @@ export const FEATURES: FeatureDefinition[] = [
     apiSurfaces: ["POST /v1/tiles", "POST /v1/sources", "POST /v1/tiles/{id}/plan"],
     evidence: [
       { kind: "contract", label: "OpenAPI: tile and source-tile commands", href: openapi() },
-      { kind: "client", label: "Web quick-create schedule wire", href: repo("src/shared/api/v1/quickCreateScheduleWire.ts") },
-      { kind: "e2e", label: "Task definition round-trip", href: repo("e2e/taskDefinitionRoundtrip.spec.ts") },
+      { kind: "client", label: "Web quick-create schedule wire", href: repo("src/shared/api/v1/schedules/quickCreateScheduleWire.ts") },
+      { kind: "e2e", label: "Task definition round-trip", href: repo("tests/e2e/persistence/taskDefinitionRoundtrip.spec.ts") },
     ],
   },
   {
@@ -44,8 +44,8 @@ export const FEATURES: FeatureDefinition[] = [
     apiSurfaces: ["POST /v1/sources", "GET /v1/recurring/{id}/instances"],
     evidence: [
       { kind: "contract", label: "OpenAPI: recurring source generation", href: openapi() },
-      { kind: "e2e", label: "Weekly recurring placement coverage", href: repo("e2e/recurringWeeklyToPlacement.spec.ts") },
-      { kind: "e2e", label: "Weekday condition coverage", href: repo("e2e/at020WeekdayCondition.spec.ts") },
+      { kind: "e2e", label: "Weekly recurring placement coverage", href: repo("tests/e2e/scheduling/recurringWeeklyToPlacement.spec.ts") },
+      { kind: "e2e", label: "Weekday condition coverage", href: repo("tests/e2e/at/at020WeekdayCondition.spec.ts") },
     ],
   },
   {
@@ -54,8 +54,8 @@ export const FEATURES: FeatureDefinition[] = [
     apiSurfaces: ["GET /v1/placements", "GET /v1/timeline", "POST /v1/schedule-drafts"],
     evidence: [
       { kind: "contract", label: "OpenAPI: placements and schedule drafts", href: openapi() },
-      { kind: "client", label: "Schedule draft API client", href: repo("src/shared/api/v1/schedule-drafts.ts") },
-      { kind: "e2e", label: "Timeline display coverage", href: repo("e2e/quickTileTimelineDisplay.spec.ts") },
+      { kind: "client", label: "Schedule draft API client", href: repo("src/shared/api/v1/schedules/schedule-drafts.ts") },
+      { kind: "e2e", label: "Timeline display coverage", href: repo("tests/e2e/creation/quickTileTimelineDisplay.spec.ts") },
     ],
   },
   {
@@ -64,8 +64,8 @@ export const FEATURES: FeatureDefinition[] = [
     apiSurfaces: ["POST /v1/tiles/{id}/start", "POST /v1/executions/{id}/pause", "POST /v1/executions/{id}/resume", "POST /v1/executions/{id}/finish"],
     evidence: [
       { kind: "contract", label: "OpenAPI: execution lifecycle", href: openapi() },
-      { kind: "e2e", label: "Execution coverage", href: repo("e2e/at030Execution.spec.ts") },
-      { kind: "boundary", label: "Known web UI boundary for pause/resume", href: repo("e2e/usecase22AbnormalPauseResumeFinish.spec.ts") },
+      { kind: "e2e", label: "Execution coverage", href: repo("tests/e2e/at/at030Execution.spec.ts") },
+      { kind: "boundary", label: "Known web UI boundary for pause/resume", href: repo("tests/e2e/usecase/lifecycle/usecase22AbnormalPauseResumeFinish.spec.ts") },
     ],
   },
   {
@@ -74,8 +74,8 @@ export const FEATURES: FeatureDefinition[] = [
     apiSurfaces: ["POST /v1/sources/{id}/reflow", "POST /v1/sources/{id}/reflow/preview"],
     evidence: [
       { kind: "contract", label: "OpenAPI: reflow and dry-run preview", href: openapi() },
-      { kind: "client", label: "Web reflow client", href: repo("src/shared/api/v1/sources.ts") },
-      { kind: "e2e", label: "Placement priority coverage", href: repo("e2e/at011PlacementPriority.spec.ts") },
+      { kind: "client", label: "Web reflow client", href: repo("src/shared/api/v1/tiles/sources.ts") },
+      { kind: "e2e", label: "Placement priority coverage", href: repo("tests/e2e/at/at011PlacementPriority.spec.ts") },
     ],
   },
   {
@@ -85,7 +85,7 @@ export const FEATURES: FeatureDefinition[] = [
     evidence: [
       { kind: "contract", label: "OpenAPI contract", href: openapi() },
       { kind: "client", label: "Generated API types", href: repo("src/shared/api/v1/openapi-generated.d.ts") },
-      { kind: "e2e", label: "Read API coverage", href: repo("e2e/at060ReadApi.spec.ts") },
+      { kind: "e2e", label: "Read API coverage", href: repo("tests/e2e/at/at060ReadApi.spec.ts") },
     ],
   },
 ];

@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import Link from "next/link";
+import { isPublicSiteBuild } from "./staticBuild";
 
 interface SiteHeaderMobileNavProps {
   translations: {
@@ -15,6 +16,8 @@ interface SiteHeaderMobileNavProps {
 }
 
 export function SiteHeaderMobileNav({ translations, hideAuth }: SiteHeaderMobileNavProps) {
+  const publicSite = isPublicSiteBuild();
+
   return (
     <details className="group relative sm:hidden">
       <summary
@@ -47,21 +50,21 @@ export function SiteHeaderMobileNav({ translations, hideAuth }: SiteHeaderMobile
           >
             {translations.download}
           </Link>
+          {!hideAuth && !publicSite && (
+            <Link
+              href="/login"
+              className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
+            >
+              {translations.login}
+            </Link>
+          )}
           {!hideAuth && (
-            <>
-              <Link
-                href="/login"
-                className="rounded-md px-3 py-2 text-sm text-foreground-muted hover:bg-surface-2 hover:text-foreground"
-              >
-                {translations.login}
-              </Link>
-              <Link
-                href="/docs"
-                className="mt-2 rounded-full bg-foreground px-4 py-2 text-center text-sm font-medium text-background hover:bg-interactive-hover"
-              >
-                {translations.getStarted}
-              </Link>
-            </>
+            <Link
+              href="/docs"
+              className="mt-2 rounded-full bg-foreground px-4 py-2 text-center text-sm font-medium text-background hover:bg-interactive-hover"
+            >
+              {translations.getStarted}
+            </Link>
           )}
         </nav>
       </div>
